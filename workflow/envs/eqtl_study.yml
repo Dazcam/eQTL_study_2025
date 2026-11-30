@@ -10,7 +10,6 @@ dependencies:
   - aiosignal=1.3.2=pyhd8ed1ab_0
   - anndata=0.11.2=pyhd8ed1ab_0
   - ansicolors=1.1.8=pyhd8ed1ab_0
-  - anyio=4.8.0=pyhd8ed1ab_0
   - argon2-cffi=23.1.0=pyhd8ed1ab_1
   - argon2-cffi-bindings=21.2.0=py312h66e93f0_5
   - arpack=3.9.1=nompi_hf03ea27_102
@@ -23,9 +22,7 @@ dependencies:
   - beautifulsoup4=4.12.3=pyha770c72_1
   - bleach=6.2.0=pyhd8ed1ab_3
   - bleach-with-css=6.2.0=hd8ed1ab_3
-  - brotli=1.1.0=hb9d3cd8_2
   - brotli-bin=1.1.0=hb9d3cd8_2
-  - brotli-python=1.1.0=py312h2ec8cdc_2
   - bzip2=1.0.8=h4bc722e_7
   - c-ares=1.34.4=hb9d3cd8_0
   - ca-certificates=2024.12.14=hbcca054_0
@@ -51,15 +48,12 @@ dependencies:
   - frozenlist=1.5.0=py312h66e93f0_0
   - glpk=5.0=h445213a_0
   - gmp=6.3.0=hac33072_2
-  - h11=0.14.0=pyhd8ed1ab_1
   - h2=4.1.0=pyhd8ed1ab_1
   - h5py=3.12.1=nompi_py312hd203070_103
   - hdf5=1.14.4=nompi_h2d575fe_105
   - hpack=4.0.0=pyhd8ed1ab_1
-  - httpcore=1.0.7=pyh29332c3_1
   - httpx=0.28.1=pyhd8ed1ab_0
   - hyperframe=6.0.1=pyhd8ed1ab_1
-  - idna=3.10=pyhd8ed1ab_1
   - igraph=0.10.15=he44f51b_1
   - importlib-metadata=8.5.0=pyha770c72_1
   - importlib_resources=6.5.2=pyhd8ed1ab_0
@@ -199,7 +193,6 @@ dependencies:
   - qhull=2020.2=h434a139_5
   - readline=8.2=h8228510_1
   - referencing=0.35.1=pyhd8ed1ab_1
-  - requests=2.32.3=pyhd8ed1ab_1
   - rfc3339-validator=0.1.4=pyhd8ed1ab_1
   - rfc3986-validator=0.1.1=pyh9f0ad1d_0
   - rpds-py=0.22.3=py312h12e396e_0
@@ -210,7 +203,6 @@ dependencies:
   - seaborn-base=0.13.2=pyhd8ed1ab_3
   - send2trash=1.8.3=pyh0d859eb_1
   - session-info=1.0.0=pyhd8ed1ab_0
-  - setuptools=75.6.0=pyhff2d567_1
   - six=1.17.0=pyhd8ed1ab_0
   - sniffio=1.3.1=pyhd8ed1ab_1
   - soupsieve=2.5=pyhd8ed1ab_1
@@ -229,14 +221,11 @@ dependencies:
   - tqdm=4.67.1=pyhd8ed1ab_1
   - traitlets=5.14.3=pyhd8ed1ab_1
   - types-python-dateutil=2.9.0.20241206=pyhd8ed1ab_0
-  - typing-extensions=4.12.2=hd8ed1ab_1
-  - typing_extensions=4.12.2=pyha770c72_1
   - typing_utils=0.1.0=pyhd8ed1ab_1
   - tzdata=2024b=hc8b5060_0
   - umap-learn=0.5.7=py312h7900ff3_0
   - unicodedata2=15.1.0=py312h66e93f0_1
   - uri-template=1.3.0=pyhd8ed1ab_1
-  - urllib3=2.3.0=pyhd8ed1ab_0
   - wcwidth=0.2.13=pyhd8ed1ab_1
   - webcolors=24.11.1=pyhd8ed1ab_0
   - webencodings=0.5.1=pyhd8ed1ab_3
@@ -252,16 +241,50 @@ dependencies:
   - zstandard=0.23.0=py312hef9b889_1
   - zstd=1.5.6=ha6fb4c9_0
   - pip:
+      - anyio==4.15.1
       - argparse==1.4.0
+      - asyncio-atexit==1.0.1
+      - backports-zstd==1.7.0
+      - brotli==1.2.0
       - cython==3.0.11
+      - deprecated==1.3.1
       - doubletdetection==4.2
+      - et-xmlfile==2.0.0
+      - googleapis-common-protos==1.75.3
+      - h11==0.16.0
+      - httpcore==1.0.9
+      - httpcore2==2.13.0
+      - httpx2==2.13.0
+      - humanize==4.16.0
+      - idna==3.20
       - imageio==2.36.1
+      - lazy-loader==0.5
+      - loguru==0.7.3
       - louvain==0.7.1
+      - openpyxl==3.1.5
+      - opentelemetry-api==1.44.0
+      - opentelemetry-exporter-otlp-proto-common==1.44.0
+      - opentelemetry-exporter-otlp-proto-http==1.44.0
+      - opentelemetry-instrumentation==0.65b0
+      - opentelemetry-instrumentation-httpx==0.65b0
+      - opentelemetry-instrumentation-requests==0.65b0
+      - opentelemetry-instrumentation-threading==0.65b0
+      - opentelemetry-instrumentation-urllib==0.65b0
+      - opentelemetry-proto==1.44.0
+      - opentelemetry-sdk==1.44.0
+      - opentelemetry-semantic-conventions==0.65b0
+      - opentelemetry-util-http==0.65b0
       - packaging==26.0
-      - openpyxl==3.1.5      
+      - protobuf==7.36.2
+      - requests==2.34.2
       - scikit-image==0.25.0
+      - setuptools==84.0.0
+      - socksio==1.0.0
+      - synapseclient==4.13.0
       - tifffile==2024.12.12
+      - truststore==0.10.4
+      - typing-extensions==4.16.0
+      - urllib3==2.8.0
+      - wrapt==2.4.1
       - xlrd==2.0.1
-      - synapseclient
-      - zenodo-get
-prefix: /scratch/SCWF00021/.conda/envs/eqtl_study
+      - zenodo-get==3.1.0

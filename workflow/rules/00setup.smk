@@ -1,18 +1,36 @@
 import os
+import re
 
 localrules: create_parse_json, get_liftover, get_refs, get_obrien_supp, get_obrien_eqtl, get_li_2023,
-            get_ziffra, get_gwas_sumstats, get_ldsc, get_smr_binary, get_gemma, get_fusion, get_python_convert
+            get_ziffra, get_gwas_sumstats, get_ldsc, get_smr_binary, get_gemma, get_fusion, get_python_convert,
+            build_env
 
 
 ##  Settings  ------------------------------------------------------------------------------
 SET    = config["setup"]
 PLATES = list(config["fastq"].keys())
+ENVS   = list(SET["build_env"]["envs"].keys())
 
 
 ##  Functions  -----------------------------------------------------------------------------
 def ref_dir(build):
     """Top-level LDSC reference directory for a build (parent of baseline_v1.2/)."""
     return os.path.dirname(os.path.dirname(SET[f"get_{build}_refs"]["baseline"]))
+
+def env_check(wildcards):
+    """Command that checks a built env works; tool paths filled from the tools block."""
+    return SET["build_env"]["check"][wildcards.env].format(**config["tools"])
+
+def env_pip_dir(wildcards):
+    """Local package installed into the env after it is built, or an empty string."""
+    return SET["build_env"]["pip_local"].get(wildcards.env, {}).get("dir", "")
+
+def env_pip_md5(wildcards):
+    """md5sum checks for the local package files, or a no-op."""
+    local = SET["build_env"]["pip_local"].get(wildcards.env)
+    if not local:
+        return "true"
+    return " && ".join(f'echo "{md5}  {local["dir"]}/{f}" | md5sum -c -' for f, md5 in local["md5"].items())
 
 
 ##  Rules  ---------------------------------------------------------------------------------
@@ -360,6 +378,45 @@ rule get_python_convert:
              touch {output}
              """
 
+rule build_env:
+    # Builds each named conda env from its spec if missing; an existing env is checked, not rebuilt
+    output:  SET["build_env"]["output"]
+    params:  yml = lambda wildcards: SET["build_env"]["envs"][wildcards.env],
+             check = env_check,
+             pip_dir = env_pip_dir,
+             pip_md5 = env_pip_md5
+    wildcard_constraints: env = "|".join(re.escape(e) for e in ENVS)
+    envmodules: config["envmodules"]["miniforge"]
+    message: "Build conda env {wildcards.env}"
+    benchmark: SET["build_env"]["benchmark"]
+    log:     SET["build_env"]["log"]
+    shell:
+             """
+             exec > {log} 2>&1
+             if conda env list | cut -d" " -f1 | grep -x "{wildcards.env}" > /dev/null; then
+                 echo "{wildcards.env} already exists: checking it, not rebuilding"
+             else
+                 if [ -n "{params.pip_dir}" ]; then
+                     if [ ! -d "{params.pip_dir}" ]; then
+                         echo "ERROR: {params.pip_dir} is missing. Download the package from the"
+                         echo "Parse Biosciences customer portal, unpack it there and rerun."
+                         exit 1
+                     fi
+                     {params.pip_md5}
+                 fi
+                 tmp=$(mktemp --suffix=.yml)
+                 grep -v "^prefix:" {params.yml} > $tmp
+                 conda env create -n {wildcards.env} -f $tmp
+                 rm -f $tmp
+                 if [ -n "{params.pip_dir}" ]; then
+                     conda run -n {wildcards.env} pip install --no-deps {params.pip_dir}
+                 fi
+             fi
+             conda run --no-capture-output -n {wildcards.env} {params.check}
+             conda list -n {wildcards.env}
+             touch {output}
+             """
+
 ##  Final outputs, collected by rule all in the Snakefile  ---------------------------------
 TARGETS = globals().setdefault("TARGETS", {})
 TARGETS["00setup"] = [rules.get_containers.output,
@@ -380,4 +437,5 @@ TARGETS["00setup"] = [rules.get_containers.output,
                       rules.get_smr_binary.output,
                       rules.get_gemma.output,
                       rules.get_fusion.output,
-                      rules.get_python_convert.output]
+                      rules.get_python_convert.output,
+                      expand(rules.build_env.output, env = ENVS)]
