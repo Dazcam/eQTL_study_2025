@@ -86,10 +86,10 @@ rule create_query:
     script: SMR["create_query"]["script"]
 
 rule create_besd:
-    input:  query = rules.create_query.output.query,
-            smr = config["setup"]["get_smr_binary"]["smr"]
+    input:  query = rules.create_query.output.query
     output: SMR["create_besd"]["besd"]
-    params: prefix = SMR["create_besd"]["prefix"],
+    params: smr = config["tools"]["smr"],
+            prefix = SMR["create_besd"]["prefix"],
             n_samples = config["smr_n_samples"]
     resources: mem_mb = 20000
     message: "Create besd file for SMR"
@@ -97,7 +97,7 @@ rule create_besd:
     log: SMR["create_besd"]["log"]
     shell:
         """
-        {input.smr} --qfile {input.query} --add-n {params.n_samples} --make-besd --out {params.prefix} > {log} 2>&1
+        {params.smr} --qfile {input.query} --add-n {params.n_samples} --make-besd --out {params.prefix} > {log} 2>&1
         """
 
 rule format_gwas:
@@ -112,14 +112,14 @@ rule format_gwas:
     script: SMR["format_gwas"]["script"]
 
 rule smr:
-    input:  bin = config["setup"]["get_smr_binary"]["smr"],
-            gwas = rules.format_gwas.output,
+    input:  gwas = rules.format_gwas.output,
             besd = rules.create_besd.output,
             ref_bed = rules.cat_refs.output.bed,
             ref_bim = rules.cat_refs.output.bim,
             ref_fam = rules.cat_refs.output.fam
     output: SMR["smr"]["smr"]
-    params: geno_prefix = SMR["smr"]["geno_prefix"],
+    params: smr = config["tools"]["smr"],
+            geno_prefix = SMR["smr"]["geno_prefix"],
             besd_prefix = SMR["create_besd"]["prefix"],
             out_prefix = SMR["smr"]["smr_prefix"],
             peqtl_smr = config["peqtl_smr"]
@@ -128,7 +128,7 @@ rule smr:
     benchmark: SMR["smr"]["benchmark"]
     log:    SMR["smr"]["log"]
     shell:  """
-            {input.bin} --bfile {params.geno_prefix} \
+            {params.smr} --bfile {params.geno_prefix} \
                 --gwas-summary {input.gwas} \
                 --beqtl-summary {params.besd_prefix} \
                 --out {params.out_prefix} \

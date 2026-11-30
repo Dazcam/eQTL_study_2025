@@ -60,14 +60,14 @@ rule compute_weights:
             expr_file = rules.prep_exp_data.output.exp,
             coord_file = rules.prep_exp_data.output.coord,
             ldref_snps = rules.get_ldref_snplist.output,
-            covar = rules.prepare_covar.output,
-            gemma = config["setup"]["get_gemma"]["output"]
+            covar = rules.prepare_covar.output
     output: touch(TW["compute_weights"]["output"])
     params: prefix_in = TW["convert_vcf"]["prefix"],
             outdir = TW["compute_weights"]["outdir"],
             tmp_dir = TW["compute_weights"]["tmp_dir"],
-            fusion_script = TW["compute_weights"]["fusion_script"],
-            gcta = TW["compute_weights"]["gcta"],
+            fusion_script = config["tools"]["fusion"],
+            gcta = config["tools"]["gcta"],
+            gemma = config["tools"]["gemma"],
             plink = TW["compute_weights"]["plink"],
             cis_window = config["tensorQTL"]["window"],
             hsq_p = TW["compute_weights"]["hsq_p"],
@@ -85,7 +85,7 @@ rule compute_weights:
         EXPR={input.expr_file}
         LDREF={input.ldref_snps}
         COVAR={input.covar}
-        GEMMA={input.gemma}
+        GEMMA={params.gemma}
         GENOPREFIX={params.prefix_in}
         OUTDIR={params.outdir}
 

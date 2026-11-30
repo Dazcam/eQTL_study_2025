@@ -190,6 +190,10 @@ tools:
   ldsc:           ../resources/ldsr/ldsc/ldsc.py             # Pipeline 11
   ldsc_munge:     ../resources/ldsr/ldsc/munge_sumstats.py   # Pipeline 09
   ldsr_env:       ldsr                                       # conda env, Pipelines 09, 11
+  smr:            ../resources/smr/smr                       # Pipeline 12
+  gemma:          ../resources/gemma/gemma                   # Pipeline 13
+  fusion:         ../resources/fusion/FUSION.compute_weights.R  # Pipeline 13
+  gcta:           ../resources/fusion/gcta_nr_robust         # Pipeline 13
 
 # ------------  Pipeline 00: Setup  ------------
 
@@ -226,6 +230,7 @@ setup:
     output: ../resources/liftover/.get_liftover.done
     outdir: ../resources/liftover
     chain: ../resources/liftover/hg19ToHg38.over.chain.gz
+    chain_md5: 35887f73fe5e2231656504d1f6430900
     log: ../results/00LOG/00SETUP/get_liftover.log
     benchmark: reports/benchmarks/00setup.get_liftover.benchmark.txt
 
@@ -255,8 +260,28 @@ setup:
   get_obrien_supp:
     output: ../resources/public_datasets/obrien_2018/obrien_2018_supp_tables.xlsx
     web_link: https://media.springernature.com/original/springer-static/esm/art%3A10.1186%2Fs13059-018-1567-1/MediaObjects/13059_2018_1567_MOESM1_ESM.xlsx
+    md5: 06acdb57131cd85f0bc6d54af05b3c4b
     log: ../results/00LOG/00SETUP/get_obrien_supp.log
     benchmark: reports/benchmarks/00setup.get_obrien_supp.benchmark.txt
+
+  get_obrien_eqtl:
+    output: ../resources/public_datasets/obrien_2018/all_eqtls_transcript.txt.gz
+    url: https://api.figshare.com/v2/file/download/12550553
+    md5: 08ee49daff6dd5d108deff7a44ffccf7
+    figshare_token: ../config/passwords/figshare_token
+    log: ../results/00LOG/00SETUP/get_obrien_eqtl.log
+    benchmark: reports/benchmarks/00setup.get_obrien_eqtl.benchmark.txt
+
+  get_li_2023:
+    url: https://www.science.org/doi/suppl/10.1126/science.adf7044/suppl_file/science.adf7044_tables_s1_to_s29.zip
+    dir: ../resources/public_datasets/li_2023
+    s6: ../resources/public_datasets/li_2023/Table_S6_List_of_cCREs_in_bed_format.bed
+    s6_md5: 43d1845420151f91626b0f2c83fd3f54
+    s7: ../resources/public_datasets/li_2023/Table_S7_Cell_type_assignment_of_cCREs.txt
+    s7_md5: f1c95d20aa593a7ec373597fa567489f
+    output: ../resources/public_datasets/li_2023/.get_li_2023.done
+    log: ../results/00LOG/00SETUP/get_li_2023.log
+    benchmark: reports/benchmarks/00setup.get_li_2023.benchmark.txt
 
   get_ziffra:
     output: ../resources/public_datasets/ziffra_2021/Ziffra_2021_supp_tables_2_13.xlsx
@@ -307,14 +332,35 @@ setup:
     benchmark: reports/benchmarks/00setup.get_ldsc.benchmark.txt
 
   get_smr_binary:
-    smr: ../resources/smr/smr
+    url: https://yanglab.westlake.edu.cn/software/smr/download/smr-1.4.0-linux-x86_64.zip
+    member: smr-1.4.0-linux-x86_64/smr
+    md5: ad4af045d624ba373933c2a9b6dfe071
+    output: ../resources/smr/.get_smr_binary.done
     log: ../results/00LOG/00SETUP/get_smr_binary.log
     benchmark: reports/benchmarks/00setup.get_smr_binary.benchmark.txt
 
   get_gemma:
-    output: ../resources/gemma/gemma
+    url: https://github.com/genetics-statistics/GEMMA/releases/download/v0.98.5/gemma-0.98.5-linux-static-AMD64.gz
+    md5: f5e90535ff6a36867dcb5f6b0fb24135
+    output: ../resources/gemma/.get_gemma.done
     log: ../results/00LOG/00SETUP/get_gemma.log
     benchmark: reports/benchmarks/00setup.get_gemma.benchmark.txt
+
+  get_fusion:
+    repo: https://github.com/gusevlab/fusion_twas.git
+    commit: e1ba5f7f3907e6f586f7fb5bb115b35cc0d3c0c2
+    dir: ../resources/fusion
+    output: ../resources/.get_fusion.done
+    log: ../results/00LOG/00SETUP/get_fusion.log
+    benchmark: reports/benchmarks/00setup.get_fusion.benchmark.txt
+
+  get_python_convert:
+    repo: https://github.com/precimed/python_convert.git
+    commit: e46ebdfafd495c1420c7f8a4740a0da75c94d84d
+    dir: ../resources/python_convert
+    output: ../resources/.get_python_convert.done
+    log: ../results/00LOG/00SETUP/get_python_convert.log
+    benchmark: reports/benchmarks/00setup.get_python_convert.benchmark.txt
 
 # ------------  Pipeline 01: Parse  ------------
 
@@ -862,7 +908,6 @@ replication_bulk:
     script:      ../scripts/repl_bulk_overlap_obrien.R
 
   isoform_eqtl:
-    bulk_eqtl:        ../resources/public_datasets/obrien_2018/all_eqtls_transcript.txt.gz
     summary:          ../results/08REPLICATION-BULK/isoform_eqtl/isoform_comparison_summary.tsv
     log:              ../results/00LOG/08REPLICATION-BULK/isoform_eqtl_comparison.log
     benchmark:        reports/benchmarks/08replication_bulk.isoform_eqtl_comparison.benchmark.txt
@@ -1112,8 +1157,6 @@ twas_weights:
     outdir:        ../results/13TWAS-WEIGHTS/weights/{cell_type}
     log:           ../results/00LOG/13TWAS-WEIGHTS/compute_all_weights_{cell_type}.log
     tmp_dir:       ../results/13TWAS-WEIGHTS/fusion_input
-    fusion_script: ../resources/fusion/FUSION.compute_weights.R
-    gcta:          ../resources/fusion/gcta_nr_robust
     plink:         /shared/apps/easybuild/x86_64/amd/zen4/software/PLINK/2.0.0-a.6.9-gfbf-2023b/bin/plink  # PLINK v1.9 binary (needed for FUSION --lasso) 
     hsq_p:         0.01
     crossval:      5
@@ -1228,8 +1271,6 @@ eqtl_sharing:
     log:      ../results/00LOG/15EQTL-SHARING/parse_ld_clump.log
 
   ocr_enrich:
-    li_s6: ../resources/public_datasets/li_2023/Table_S6_List_of_cCREs_in_bed_format.bed
-    li_s7: ../resources/public_datasets/li_2023/Table_S7_Cell_type_assignment_of_cCREs.txt
     seed: 1234  # set.seed() before the block-bootstrap permutations
     out_file: ../results/15EQTL-SHARING/ocr_enrich/fetal_specific_ocr_enrichment.rds
     script: ../scripts/eqtl_sharing_ocr_enrichment.R

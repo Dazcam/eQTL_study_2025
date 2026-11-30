@@ -40,7 +40,7 @@ rule overlap_obrien:
 rule isoform_eqtl_comparison:
     input:  fetal_egenes = rules.extract_unique_egenes.output[0],
             gtf          = config["setup"]["get_refs"]["gtf_out"],
-            bulk_eqtl    = RB["isoform_eqtl"]["bulk_eqtl"],
+            bulk_eqtl    = config["setup"]["get_obrien_eqtl"]["output"],
             gene_lookup  = config["gene_lookup"]
     output: RB["isoform_eqtl"]["summary"]
     params: nominal_threshold = RB["isoform_eqtl"]["nominal_threshold"]

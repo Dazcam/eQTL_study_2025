@@ -1,6 +1,7 @@
 import os
 
-localrules: create_parse_json, get_liftover, get_refs, get_ziffra, get_gwas_sumstats, get_ldsc
+localrules: create_parse_json, get_liftover, get_refs, get_obrien_supp, get_obrien_eqtl, get_li_2023,
+            get_ziffra, get_gwas_sumstats, get_ldsc, get_smr_binary, get_gemma, get_fusion, get_python_convert
 
 
 ##  Settings  ------------------------------------------------------------------------------
@@ -43,7 +44,9 @@ rule create_parse_json:
 
 rule get_liftover:
     output:  SET["get_liftover"]["output"]
-    params:  outdir = SET["get_liftover"]["outdir"]
+    params:  outdir = SET["get_liftover"]["outdir"],
+             chain = SET["get_liftover"]["chain"],
+             chain_md5 = SET["get_liftover"]["chain_md5"]
     message: "Download liftOver and the hg19 to hg38 chain file"
     benchmark: SET["get_liftover"]["benchmark"]
     log:     SET["get_liftover"]["log"]
@@ -53,6 +56,8 @@ rule get_liftover:
              wget -nc -P {params.outdir} http://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/liftOver
              wget -nc -P {params.outdir} http://hgdownload.soe.ucsc.edu/goldenPath/hg19/liftOver/hg19ToHg38.over.chain.gz
              chmod +x {params.outdir}/liftOver
+             md5sum {params.outdir}/liftOver
+             echo "{params.chain_md5}  {params.chain}" | md5sum -c -
              touch {output}
              """
 
@@ -100,12 +105,38 @@ rule get_jang_singlebrain:
              """
 
 rule get_obrien_supp:
-    output: SET["get_obrien_supp"]["output"],
-    params: web_link = SET["get_obrien_supp"]["web_link"],
+    output:  SET["get_obrien_supp"]["output"]
+    params:  web_link = SET["get_obrien_supp"]["web_link"],
+             md5 = SET["get_obrien_supp"]["md5"]
     message: "Download bulk eQTL supp tables for from O'Brien 2018, PMID:30419947"
     benchmark: SET["get_obrien_supp"]["benchmark"]
-    log:    SET["get_obrien_supp"]["log"]
-    shell:   "wget -O {output} {params.web_link} > {log} 2>&1"
+    log:     SET["get_obrien_supp"]["log"]
+    shell:
+             """
+             exec > {log} 2>&1
+             wget -O {output} {params.web_link}
+             echo "{params.md5}  {output}" | md5sum -c -
+             """
+
+rule get_obrien_eqtl:
+    output:  SET["get_obrien_eqtl"]["output"]
+    params:  url = SET["get_obrien_eqtl"]["url"],
+             md5 = SET["get_obrien_eqtl"]["md5"],
+             token_file = SET["get_obrien_eqtl"]["figshare_token"]
+    message: "Download O'Brien 2018 transcript-level bulk eQTL from figshare, PMID:30419947"
+    benchmark: SET["get_obrien_eqtl"]["benchmark"]
+    log:     SET["get_obrien_eqtl"]["log"]
+    shell:
+             """
+             exec > {log} 2>&1
+             if [ ! -s {params.token_file} ]; then
+                 echo "ERROR: figshare token file {params.token_file} missing or empty"
+                 exit 1
+             fi
+             curl -fsSL -H "Authorization: token $(cat {params.token_file})" -o {output} "{params.url}"
+             ls -lh {output}
+             echo "{params.md5}  {output}" | md5sum -c -
+             """
 
 rule get_ziffra:
     output:  SET["get_ziffra"]["output"]
@@ -116,6 +147,34 @@ rule get_ziffra:
     shell:
              """
              wget -O {output} {params.web_link} &>> {log}
+             """
+
+rule get_li_2023:
+    # science.org blocks scripted downloads: the tables are downloaded by hand and checked here
+    output:  SET["get_li_2023"]["output"]
+    params:  url = SET["get_li_2023"]["url"],
+             dir = SET["get_li_2023"]["dir"],
+             s6 = SET["get_li_2023"]["s6"],
+             s6_md5 = SET["get_li_2023"]["s6_md5"],
+             s7 = SET["get_li_2023"]["s7"],
+             s7_md5 = SET["get_li_2023"]["s7_md5"]
+    message: "Check the hand-downloaded Li et al. 2023 cCRE tables S6 and S7"
+    benchmark: SET["get_li_2023"]["benchmark"]
+    log:     SET["get_li_2023"]["log"]
+    shell:
+             """
+             exec > {log} 2>&1
+             if [ ! -s {params.s6} ] || [ ! -s {params.s7} ]; then
+                 echo "ERROR: Li et al. 2023 tables missing. Download {params.url} in a browser,"
+                 echo "extract Tables S6 and S7 into {params.dir} as"
+                 echo "  {params.s6}"
+                 echo "  {params.s7}"
+                 echo "and rerun this rule."
+                 exit 1
+             fi
+             echo "{params.s6_md5}  {params.s6}" | md5sum -c -
+             echo "{params.s7_md5}  {params.s7}" | md5sum -c -
+             touch {output}
              """
 
 rule get_gwas_sumstats:
@@ -211,34 +270,95 @@ rule get_ldsc:
              """
 
 rule get_smr_binary:
-    output:  SET["get_smr_binary"]["smr"]
+    # The 1.4.0 zip holds the binary that reports itself as version 1.3.2
+    output:  SET["get_smr_binary"]["output"]
+    params:  url = SET["get_smr_binary"]["url"],
+             member = SET["get_smr_binary"]["member"],
+             md5 = SET["get_smr_binary"]["md5"],
+             smr = config["tools"]["smr"]
     message: "Download the smr binary file"
     benchmark: SET["get_smr_binary"]["benchmark"]
     log:     SET["get_smr_binary"]["log"]
     shell:
              """
-             (
-             wget https://yanglab.westlake.edu.cn/software/smr/download/smr-1.4.0-linux-x86_64.zip
-             unzip smr-1.4.0-linux-x86_64.zip 'smr-1.4.0-linux-x86_64/smr'
-             mv smr-1.4.0-linux-x86_64/smr {output}
-             rm -rf smr-1.4.0-linux-x86_64.zip smr-1.4.0-linux-x86_64
-             ) > {log} 2>&1
+             exec > {log} 2>&1
+             if [ ! -s {params.smr} ]; then
+                 tmp=$(mktemp -d)
+                 wget -q -O $tmp/smr.zip "{params.url}"
+                 unzip -q -o $tmp/smr.zip "{params.member}" -d $tmp
+                 mkdir -p $(dirname {params.smr})
+                 mv $tmp/{params.member} {params.smr}
+                 rm -rf $tmp
+             fi
+             chmod +x {params.smr}
+             echo "{params.md5}  {params.smr}" | md5sum -c -
+             touch {output}
              """
 
 rule get_gemma:
     output:  SET["get_gemma"]["output"]
+    params:  url = SET["get_gemma"]["url"],
+             md5 = SET["get_gemma"]["md5"],
+             gemma = config["tools"]["gemma"]
     message: "Download gemma binary for FUSION"
     benchmark: SET["get_gemma"]["benchmark"]
     log:     SET["get_gemma"]["log"]
     shell:
              """
              exec > {log} 2>&1
-             wget https://github.com/genetics-statistics/GEMMA/releases/download/v0.98.5/gemma-0.98.5-linux-static-AMD64.gz
-             gunzip gemma-0.98.5-linux-static-AMD64.gz
-             mv gemma-0.98.5-linux-static-AMD64 {output}
-             chmod +x {output}
+             if [ ! -s {params.gemma} ]; then
+                 mkdir -p $(dirname {params.gemma})
+                 wget -q -O {params.gemma}.gz "{params.url}"
+                 gunzip -f {params.gemma}.gz
+             fi
+             chmod +x {params.gemma}
+             echo "{params.md5}  {params.gemma}" | md5sum -c -
+             touch {output}
              """
 
+rule get_fusion:
+    # Clone FUSION at the pinned commit; an existing clone is checked out, not cloned again
+    output:  SET["get_fusion"]["output"]
+    params:  repo = SET["get_fusion"]["repo"],
+             commit = SET["get_fusion"]["commit"],
+             dir = SET["get_fusion"]["dir"]
+    message: "Clone FUSION"
+    benchmark: SET["get_fusion"]["benchmark"]
+    log:     SET["get_fusion"]["log"]
+    shell:
+             """
+             exec > {log} 2>&1
+             if [ ! -d {params.dir}/.git ]; then
+                 if [ -n "$(ls -A {params.dir} 2>/dev/null)" ]; then
+                     echo "ERROR: {params.dir} exists but is not a git clone; move it aside and rerun"
+                     exit 1
+                 fi
+                 git clone {params.repo} {params.dir}
+             fi
+             git -C {params.dir} checkout {params.commit}
+             git -C {params.dir} log -1 --format="%H %ad %s"
+             touch {output}
+             """
+
+rule get_python_convert:
+    # Clone python_convert at the pinned commit; an existing clone is checked out, not cloned again
+    output:  SET["get_python_convert"]["output"]
+    params:  repo = SET["get_python_convert"]["repo"],
+             commit = SET["get_python_convert"]["commit"],
+             dir = SET["get_python_convert"]["dir"]
+    message: "Clone python_convert"
+    benchmark: SET["get_python_convert"]["benchmark"]
+    log:     SET["get_python_convert"]["log"]
+    shell:
+             """
+             exec > {log} 2>&1
+             if [ ! -d {params.dir}/.git ]; then
+                 git clone {params.repo} {params.dir}
+             fi
+             git -C {params.dir} checkout {params.commit}
+             git -C {params.dir} log -1 --format="%H %ad %s"
+             touch {output}
+             """
 
 ##  Final outputs, collected by rule all in the Snakefile  ---------------------------------
 TARGETS = globals().setdefault("TARGETS", {})
@@ -249,6 +369,8 @@ TARGETS["00setup"] = [rules.get_containers.output,
                       rules.get_dbsnp_ref.output,
                       rules.get_jang_singlebrain.output,
                       rules.get_obrien_supp.output,
+                      rules.get_obrien_eqtl.output,
+                      rules.get_li_2023.output,
                       rules.get_ziffra.output,
                       expand(rules.get_gwas_sumstats.output, gwas = config["gwas"]),
                       rules.get_hg38_refs.output,
@@ -256,4 +378,6 @@ TARGETS["00setup"] = [rules.get_containers.output,
                       rules.make_hm3_snplist.output,
                       rules.get_ldsc.output,
                       rules.get_smr_binary.output,
-                      rules.get_gemma.output]
+                      rules.get_gemma.output,
+                      rules.get_fusion.output,
+                      rules.get_python_convert.output]

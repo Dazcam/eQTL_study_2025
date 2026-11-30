@@ -173,8 +173,8 @@ rule ocr_enrich:
             heterogeneity_test = rules.heterogeneity_test.output[0],
             independent_snps   = rules.parse_ld_clump.output[0],
             snp_lookups        = snp_lookup_files(EQTL_SHARING_CELL_TYPES),
-            li_s6              = ES["ocr_enrich"]["li_s6"],
-            li_s7              = ES["ocr_enrich"]["li_s7"]
+            li_s6              = config["setup"]["get_li_2023"]["s6"],
+            li_s7              = config["setup"]["get_li_2023"]["s7"]
     output: ES["ocr_enrich"]["out_file"]
     params: seed = ES["ocr_enrich"]["seed"]
     singularity: config["containers"]["r_eqtl"]
@@ -189,8 +189,8 @@ rule glm_enrich:
     input:  classification   = rules.classify_eqtl_specificity.output[0],
             independent_snps = rules.parse_ld_clump.output[0],
             snp_lookups      = snp_lookup_files(EQTL_SHARING_CELL_TYPES),
-            li_s6            = ES["ocr_enrich"]["li_s6"],
-            li_s7            = ES["ocr_enrich"]["li_s7"]
+            li_s6            = config["setup"]["get_li_2023"]["s6"],
+            li_s7            = config["setup"]["get_li_2023"]["s7"]
     output: ES["glm_enrich"]["out_file"]
     singularity: config["containers"]["r_eqtl"]
     resources: threads = 2, mem_mb = 8000, time = "00:20:00"
