@@ -45,7 +45,7 @@ rule diff_exp_tbl:
 rule eqtl_tbl:
     # Supp Table 2
     input:  allele_file = config['tensorQTL']['convert_genotypes']['pvar'],
-            peak_file   = config['replication_sc']['dwnld_ziffra']['output']
+            peak_file   = config['setup']['get_ziffra']['output']
     output: TBL['eqtl_tbl']['out_file']
     params: in_dir           = TBL['eqtl_tbl']['in_dir'],
             labels           = config['manuscript_labels'],

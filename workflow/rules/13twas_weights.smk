@@ -4,20 +4,6 @@ TW = config["twas_weights"]
 
 ##  Rules  ---------------------------------------------------------------------------------
 
-rule get_gemma:
-    output:  TW["get_gemma"]["output"]
-    message: "Download gemma binary for FUSION"
-    benchmark: TW["get_gemma"]["benchmark"]
-    log:      TW["get_gemma"]["log"]
-    shell:
-            """
-            exec > {log} 2>&1
-            wget https://github.com/genetics-statistics/GEMMA/releases/download/v0.98.5/gemma-0.98.5-linux-static-AMD64.gz
-            gunzip gemma-0.98.5-linux-static-AMD64.gz
-            mv gemma-0.98.5-linux-static-AMD64 {output}
-            chmod +x {output}
-            """
-
 rule prep_exp_data:
     input:  TW["prep_exp_data"]["input"]
     output: exp = TW["prep_exp_data"]["exp"],
@@ -75,7 +61,7 @@ rule compute_weights:
             coord_file = rules.prep_exp_data.output.coord,
             ldref_snps = rules.get_ldref_snplist.output,
             covar = rules.prepare_covar.output,
-            gemma = rules.get_gemma.output
+            gemma = config["setup"]["get_gemma"]["output"]
     output: touch(TW["compute_weights"]["output"])
     params: prefix_in = TW["convert_vcf"]["prefix"],
             outdir = TW["compute_weights"]["outdir"],

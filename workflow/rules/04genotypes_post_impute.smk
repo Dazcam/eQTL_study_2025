@@ -68,22 +68,9 @@ rule impute_check_cat:
         awk 'NR>1 {{snp+=$2; mlt+=$3; mgteq+=$4; rlt+=$5; rgteq+=$6; mr+=$7}} END {{print "Overall\t" snp "\t" mlt "\t" mgteq "\t" rlt "\t" rgteq "\t" mr}}' {output} >> {output}
         """
 
-rule dwnld_dbsnp_ref:
-    output: GPO['dwnld_dbsnp_ref']['output']
-    params: web_link = GPO['dwnld_dbsnp_ref']['web_link']
-    message: "Download dbSNP reference"
-    benchmark: GPO['dwnld_dbsnp_ref']['benchmark']
-    log:    GPO['dwnld_dbsnp_ref']['log']
-    shell:
-        """
-        exec > {log} 2>&1
-        wget {params.web_link} -O {output}
-        wget {params.web_link}.tbi -O {output}.tbi
-        """
-
 rule add_rsID:
     input:  vcf = rules.impute_check.output.vcf,
-            dbsnp = rules.dwnld_dbsnp_ref.output
+            dbsnp = config["setup"]["get_dbsnp_ref"]["output"]
     output: GPO['add_rsID']['output']
     envmodules: config['envmodules']['bcftools']
     message: "Add dbSNP rsIDs to each imputed chr-specific VCF file"

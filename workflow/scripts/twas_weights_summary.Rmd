@@ -104,21 +104,19 @@ prediction weights for each cell type. The weights are used by cTWAS (pipeline
 
 **Pipeline rules**
 
-1. `get_gemma`: download the GEMMA 0.98.5 binary. GEMMA is only used by FUSION's
-   `bslmm` and `blup` models; it is kept so those models can be added.
-2. `prep_exp_data`: transpose the tensorQTL expression bed to PLINK phenotype format,
+1. `prep_exp_data`: transpose the tensorQTL expression bed to PLINK phenotype format,
    and get gene coordinates from Ensembl BioMart.
-3. `convert_vcf`: convert the filtered genotype VCF to PLINK binary format
+2. `convert_vcf`: convert the filtered genotype VCF to PLINK binary format
    (bed/bim/fam).
-4. `get_ldref_snplist`: list the SNP IDs in the 1000G EUR hg38 LD reference.
-5. `prepare_covar`: transpose the tensorQTL covariate file to PLINK covariate format.
-6. `compute_weights`: for each gene, extract the cis SNPs (gene start/end ± the cis
+3. `get_ldref_snplist`: list the SNP IDs in the 1000G EUR hg38 LD reference.
+4. `prepare_covar`: transpose the tensorQTL covariate file to PLINK covariate format.
+5. `compute_weights`: for each gene, extract the cis SNPs (gene start/end ± the cis
    window, LD reference SNPs only) and run `FUSION.compute_weights.R`. Genes with no
    cis SNPs, non-significant heritability or a FUSION failure get an empty
    placeholder `.wgt.RDat` file.
-7. `make_pos_file`: list the genes with weights in a FUSION `.pos` file. 14CTWAS
+6. `make_pos_file`: list the genes with weights in a FUSION `.pos` file. 14CTWAS
    `copy_fusion_weights` uses it to copy only genuine weights for cTWAS.
-8. `twas_weights_report`: this report.
+7. `twas_weights_report`: this report.
 
 **Settings**
 
@@ -307,7 +305,7 @@ wgt_tbl |>
 #### Table
 
 ```{r bmark_load}
-rule_names <- c("get_gemma", "prep_exp_data", "convert_vcf", "get_ldref_snplist",
+rule_names <- c("prep_exp_data", "convert_vcf", "get_ldref_snplist",
                 "prepare_covar", "compute_weights", "make_pos_file", "twas_weights_report")
 
 bmark_files <- list.files(params$bmark_dir, pattern = "^13twas_weights\\..*\\.benchmark\\.txt$")

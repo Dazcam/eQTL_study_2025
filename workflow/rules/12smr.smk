@@ -20,21 +20,6 @@ def tensorqtl_nom_dir(w):
 
 ##  Rules  ---------------------------------------------------------------------------------
 
-rule get_smr_binary:
-    output: SMR["get_smr_binary"]["smr"]
-    message: "Download the smr binary file"
-    benchmark: SMR["get_smr_binary"]["benchmark"]
-    log: SMR["get_smr_binary"]["log"]
-    shell:
-        """
-        (
-        wget https://yanglab.westlake.edu.cn/software/smr/download/smr-1.4.0-linux-x86_64.zip
-        unzip smr-1.4.0-linux-x86_64.zip 'smr-1.4.0-linux-x86_64/smr'
-        mv smr-1.4.0-linux-x86_64/smr {output}
-        rm -rf smr-1.4.0-linux-x86_64.zip smr-1.4.0-linux-x86_64
-        ) > {log} 2>&1
-        """
-
 rule cat_refs:
     input:  frq = expand(config["setup"]["get_hg38_refs"]["frq"], chr = range(1, 23)),
             bed = expand(config["setup"]["get_hg38_refs"]["bed"], chr = range(1, 23)),
@@ -102,7 +87,7 @@ rule create_query:
 
 rule create_besd:
     input:  query = rules.create_query.output.query,
-            smr = rules.get_smr_binary.output
+            smr = config["setup"]["get_smr_binary"]["smr"]
     output: SMR["create_besd"]["besd"]
     params: prefix = SMR["create_besd"]["prefix"],
             n_samples = config["smr_n_samples"]
@@ -127,7 +112,7 @@ rule format_gwas:
     script: SMR["format_gwas"]["script"]
 
 rule smr:
-    input:  bin = rules.get_smr_binary.output,
+    input:  bin = config["setup"]["get_smr_binary"]["smr"],
             gwas = rules.format_gwas.output,
             besd = rules.create_besd.output,
             ref_bed = rules.cat_refs.output.bed,

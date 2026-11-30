@@ -1,6 +1,6 @@
 import re
 
-localrules: dwnld_ziffra, snp_lookup
+localrules: snp_lookup
 
 
 ##  Settings  ------------------------------------------------------------------------------
@@ -87,8 +87,7 @@ jang_pi1_inputs = [jang_file(kind, ct, jct) for kind in ["enrich", "pi1"]
 
 # Benchmark files of the current runs, by rule (read by the report if present)
 REP_BENCHMARKS = (
-    [("dwnld_ziffra", RSC["dwnld_ziffra"]["benchmark"])]
-    + [(rule, RSC[rule]["benchmark"].format(cell_type=ct, norm_method=NORM_METHOD,
+    [(rule, RSC[rule]["benchmark"].format(cell_type=ct, norm_method=NORM_METHOD,
                                             geno_pc=GENO_PC, exp_pc=config["exp_pc_map"][ct]))
        for rule in ["snp_lookup", "atac_enrich"] for ct in ZIFFRA_CELL_TYPES]
     + [("ziffra_summary", RSC["ziffra_summary"]["benchmark"])]
@@ -108,16 +107,6 @@ REP_BENCHMARKS = (
 
 ##  Rules  ---------------------------------------------------------------------------------
 
-rule dwnld_ziffra:
-    output: RSC["dwnld_ziffra"]["output"]
-    params: web_link = RSC["dwnld_ziffra"]["web_link"]
-    message: "Download snATAC-seq peaks file from Ziffra 2021, PMID:34616060"
-    benchmark: RSC["dwnld_ziffra"]["benchmark"]
-    log:    RSC["dwnld_ziffra"]["log"]
-    shell:  """
-            wget -O {output} {params.web_link} &>> {log}
-            """
-
 rule snp_lookup:
     input:  qtl_perm = config["tensorQTL"]["tensorqtl_perm"]["output"]
     output: RSC["snp_lookup"]["out_file"]
@@ -129,7 +118,7 @@ rule snp_lookup:
 
 rule atac_enrich:
     input:  qtl_perm = config["tensorQTL"]["tensorqtl_perm"]["output"],
-            peaks    = rules.dwnld_ziffra.output,
+            peaks    = config["setup"]["get_ziffra"]["output"],
             snp_file = rules.snp_lookup.output
     output: RSC["atac_enrich"]["out_file"]
     params: peak_sets = RSC["ziffra_peak_sets"],

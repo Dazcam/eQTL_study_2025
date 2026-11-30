@@ -121,7 +121,7 @@ rule make_gwas_bed_hg19:
 rule liftover_gwas_to_hg38:
     # Liftover sumstats from hg19 to hg38
     input:   bed = rules.make_gwas_bed_hg19.output,
-             chain = PG["liftover_gwas_to_hg38"]["chain"]
+             chain = config["setup"]["get_liftover"]["chain"]
     output:  PG["liftover_gwas_to_hg38"]["output"]
     singularity: config["containers"]["ubuntu"]
     params:  unlifted = PG["liftover_gwas_to_hg38"]["unlifted"],
@@ -180,7 +180,7 @@ rule prep_gwas_report:
              gwas_files = ",".join(config["gwas"][g]["file"] for g in config["gwas"]),
              gwas_md5 = ",".join(config["gwas"][g]["md5"] for g in config["gwas"]),
              unlifted = lambda w: PG["liftover_gwas_to_hg38"]["unlifted"],
-             chain = PG["liftover_gwas_to_hg38"]["chain"],
+             chain = config["setup"]["get_liftover"]["chain"],
              snplist = config["setup"]["make_hm3_snplist"]["output"],
              log_dir = PG["prep_gwas_report"]["log_dir"],
              bmark_dir = PG["prep_gwas_report"]["bmark_dir"]

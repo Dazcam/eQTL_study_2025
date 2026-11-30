@@ -48,19 +48,18 @@ Rules:
 
 1. `impute_check`: Evaluate imputation quality for each chromosome
 2. `impute_check_cat`: Cat impute check counts for each chr into single file
-3. `dwnld_dbsnp_ref`: Download dbSNP reference
-4. `add_rsID`: Add dbSNP rsIDs to each imputed chr-specific VCF file
-5. `vcf_cat`: Cat imputed chr-specific VCF files into single file
-6. `filter_tags`: Compute HWE and filter the concatenated VCF; keep SNPs passing the HWE, MAF and R^2 thresholds
-7. `check_VCF`: Validate the filt VCF against ref genome and ID problematic SNPs
-8. `exclude_SNPs`: Exclude SNPs IDed in CheckVCF
-9. `idx_vcf`: Index the final filtered VCF
-10. `get_sample_list`: Extract final sample list
-11. `vcf_to_plink`: Convert genotypes VCF to plink format
-12. `get_ld_pruned_snps`: LD prune SNPs before running PCA on genotypes (`--indep-pairwise 250 5 0.2`)
-13. `prune_genotypes`: Create genotypes plink-format file containing only pruned SNPs
-14. `calc_genotype_pcs`: Run PCA on pruned genotypes to get genotype-specific PC covariates
-15. `geno_post_report`: Generate this report
+3. `add_rsID`: Add dbSNP rsIDs to each imputed chr-specific VCF file
+4. `vcf_cat`: Cat imputed chr-specific VCF files into single file
+5. `filter_tags`: Compute HWE and filter the concatenated VCF; keep SNPs passing the HWE, MAF and R^2 thresholds
+6. `check_VCF`: Validate the filt VCF against ref genome and ID problematic SNPs
+7. `exclude_SNPs`: Exclude SNPs IDed in CheckVCF
+8. `idx_vcf`: Index the final filtered VCF
+9. `get_sample_list`: Extract final sample list
+10. `vcf_to_plink`: Convert genotypes VCF to plink format
+11. `get_ld_pruned_snps`: LD prune SNPs before running PCA on genotypes (`--indep-pairwise 250 5 0.2`)
+12. `prune_genotypes`: Create genotypes plink-format file containing only pruned SNPs
+13. `calc_genotype_pcs`: Run PCA on pruned genotypes to get genotype-specific PC covariates
+14. `geno_post_report`: Generate this report
 
 ***
 
@@ -182,7 +181,7 @@ p
 # Benchmark files: reports/benchmarks/04genotypes_post_impute.<rule>[_<wildcards>].benchmark.txt
 # Files are matched against the current rules (impute_check_cat before impute_check);
 # per-chromosome jobs are pooled under their rule and only current chromosomes are kept
-smk_rules <- c("impute_check_cat", "impute_check", "dwnld_dbsnp_ref", "add_rsID",
+smk_rules <- c("impute_check_cat", "impute_check", "add_rsID",
                "vcf_cat", "filter_tags", "check_VCF", "exclude_SNPs", "idx_vcf",
                "get_sample_list", "vcf_to_plink", "get_ld_pruned_snps", "prune_genotypes",
                "calc_genotype_pcs", "geno_post_report")

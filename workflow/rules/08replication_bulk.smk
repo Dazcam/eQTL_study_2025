@@ -29,7 +29,7 @@ rule extract_unique_egenes:
 
 rule overlap_obrien:
     input:  fetal_egenes = rules.extract_unique_egenes.output[0],
-            obrien_supp  = RB["overlap_obrien"]["obrien_supp"]
+            obrien_supp  = config["setup"]["get_obrien_supp"]["output"]
     output: RB["overlap_obrien"]["out_file"]
     singularity: config["containers"]["r_eqtl"]
     message:   "Overlap unique fetal eGenes against O'Brien 2018 bulk gene- and transcript-level significant eQTL"
@@ -39,7 +39,7 @@ rule overlap_obrien:
 
 rule isoform_eqtl_comparison:
     input:  fetal_egenes = rules.extract_unique_egenes.output[0],
-            gtf          = config["parse"]["get_refs"]["gtf_out"],
+            gtf          = config["setup"]["get_refs"]["gtf_out"],
             bulk_eqtl    = RB["isoform_eqtl"]["bulk_eqtl"],
             gene_lookup  = config["gene_lookup"]
     output: RB["isoform_eqtl"]["summary"]

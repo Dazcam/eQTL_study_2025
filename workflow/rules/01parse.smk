@@ -1,6 +1,6 @@
 import json
 
-localrules: get_refs, cat_fqs
+localrules: cat_fqs
 
 ## Note: there is a clash between snakemake env and spipe env (using yaml and dir) that I can't resolve
 ## As a workaround I just activated spipe env within the shell script
@@ -22,25 +22,9 @@ def get_samples(plate):
 
 ##  Rules  ---------------------------------------------------------------------------------
 
-rule get_refs:
-    output:  fa = PAR["get_refs"]["fa_out"],
-             gtf = PAR["get_refs"]["gtf_out"]
-    params:  outdir = PAR["get_refs"]["outdir"],
-             fa_link = PAR["get_refs"]["fa_link"],
-       	     gtf_link = PAR["get_refs"]["gtf_link"]
-    message: "Downloading genome reference files"
-    benchmark: PAR["get_refs"]["benchmark"]
-    log:     PAR["get_refs"]["log"]
-    shell:
-             r"""
-             exec > {log} 2>&1
-             wget {params.fa_link} -P {params.outdir}
-             wget {params.gtf_link} -P {params.outdir}
-             """
-
 rule mk_ref:
-    input:   fa = rules.get_refs.output.fa,
-             gtf = rules.get_refs.output.gtf
+    input:   fa = config["setup"]["get_refs"]["fa_out"],
+             gtf = config["setup"]["get_refs"]["gtf_out"]
     output:  PAR["mk_ref"]["outfile"]
     priority: 50
     params:  outdir = PAR["mk_ref"]["outdir"],

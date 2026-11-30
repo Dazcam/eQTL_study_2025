@@ -5,7 +5,7 @@
 #--------------------------------------------------------------------------------------
 #
 # Pipeline:  07REPLICATION-SC | Rule: atac_enrich (one job per cell type)
-#            Upstream:   05TENSORQTL tensorqtl_perm; snp_lookup; dwnld_ziffra
+#            Upstream:   05TENSORQTL tensorqtl_perm; snp_lookup; 00SETUP get_ziffra
 #            Downstream: 07 report (Ziffra tab); 16 eqtl_tbl / 17 eqtl_qc_fig (Fig 2E)
 #
 # Purpose:   - Take the cell type's sig. eQTL (qval < 0.05) and their hg38

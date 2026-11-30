@@ -186,7 +186,7 @@ envmodules:
 
 tools:
   python_convert: ../resources/python_convert/sumstats.py    # Pipeline 09
-  liftover:       ../resources/liftover/liftOver             # Pipelines 00, 09
+  liftover:       ../resources/liftover/liftOver             # Pipeline 09
   ldsc:           ../resources/ldsr/ldsc/ldsc.py             # Pipeline 11
   ldsc_munge:     ../resources/ldsr/ldsc/munge_sumstats.py   # Pipeline 09
   ldsr_env:       ldsr                                       # conda env, Pipelines 09, 11
@@ -222,34 +222,27 @@ setup:
     script: scripts/setup_create_parse_json.py
     benchmark: reports/benchmarks/00setup.create_parse_json_{plate}.benchmark.txt
 
-  liftover:
-    output: ../resources/liftover/setup_liftover.done
+  get_liftover:
+    output: ../resources/liftover/.get_liftover.done
     outdir: ../resources/liftover
-    log: ../results/00LOG/00SETUP/liftover.log
-    benchmark: reports/benchmarks/00setup.setup_liftover.benchmark.txt
+    chain: ../resources/liftover/hg19ToHg38.over.chain.gz
+    log: ../results/00LOG/00SETUP/get_liftover.log
+    benchmark: reports/benchmarks/00setup.get_liftover.benchmark.txt
 
-  get_fugita_data:
-    output: ../resources/public_datasets/fugita_2024/.setup_get_fugita_data.done
-    outdir: ../resources/public_datasets/fugita_2024/
-    token: ../config/passwords/synapse.txt
-    log: ../results/00LOG/00SETUP/get_fugita_data.log
-    script: scripts/setup_get_fugita_data.py
-    benchmark: reports/benchmarks/00setup.get_fugita_data.benchmark.txt
+  get_refs:
+    fa_link: "https://ftp.ensembl.org/pub/release-113/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz"
+    gtf_link: "https://ftp.ensembl.org/pub/release-113/gtf/homo_sapiens/Homo_sapiens.GRCh38.113.gtf.gz"
+    fa_out: ../resources/refs/Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz
+    gtf_out: ../resources/refs/Homo_sapiens.GRCh38.113.gtf.gz
+    outdir: ../resources/refs/
+    log: ../results/00LOG/00SETUP/get_refs.log
+    benchmark: reports/benchmarks/00setup.get_refs.benchmark.txt
 
-
-  parse_nott_peaks:
-    xlsx_file: ../resources/public_datasets/nott_2019/nott_2019_table_s5.xlsx
-    out_file:  ../resources/public_datasets/nott_2019/nott_peaks_hg19.bed
-    log:       ../results/00LOG/00SETUP/nott_parse_peaks.log
-    benchmark: reports/benchmarks/00setup.parse_nott_peaks.benchmark.txt
-    script: ../scripts/setup_parse_nott_peaks.R
-
-  liftover_nott_hg38:
-    chain:     ../resources/liftover/hg19ToHg38.over.chain.gz
-    output:    ../resources/public_datasets/nott_2019/nott_peaks_hg38.bed
-    unlifted:  ../resources/public_datasets/nott_2019/nott_peaks_hg38.unlifted.bed
-    log:       ../results/00LOG/00SETUP/nott_liftover.log
-    benchmark: reports/benchmarks/00setup.liftover_nott_peaks.benchmark.txt
+  get_dbsnp_ref:
+    output: ../resources/refs/dbSNP/dbsnp_hg38_build156.vcf.gz
+    web_link: https://ftp.ncbi.nih.gov/snp/redesign/latest_release/VCF/GCF_000001405.40.gz
+    log: ../results/00LOG/00SETUP/get_dbsnp_ref.log
+    benchmark: reports/benchmarks/00setup.get_dbsnp_ref.benchmark.txt
 
   get_jang_singlebrain:
     output: ../resources/public_datasets/Jang_2026/.setup_get_jang_singlebrain.done
@@ -264,6 +257,12 @@ setup:
     web_link: https://media.springernature.com/original/springer-static/esm/art%3A10.1186%2Fs13059-018-1567-1/MediaObjects/13059_2018_1567_MOESM1_ESM.xlsx
     log: ../results/00LOG/00SETUP/get_obrien_supp.log
     benchmark: reports/benchmarks/00setup.get_obrien_supp.benchmark.txt
+
+  get_ziffra:
+    output: ../resources/public_datasets/ziffra_2021/Ziffra_2021_supp_tables_2_13.xlsx
+    web_link: https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-021-03209-8/MediaObjects/41586_2021_3209_MOESM4_ESM.xlsx
+    log: ../results/00LOG/00SETUP/get_ziffra.log
+    benchmark: reports/benchmarks/00setup.get_ziffra.benchmark.txt
 
   get_gwas_sumstats:
     dir: ../resources/gwas/{gwas}
@@ -307,18 +306,19 @@ setup:
     log: ../results/00LOG/00SETUP/get_ldsc.log
     benchmark: reports/benchmarks/00setup.get_ldsc.benchmark.txt
 
+  get_smr_binary:
+    smr: ../resources/smr/smr
+    log: ../results/00LOG/00SETUP/get_smr_binary.log
+    benchmark: reports/benchmarks/00setup.get_smr_binary.benchmark.txt
+
+  get_gemma:
+    output: ../resources/gemma/gemma
+    log: ../results/00LOG/00SETUP/get_gemma.log
+    benchmark: reports/benchmarks/00setup.get_gemma.benchmark.txt
+
 # ------------  Pipeline 01: Parse  ------------
 
 parse:
-  get_refs:
-    fa_link: "https://ftp.ensembl.org/pub/release-113/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz"
-    gtf_link: "https://ftp.ensembl.org/pub/release-113/gtf/homo_sapiens/Homo_sapiens.GRCh38.113.gtf.gz"
-    fa_out: ../resources/refs/Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz
-    gtf_out: ../resources/refs/Homo_sapiens.GRCh38.113.gtf.gz
-    outdir: ../resources/refs/
-    log: ../results/00LOG/01PARSE/get_refs.log
-    benchmark: reports/benchmarks/01parse.get_refs.benchmark.txt
-
   mk_ref:
     outfile: ../resources/refs/ref.done
     outdir: ../resources/refs/hg38
@@ -545,12 +545,6 @@ geno_post_impute:
     output:        ../results/04GENOTYPES-POST/impute_check/chr_ALL_summary.tsv
     benchmark:     reports/benchmarks/04genotypes_post_impute.impute_check_cat.benchmark.txt
     log:           ../results/00LOG/04GENOTYPES-POST/impute_check_cat.log
-
-  dwnld_dbsnp_ref:
-    output:        ../resources/refs/dbSNP/dbsnp_hg38_build156.vcf.gz
-    web_link:      https://ftp.ncbi.nih.gov/snp/redesign/latest_release/VCF/GCF_000001405.40.gz
-    log:           ../results/00LOG/04GENOTYPES-POST/dwnld_dbsnp_ref.log
-    benchmark:     reports/benchmarks/04genotypes_post_impute.dwnld_dbsnp_ref.benchmark.txt
 
   add_rsID:
     output:        ../results/04GENOTYPES-POST/dbSNP_annotated/chr{chr}.dbSNP.vcf.gz
@@ -798,12 +792,6 @@ replication_sc:
     - {fetal: "OPC",       jang: "OPC"}
     - {fetal: "Endo-Peri", jang: "End"}
 
-  dwnld_ziffra:
-    output: ../resources/public_datasets/ziffra_2021/Ziffra_2021_supp_tables_2_13.xlsx
-    web_link: https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-021-03209-8/MediaObjects/41586_2021_3209_MOESM4_ESM.xlsx
-    benchmark: reports/benchmarks/07replication_sc.dwnld_ziffra.benchmark.txt
-    log: ../results/00LOG/07REPLICATION-SC/dwnld_ziffra.log
-
   snp_lookup:
     out_file: ../results/07REPLICATION-SC/atac_enrich/{cell_type}_{norm_method}_genPC_{geno_pc}_expPC_{exp_pc}.snp_lookup.rds
     script: ../scripts/repl_sc_snp_lookup.R
@@ -868,7 +856,6 @@ replication_bulk:
     script:    ../scripts/repl_bulk_extract_unique_egenes.R
 
   overlap_obrien:
-    obrien_supp: ../resources/public_datasets/obrien_2018/obrien_2018_supp_tables.xlsx
     out_file:    ../results/08REPLICATION-BULK/overlap_obrien/fetal_obrien_overlap.tsv
     log:         ../results/00LOG/08REPLICATION-BULK/overlap_obrien.log
     benchmark:   reports/benchmarks/08replication_bulk.overlap_obrien.benchmark.txt
@@ -921,7 +908,6 @@ prep_gwas:
 
   liftover_gwas_to_hg38:
     output: ../results/09PREP-GWAS/{gwas}_hg38.bed
-    chain: ../resources/liftover/hg19ToHg38.over.chain.gz
     unlifted: ../results/09PREP-GWAS/{gwas}_hg19_unlifted.bed
     log: ../results/00LOG/09PREP-GWAS/liftover_gwas_to_hg38_{gwas}.log
     benchmark: reports/benchmarks/09prep_gwas.liftover_gwas_to_hg38_{gwas}.benchmark.txt
@@ -1040,11 +1026,6 @@ sldsr:
 # ------------  Pipeline 12: SMR  ------------
 
 smr:
-  get_smr_binary:
-    smr:    ../resources/smr/smr
-    log: ../results/00LOG/12SMR/get_smr_binary.log
-    benchmark: reports/benchmarks/12smr.get_smr_binary.benchmark.txt
-
   cat_tensorqtl_nom_snps:
     cat_snps: ../results/12SMR/smr_input/{cell_type}/{cell_type}_nom.cis_qtl_pairs.tsv    
     summary:  ../results/12SMR/smr_input/{cell_type}/{cell_type}_nom.cis_qtl_pairs_snp_summary.tsv
@@ -1099,11 +1080,6 @@ smr:
 # ------------  Pipeline 13: TWAS weights  ------------
 
 twas_weights:
-  get_gemma:
-    output: ../resources/gemma/gemma
-    benchmark: reports/benchmarks/13twas_weights.get_gemma.benchmark.txt
-    log: ../results/00LOG/13TWAS-WEIGHTS/get_gemma.log
-
   prep_exp_data:
     input: ../results/05TENSORQTL/prep_input/{cell_type}_quantile.bed
     exp:   ../results/13TWAS-WEIGHTS/fusion_input/{cell_type}_plink.txt

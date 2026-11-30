@@ -47,14 +47,13 @@ smr_n_samples <- as.integer(params$smr_n_samples)
 
 ***
 
-1. `get_smr_binary`: Download the SMR binary file
-2. `cat_refs`: Cat hg38 refs into a single file
-3. `cat_tensorqtl_nom_snps`: Cat TensorQTL parquet files into single file for SMR
-4. `create_query`: Create query file for SMR
-5. `create_besd`: Create besd file for SMR
-6. `format_gwas`: Convert GWAS into .ma format for SMR
-7. `smr`: Run SMR
-8. `smr_report`: Generate SMR report
+1. `cat_refs`: Cat hg38 refs into a single file
+2. `cat_tensorqtl_nom_snps`: Cat TensorQTL parquet files into single file for SMR
+3. `create_query`: Create query file for SMR
+4. `create_besd`: Create besd file for SMR
+5. `format_gwas`: Convert GWAS into .ma format for SMR
+6. `smr`: Run SMR
+7. `smr_report`: Generate SMR report
 
 ***
 
@@ -482,7 +481,7 @@ datatable(as.data.frame(gwas_summary_tbl), caption = 'Unique significant genes p
 # Benchmark files: reports/benchmarks/12smr.<rule>[_<wildcards>].benchmark.txt
 # Rule names contain '_', so files are matched against the known rules (smr_report
 # before smr), and only current cell types / GWAS are kept (old runs drop out)
-smk_rules <- c("get_smr_binary", "cat_refs", "cat_tensorqtl_nom_snps", "create_query",
+smk_rules <- c("cat_refs", "cat_tensorqtl_nom_snps", "create_query",
                "create_besd", "format_gwas", "smr_report", "smr")
 valid_wildcards <- c("", cell_types, gwas_list,
                      as.vector(outer(cell_types, gwas_list, paste, sep = "_")))
