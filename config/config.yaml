@@ -167,7 +167,6 @@ mhc_region:
 
 containers:
   genotype-qc2hrc: ../resources/containers/genotype-qc2hrc.sif
-  R: ../resources/containers/seurat5f.sif
   r_eqtl: ../resources/containers/r_eqtl.sif
   susie: ../resources/containers/susier.sif
   ubuntu: ../resources/containers/ubuntu_22.04.sif
@@ -214,11 +213,30 @@ fastq:
     - /nfs/neurocluster/sequencers2/Nick_Bray/250716_A00748_0722_AHC52WDSXF_fastq_attempt2/250716_A00748_0722_AHC52WDSXF_fastq/
 
 setup:
-  get_containers:
-    output: ../resources/containers/get_containers.done
-    log: ../results/00LOG/00SETUP/get_containers.log 
-    script: scripts/setup_pull_quayio_containers.sh
-    benchmark: reports/benchmarks/00setup.get_containers.benchmark.txt
+  get_container:
+    images:
+      genotype-qc2hrc:
+        uri: oras://quay.io/dazcam1/genotype-qc2hrc:latest
+        md5: 1eff966ed60f2e69483617bb30cd658d
+      r_eqtl:
+        uri: oras://quay.io/dazcam1/r_eqtl:latest
+        md5: 343c8e0e21c7fee6a4f51abac8a0cd42
+      susie:
+        uri: oras://quay.io/dazcam1/susier:latest
+        md5: 04a8fa5fe9656b6d11b16939609b0389
+      ubuntu:
+        uri: oras://quay.io/dazcam1/ubuntu-22.04:latest
+        md5: cca682dd1de377cb716eb212ed4cb465
+      twas:
+        uri: oras://quay.io/dazcam1/twas:latest
+        md5: b4485635f31b188ef4ab1a048449f29d
+      tensorqtl:
+        uri: oras://quay.io/dazcam1/tensorqtl-1.0.9:latest
+        md5: 11299794d64855dfadb05b3b8fb92514
+    attempts: 3
+    output: ../resources/containers/.get_container_{container}.done
+    log: ../results/00LOG/00SETUP/get_container_{container}.log
+    benchmark: reports/benchmarks/00setup.get_container_{container}.benchmark.txt
 
   create_parse_json:
     output: ../config/samples_{plate}.json

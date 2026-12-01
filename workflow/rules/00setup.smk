@@ -3,13 +3,14 @@ import re
 
 localrules: create_parse_json, get_liftover, get_refs, get_obrien_supp, get_obrien_eqtl, get_li_2023,
             get_ziffra, get_gwas_sumstats, get_ldsc, get_smr_binary, get_gemma, get_fusion, get_python_convert,
-            build_env
+            build_env, get_container
 
 
 ##  Settings  ------------------------------------------------------------------------------
 SET    = config["setup"]
 PLATES = list(config["fastq"].keys())
 ENVS   = list(SET["build_env"]["envs"].keys())
+CONTAINERS = list(SET["get_container"]["images"].keys())
 
 
 ##  Functions  -----------------------------------------------------------------------------
@@ -39,15 +40,38 @@ def env_pip_md5(wildcards):
 
 ##  Rules  ---------------------------------------------------------------------------------
 
-rule get_containers:
-    output:  SET["get_containers"]["output"],
-    params:  script = SET["get_containers"]["script"]
-    message: "Downloading singulairty / apptainer containers"
-    benchmark: SET["get_containers"]["benchmark"]
-    log:     SET["get_containers"]["log"]
+rule get_container:
+    # Pulls each container if missing (retrying broken downloads), then checks its md5
+    output:  SET["get_container"]["output"]
+    params:  uri = lambda wildcards: SET["get_container"]["images"][wildcards.container]["uri"],
+             md5 = lambda wildcards: SET["get_container"]["images"][wildcards.container]["md5"],
+             sif = lambda wildcards: config["containers"][wildcards.container],
+             attempts = SET["get_container"]["attempts"]
+    wildcard_constraints: container = "|".join(re.escape(c) for c in CONTAINERS)
+    message: "Pull container {wildcards.container}"
+    benchmark: SET["get_container"]["benchmark"]
+    log:     SET["get_container"]["log"]
     shell:
-             r"""
-             {params.script} > {log} 2>&1
+             """
+             exec > {log} 2>&1
+             if [ ! -s {params.sif} ]; then
+                 mkdir -p $(dirname {params.sif})
+                 ok=0
+                 for attempt in $(seq 1 {params.attempts}); do
+                     rm -f {params.sif}
+                     if apptainer pull --disable-cache {params.sif} {params.uri}; then
+                         ok=1
+                         break
+                     fi
+                     echo "Pull attempt $attempt of {params.attempts} failed"
+                 done
+                 if [ $ok = 0 ]; then
+                     echo "ERROR: could not pull {params.uri}"
+                     exit 1
+                 fi
+             fi
+             echo "{params.md5}  {params.sif}" | md5sum -c -
+             touch {output}
              """
 
 rule create_parse_json:
@@ -427,7 +451,7 @@ rule build_env:
 
 ##  Final outputs, collected by rule all in the Snakefile  ---------------------------------
 TARGETS = globals().setdefault("TARGETS", {})
-TARGETS["00setup"] = [rules.get_containers.output,
+TARGETS["00setup"] = [expand(rules.get_container.output, container = CONTAINERS),
                       expand(rules.create_parse_json.output, plate = PLATES),
                       rules.get_liftover.output,
                       rules.get_refs.output,

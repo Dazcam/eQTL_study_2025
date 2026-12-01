@@ -93,7 +93,7 @@ rule split_covariates:
     input:  rules.prep_tensorQTL_input.output.cov_out
     output:  TQ["split_covariates"]["output"],
     params:  cell_type = "{cell_type}"
-    singularity: config["containers"]["R"]
+    singularity: config["containers"]["r_eqtl"]
     resources: threads = 1, mem_mb = 6000, time="5:00:00"
     message: "Divide covariate file to test different PC thresholds in tensorQTL for norm: {wildcards.norm_method}"
     benchmark: TQ["split_covariates"]["benchmark"]

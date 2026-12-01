@@ -78,7 +78,7 @@ rule create_query:
             mhc_chr = config["mhc_region"]["chr"],
             mhc_start = config["mhc_region"]["start"],
             mhc_end = config["mhc_region"]["end"]
-    singularity: config["containers"]["R"]
+    singularity: config["containers"]["r_eqtl"]
     resources: mem_mb = 20000
     message: "Create query file for SMR"
     benchmark: SMR["create_query"]["benchmark"]
@@ -105,7 +105,7 @@ rule format_gwas:
             frq  = rules.cat_refs.output.frq
     output: SMR["format_gwas"]["ma"]
     resources: mem_mb = 20000
-    singularity: config["containers"]["R"]
+    singularity: config["containers"]["r_eqtl"]
     message: "Prep GWAS into .ma format for SMR"
     benchmark: SMR["format_gwas"]["benchmark"]
     log: SMR["format_gwas"]["log"]

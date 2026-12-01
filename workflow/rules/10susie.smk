@@ -36,7 +36,7 @@ def susie_batch_files(w):
 rule prep_susie_gene_meta:
     input:  bed = susie_exp_bed
     output: SUS["prep_susie_gene_meta"]["output"]
-    singularity: config["containers"]["R"]
+    singularity: config["containers"]["r_eqtl"]
     message:     "Create gene metadata file for {wildcards.cell_type} for SuSiE"
     benchmark:   SUS["prep_susie_gene_meta"]["benchmark"]
     log:         SUS["prep_susie_gene_meta"]["log"]
