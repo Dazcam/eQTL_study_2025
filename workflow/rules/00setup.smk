@@ -21,6 +21,10 @@ def env_check(wildcards):
     """Command that checks a built env works; tool paths filled from the tools block."""
     return SET["build_env"]["check"][wildcards.env].format(**config["tools"])
 
+def env_channel_priority(wildcards):
+    """Channel priority to build an env with, or an empty string for the conda default."""
+    return SET["build_env"]["channel_priority"].get(wildcards.env, "")
+
 def env_pip_dir(wildcards):
     """Local package installed into the env after it is built, or an empty string."""
     return SET["build_env"]["pip_local"].get(wildcards.env, {}).get("dir", "")
@@ -383,6 +387,7 @@ rule build_env:
     output:  SET["build_env"]["output"]
     params:  yml = lambda wildcards: SET["build_env"]["envs"][wildcards.env],
              check = env_check,
+             priority = env_channel_priority,
              pip_dir = env_pip_dir,
              pip_md5 = env_pip_md5
     wildcard_constraints: env = "|".join(re.escape(e) for e in ENVS)
@@ -406,6 +411,9 @@ rule build_env:
                  fi
                  tmp=$(mktemp --suffix=.yml)
                  grep -v "^prefix:" {params.yml} > $tmp
+                 if [ -n "{params.priority}" ]; then
+                     export CONDA_CHANNEL_PRIORITY={params.priority}
+                 fi
                  conda env create -n {wildcards.env} -f $tmp
                  rm -f $tmp
                  if [ -n "{params.pip_dir}" ]; then

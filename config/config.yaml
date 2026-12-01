@@ -365,6 +365,8 @@ setup:
       pseudotime:  python -c "import palantir, cellrank"
       ldsr:        python {ldsc} -h
       spipe-1.3.1: split-pipe --version
+    channel_priority:
+      spipe-1.3.1: disabled
     pip_local:
       spipe-1.3.1:
         dir: ../resources/ParseBiosciences-Pipeline.1.3.1
