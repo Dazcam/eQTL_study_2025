@@ -2,9 +2,6 @@ import json
 
 localrules: cat_fqs
 
-## Note: there is a clash between snakemake env and spipe env (using yaml and dir) that I can't resolve
-## As a workaround I just activated spipe env within the shell script
-
 
 ##  Settings  ------------------------------------------------------------------------------
 PAR = config["parse"]
@@ -30,12 +27,12 @@ rule mk_ref:
     params:  outdir = PAR["mk_ref"]["outdir"],
              build = PAR["mk_ref"]["build"]
     resources: threads = 6, mem_mb = 64000, time="1-0:00:00"
+    conda:   PAR["env"]
     message: "Creating processed reference sequence index files"
     benchmark: PAR["mk_ref"]["benchmark"]
     log:     PAR["mk_ref"]["log"]
     shell:
        	     r"""
-             source activate spipe
              split-pipe \
              --mode mkref \
              --genome_name {params.build} \
@@ -76,11 +73,11 @@ rule run_parse:
     priority: 50
     benchmark: PAR["run_parse"]["benchmark"]
     resources: threads = 32, mem_mb = 360000, time="10-0:00:00"
+    conda:   PAR["env"]
     message: "Running Parse alignment"
     log:     PAR["run_parse"]["log"]
     shell:
              """
-             source activate spipe
              split-pipe \
                --mode all \
                --kit WT_mega \
@@ -105,12 +102,12 @@ rule run_parse_combine:
         sublib_list=lambda wc: PAR["run_parse_combine"]["sublib_list"].format(plate=wc.plate),
         outdir=lambda wc: PAR["run_parse_combine"]["outdir"].format(plate=wc.plate)
     resources: threads = 32, mem_mb = 360000, time="3-0:00:00"
+    conda:   PAR["env"]
     benchmark: PAR["run_parse_combine"]["benchmark"]
     message: "Combining Parse for fastq files"
     log:     PAR["run_parse_combine"]["log"]
     shell:
         """
-        source activate spipe
         split-pipe \
         --mode comb \
         --sublib_list {params.sublib_list} \
