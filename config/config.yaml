@@ -362,7 +362,7 @@ setup:
       spipe-1.3.1: envs/spipe.yml           # Pipeline 01
     check:
       eqtl_study:  python -c "import scanpy, papermill"
-      pseudotime:  python -c "import palantir, cellrank"
+      pseudotime:  python -c "import palantir, scanpy"
       ldsr:        python {ldsc} -h
       spipe-1.3.1: split-pipe --version
     channel_priority:
