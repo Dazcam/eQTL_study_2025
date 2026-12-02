@@ -264,13 +264,22 @@ rule cat_tensorqtl_nom:
     input:  unpack(cat_nom_inputs)
     output: tsv = PT["cat_tensorqtl_nom"]["output"],
             qc  = PT["cat_tensorqtl_nom"]["qc"]
+    params: script = PT["cat_tensorqtl_nom"]["script"]
     singularity: config["containers"]["tensorqtl"]
     resources: threads = 1, mem_mb = 40000, time = "2:00:00"
     log:    PT["cat_tensorqtl_nom"]["log"]
     benchmark: PT["cat_tensorqtl_nom"]["benchmark"]
     wildcard_constraints: cell_type = PT_CAT_NOM_REGEX
     message: "Concatenate and check tensorQTL nominal output for {wildcards.cell_type}"
-    script: PT["cat_tensorqtl_nom"]["script"]
+    shell:
+            """
+            python3 {params.script} \
+              --parquets {input.parquets} \
+              --perm {input.perm} \
+              --out {output.tsv} \
+              --qc {output.qc} \
+              --cell_type {wildcards.cell_type} > {log} 2>&1
+            """
 
 rule pseudotime_report:
     input:  perm           = get_pseudotime_tensorqtl(),

@@ -18,24 +18,28 @@
 #            - Compare the genes with the permutation output (logged)
 #            - Write one gzipped TSV with every tensorQTL column, and a QC table
 #
-# Inputs:    parquets   tensorQTL nominal parquet files in 05TENSORQTL, chr 1-22
-#            perm       tensorQTL permutation output in 05TENSORQTL (genes tested)
-#            export     Q4 bins only: export sentinel (orders the job after the copy)
+# Inputs:    --parquets  tensorQTL nominal parquet files in 05TENSORQTL, chr 1-22
+#            --perm      tensorQTL permutation output in 05TENSORQTL (genes tested)
+#            --cell_type cell type name
 #
-# Outputs:   output     gzipped TSV in 05TENSORQTL/tensorqtl_cat_nom; tensorQTL
-#                       nominal columns unchanged (af = ALT allele frequency)
-#            qc         one-row TSV: rows read and kept, genes, SNPs per gene,
-#                       gene overlap with the permutation output
+# Outputs:   --out       gzipped TSV in 05TENSORQTL/tensorqtl_cat_nom; tensorQTL
+#                        nominal columns unchanged (af = ALT allele frequency)
+#            --qc        one-row TSV: rows read and kept, genes, SNPs per gene,
+#                        gene overlap with the permutation output
+#
+# Notes:     Run with python3 from a shell rule in the tensorQTL container (pyarrow);
+#            stderr is redirected to the rule log.
 #
 #--------------------------------------------------------------------------------------
 
+import argparse
 import logging
 import sys
 
 import pandas as pd
 
-## Set up logging for Snakemake
-logging.basicConfig(filename=snakemake.log[0], level=logging.INFO,
+## Set up logging (stderr goes to the rule log)
+logging.basicConfig(stream=sys.stderr, level=logging.INFO,
                     format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger()
 sys.excepthook = lambda *exc: log.error("Uncaught exception", exc_info=exc)
@@ -43,11 +47,19 @@ sys.excepthook = lambda *exc: log.error("Uncaught exception", exc_info=exc)
 log.info("Concatenating tensorQTL nominal output ...")
 
 ##  Variables  -------------------------------------------------------------------------
-parquets  = list(snakemake.input.parquets)
-perm_file = snakemake.input.perm
-out_file  = snakemake.output.tsv
-qc_file   = snakemake.output.qc
-cell_type = snakemake.wildcards.cell_type
+parser = argparse.ArgumentParser(description="Concatenate and check tensorQTL nominal output")
+parser.add_argument("--parquets",  required=True, nargs="+", help="Nominal parquet files, chr 1-22")
+parser.add_argument("--perm",      required=True, help="tensorQTL permutation output")
+parser.add_argument("--out",       required=True, help="Output gzipped TSV")
+parser.add_argument("--qc",        required=True, help="Output QC table")
+parser.add_argument("--cell_type", required=True, help="Cell type name")
+args = parser.parse_args()
+
+parquets  = args.parquets
+perm_file = args.perm
+out_file  = args.out
+qc_file   = args.qc
+cell_type = args.cell_type
 
 variables = {
     "cell_type":  cell_type,

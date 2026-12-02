@@ -863,7 +863,7 @@ pseudotime:
     qc:        ../results/05TENSORQTL/tensorqtl_cat_nom/{cell_type}_{norm_method}_genPC_{geno_pc}_expPC_{exp_pc}_nom_qc.tsv
     log:       ../results/00LOG/06PSEUDOTIME/cat_tensorqtl_nom_{cell_type}_{norm_method}_genPC_{geno_pc}_expPC_{exp_pc}.log
     benchmark: reports/benchmarks/06pseudotime.cat_tensorqtl_nom_{cell_type}_{norm_method}_genPC_{geno_pc}_expPC_{exp_pc}.benchmark.txt
-    script:    ../scripts/pseudotime_cat_tensorqtl_nom.py
+    script:    scripts/pseudotime_cat_tensorqtl_nom.py
 
   report:
     html:                reports/06PSEUDOTIME/06pseudotime_report.html
