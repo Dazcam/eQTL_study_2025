@@ -170,7 +170,7 @@ rule pseudotime_tensorqtl_nom:
     input:  genotypes  = config["tensorQTL"]["convert_genotypes"]["output"],
             counts     = rules.pseudotime_zip_bed.output,
             covariates = rules.pseudotime_split_covariates.output
-    output: PT["tensorqtl_nom"]["output"]
+    output: [PT["tensorqtl_nom"]["prefix_out"] + f".cis_qtl_pairs.{c}.parquet" for c in range(1, 23)]
     params: prefix_in  = config["tensorQTL"]["tensorqtl_nom"]["prefix_in"],
             prefix_out = PT["tensorqtl_nom"]["prefix_out"],
             window     = config["tensorQTL"]["window"]

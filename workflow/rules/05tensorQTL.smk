@@ -81,7 +81,8 @@ rule zip_pblk_cnts:
 
 rule convert_genotypes:
     input:  config["geno_post_impute"]["exclude_SNPs"]["output"]
-    output: TQ["convert_genotypes"]["output"]
+    output: pgen = TQ["convert_genotypes"]["output"],
+            pvar = TQ["convert_genotypes"]["pvar"]
     params: TQ["convert_genotypes"]["prefix_out"]
     envmodules: config["envmodules"]["plink"]
     message: "Convert genotypes to plink2 format for tensorQTL"
@@ -102,10 +103,10 @@ rule split_covariates:
     script: TQ["split_covariates"]["script"]
 
 rule tensorqtl_nom:
-    input:  genotypes = rules.convert_genotypes.output,
+    input:  genotypes = rules.convert_genotypes.output.pgen,
             counts = rules.zip_pblk_cnts.output,
             covariates = rules.split_covariates.output
-    output: TQ["tensorqtl_nom"]["output"]
+    output: [TQ["tensorqtl_nom"]["prefix_out"] + f".cis_qtl_pairs.{c}.parquet" for c in range(1, 23)]
     params: prefix_in = TQ["tensorqtl_nom"]["prefix_in"],
             prefix_out = TQ["tensorqtl_nom"]["prefix_out"],
             window = TQ["window"]
@@ -124,7 +125,7 @@ rule tensorqtl_nom:
             """
 
 rule tensorqtl_perm:
-    input:  genotypes = rules.convert_genotypes.output,
+    input:  genotypes = rules.convert_genotypes.output.pgen,
             counts = rules.zip_pblk_cnts.output,
             covariates = rules.split_covariates.output
     output: TQ["tensorqtl_perm"]["output"]
@@ -146,7 +147,7 @@ rule tensorqtl_perm:
             """
 
 rule tensorqtl_independent:
-    input:  genotypes = rules.convert_genotypes.output,
+    input:  genotypes = rules.convert_genotypes.output.pgen,
             counts = rules.zip_pblk_cnts.output,
             covariates = rules.split_covariates.output,
             cis_perm = rules.tensorqtl_perm.output
