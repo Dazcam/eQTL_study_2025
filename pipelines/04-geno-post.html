@@ -605,7 +605,7 @@ ul.task-list li input[type="checkbox"] {
 
     A[TOPMED Imputed ZIPs chr1–22+X] --&gt; B(impute_check)
     B --&gt; C(impute_check_cat)
-    D[dbSNP build 156 VCF] --&gt; E(dwnld_dbsnp_ref)
+    D[dbSNP build 157 VCF] --&gt; E(dwnld_dbsnp_ref)
     B --&gt; F(add_rsID)
     E --&gt; F
     F --&gt; G(vcf_cat)
@@ -636,7 +636,7 @@ ul.task-list li input[type="checkbox"] {
 <ol type="1">
 <li><code>impute_check</code>: Extracts per-chromosome imputed VCFs from password-protected TOPMed zip files, parses the <code>.info</code> files, and summarises SNP counts by MAF (&lt; / ≥ 0.05) and imputation R² (&lt; / ≥ 0.8).</li>
 <li><code>impute_check_cat</code>: Concatenates per-chromosome imputation QC summaries into a single TSV.</li>
-<li><code>dwnld_dbsnp_ref</code>: Downloads the dbSNP build 156 VCF (hg38) for rsID annotation.</li>
+<li><code>dwnld_dbsnp_ref</code>: Downloads the dbSNP build 157 VCF (hg38) for rsID annotation.</li>
 <li><code>add_rsID</code>: Annotates each imputed chromosome VCF with dbSNP rsIDs using <code>bcftools annotate</code>.</li>
 <li><code>vcf_cat</code>: Concatenates all rsID-annotated per-chromosome VCFs into a genome-wide VCF.</li>
 <li><code>filter_tags</code>: Computes HWE p-values with <code>bcftools +fill-tags</code> and filters to retain SNPs with MAF ≥ 0.05, R² ≥ 0.8, and HWE p-value ≥ 0.0001.</li>
@@ -711,7 +711,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><strong>Reference</strong></td>
-<td style="text-align: left;">dbSNP build 156 (hg38); GRCh38 primary assembly FASTA</td>
+<td style="text-align: left;">dbSNP build 157 (hg38); GRCh38 primary assembly FASTA</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong>Input</strong></td>
