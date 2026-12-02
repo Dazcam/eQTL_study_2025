@@ -1,12 +1,13 @@
 snakefile: Snakefile
-cores: 1
+cores: 32
+local-cores: 1
 use-conda: True
 use-envmodules: True
 conda-frontend: conda
 use-singularity: True
 singularity-args: "--bind /shared/scratch/SCWF00021/eQTL_study_2025 --bind /shared/apps/ --pwd /shared/scratch/SCWF00021/eQTL_study_2025/workflow"
 keep-going: True
-jobs: 10
+jobs: 90
 rerun-incomplete: True
 #restart-times: 1
 printshellcmds: True
@@ -23,13 +24,29 @@ cluster-generic-submit-cmd:
     --output=../results/00LOG/smk-logfiles/{rule}.%j.out
     --error=../results/00LOG/smk-logfiles/{rule}.%j.err
     --account=SCWF00021_n_bray_19
-    --partition=htc_genoa
+    --partition={resources.partition}
+    --qos={resources.qos}
 
 resources:
   - net=1
+  - genoa=8
 default-resources:
   - ntasks=1
   - mem_mb=5000
   - time="3-00:00:00"
   - threads=1
+  - partition="htc_genoa"
+  - qos="normal"
+  - genoa=1
+
+# htc_rome (maxjobs500_rome: 96 running, 500 submitted, 192 CPUs, 3 days). Only rules with
+# no envmodules: Falcon modules are zen4 builds and fail on Rome nodes
+set-resources:
+  pseudotime_prep_tensorqtl:   {partition: "htc_rome", qos: "maxjobs500_rome", genoa: 0}
+  pseudotime_split_covariates: {partition: "htc_rome", qos: "maxjobs500_rome", genoa: 0}
+  pseudotime_tensorqtl_nom:    {partition: "htc_rome", qos: "maxjobs500_rome", genoa: 0}
+  pseudotime_tensorqtl_perm:   {partition: "htc_rome", qos: "maxjobs500_rome", genoa: 0}
+  atac_enrich:                 {partition: "htc_rome", qos: "maxjobs500_rome", genoa: 0}
+  pi1_enrich_internal:         {partition: "htc_rome", qos: "maxjobs500_rome", genoa: 0}
+  pi1_enrich_jang:             {partition: "htc_rome", qos: "maxjobs500_rome", genoa: 0}
 
