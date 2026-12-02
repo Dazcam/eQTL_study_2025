@@ -25,6 +25,8 @@ cluster-generic-submit-cmd:
     --account=SCWF00021_n_bray_19
     --partition=htc_genoa
 
+resources:
+  - net=1
 default-resources:
   - ntasks=1
   - mem_mb=5000

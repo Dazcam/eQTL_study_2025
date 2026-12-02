@@ -213,6 +213,12 @@ fastq:
     - /nfs/neurocluster/sequencers2/Nick_Bray/250716_A00748_0722_AHC52WDSXF_fastq_attempt2/250716_A00748_0722_AHC52WDSXF_fastq/
 
 setup:
+  create_parse_json:
+    output: ../config/samples_{plate}.json
+    log: ../results/00LOG/00SETUP/create_parse_json_{plate}.log
+    script: scripts/setup_create_parse_json.py
+    benchmark: reports/benchmarks/00setup.create_parse_json_{plate}.benchmark.txt
+
   get_container:
     images:
       genotype-qc2hrc:
@@ -238,11 +244,28 @@ setup:
     log: ../results/00LOG/00SETUP/get_container_{container}.log
     benchmark: reports/benchmarks/00setup.get_container_{container}.benchmark.txt
 
-  create_parse_json:
-    output: ../config/samples_{plate}.json
-    log: ../results/00LOG/00SETUP/create_parse_json_{plate}.log
-    script: scripts/setup_create_parse_json.py
-    benchmark: reports/benchmarks/00setup.create_parse_json_{plate}.benchmark.txt
+  build_env:
+    envs:
+      eqtl_study:  envs/eqtl_study.yml      # Pipelines 02, 08, 16, 17
+      pseudotime:  envs/pseudotime.yml      # Pipeline 06
+      ldsr:        envs/ldsr.yml            # Pipelines 09, 11
+      spipe-1.3.1: envs/spipe.yml           # Pipeline 01
+    check:
+      eqtl_study:  python -c "import scanpy, papermill"
+      pseudotime:  python -c "import palantir, scanpy"
+      ldsr:        python {ldsc} -h
+      spipe-1.3.1: split-pipe --version
+    channel_priority:
+      spipe-1.3.1: disabled
+    pip_local:
+      spipe-1.3.1:
+        dir: ../resources/ParseBiosciences-Pipeline.1.3.1
+        md5:
+          split-pipe: c132dcb33cb689c247903d7802d49de7
+          setup.py:   cd61c698b32502f8b6aebac64e16b158
+    output: ../resources/envs/.build_env_{env}.done
+    log: ../results/00LOG/00SETUP/build_env_{env}.log
+    benchmark: reports/benchmarks/00setup.build_env_{env}.benchmark.txt
 
   get_liftover:
     output: ../resources/liftover/.get_liftover.done
@@ -251,6 +274,52 @@ setup:
     chain_md5: 35887f73fe5e2231656504d1f6430900
     log: ../results/00LOG/00SETUP/get_liftover.log
     benchmark: reports/benchmarks/00setup.get_liftover.benchmark.txt
+
+  get_ldsc:
+    repo: https://github.com/bulik/ldsc.git
+    commit: aa33296abac9569a6422ee6ba7eb4b902422cc74
+    dir: ../resources/ldsr/ldsc
+    output: ../resources/ldsr/.get_ldsc.done
+    log: ../results/00LOG/00SETUP/get_ldsc.log
+    benchmark: reports/benchmarks/00setup.get_ldsc.benchmark.txt
+
+  get_fusion:
+    repo: https://github.com/gusevlab/fusion_twas.git
+    commit: e1ba5f7f3907e6f586f7fb5bb115b35cc0d3c0c2
+    dir: ../resources/fusion
+    output: ../resources/.get_fusion.done
+    log: ../results/00LOG/00SETUP/get_fusion.log
+    benchmark: reports/benchmarks/00setup.get_fusion.benchmark.txt
+
+  get_python_convert:
+    repo: https://github.com/precimed/python_convert.git
+    commit: e46ebdfafd495c1420c7f8a4740a0da75c94d84d
+    dir: ../resources/python_convert
+    output: ../resources/.get_python_convert.done
+    log: ../results/00LOG/00SETUP/get_python_convert.log
+    benchmark: reports/benchmarks/00setup.get_python_convert.benchmark.txt
+
+  get_genotypeqc2hrc:
+    repo: https://github.com/CardiffMRCPathfinder/GenotypeQCtoHRC.git
+    commit: ae7ad3290d8b84c1fdb2752979ed729063617858
+    output: ../results/03GENOTYPES-PRE/.get_genotypeqc2hrc.done
+    log: ../results/00LOG/00SETUP/get_genotypeqc2hrc.log
+    benchmark: reports/benchmarks/00setup.get_genotypeqc2hrc.benchmark.txt
+
+  get_smr_binary:
+    url: https://yanglab.westlake.edu.cn/software/smr/download/smr-1.4.0-linux-x86_64.zip
+    member: smr-1.4.0-linux-x86_64/smr
+    md5: ad4af045d624ba373933c2a9b6dfe071
+    output: ../resources/smr/.get_smr_binary.done
+    log: ../results/00LOG/00SETUP/get_smr_binary.log
+    benchmark: reports/benchmarks/00setup.get_smr_binary.benchmark.txt
+
+  get_gemma:
+    url: https://github.com/genetics-statistics/GEMMA/releases/download/v0.98.5/gemma-0.98.5-linux-static-AMD64.gz
+    md5: f5e90535ff6a36867dcb5f6b0fb24135
+    output: ../resources/gemma/.get_gemma.done
+    log: ../results/00LOG/00SETUP/get_gemma.log
+    benchmark: reports/benchmarks/00setup.get_gemma.benchmark.txt
 
   get_refs:
     fa_link: "https://ftp.ensembl.org/pub/release-113/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz"
@@ -270,55 +339,6 @@ setup:
     tbi_md5: ba10bcbae4f0ad9b01244efdd564d6e2
     log: ../results/00LOG/00SETUP/get_dbsnp_ref.log
     benchmark: reports/benchmarks/00setup.get_dbsnp_ref.benchmark.txt
-
-  get_jang_singlebrain:
-    output: ../resources/public_datasets/Jang_2026/.setup_get_jang_singlebrain.done
-    outdir: ../resources/public_datasets/Jang_2026/
-    record: 10.5281/zenodo.14908182  # v2, published 2025-02-28
-    full_assoc: ../resources/public_datasets/Jang_2026/{jang_cell_type}_eqtl_full_assoc.tsv.gz
-    top_assoc:  ../resources/public_datasets/Jang_2026/{jang_cell_type}_eqtl_top_assoc.tsv.gz
-    log: ../results/00LOG/00SETUP/get_jang_singlebrain.log
-    benchmark: reports/benchmarks/00setup.get_jang_singlebrain.benchmark.txt
-  
-  get_obrien_supp:
-    output: ../resources/public_datasets/obrien_2018/obrien_2018_supp_tables.xlsx
-    web_link: https://media.springernature.com/original/springer-static/esm/art%3A10.1186%2Fs13059-018-1567-1/MediaObjects/13059_2018_1567_MOESM1_ESM.xlsx
-    md5: 06acdb57131cd85f0bc6d54af05b3c4b
-    log: ../results/00LOG/00SETUP/get_obrien_supp.log
-    benchmark: reports/benchmarks/00setup.get_obrien_supp.benchmark.txt
-
-  get_obrien_eqtl:
-    output: ../resources/public_datasets/obrien_2018/all_eqtls_transcript.txt.gz
-    url: https://api.figshare.com/v2/file/download/12550553
-    md5: 08ee49daff6dd5d108deff7a44ffccf7
-    figshare_token: ../config/passwords/figshare_token
-    log: ../results/00LOG/00SETUP/get_obrien_eqtl.log
-    benchmark: reports/benchmarks/00setup.get_obrien_eqtl.benchmark.txt
-
-  get_li_2023:
-    url: https://www.science.org/doi/suppl/10.1126/science.adf7044/suppl_file/science.adf7044_tables_s1_to_s29.zip
-    dir: ../resources/public_datasets/li_2023
-    s6: ../resources/public_datasets/li_2023/Table_S6_List_of_cCREs_in_bed_format.bed
-    s6_md5: 43d1845420151f91626b0f2c83fd3f54
-    s7: ../resources/public_datasets/li_2023/Table_S7_Cell_type_assignment_of_cCREs.txt
-    s7_md5: f1c95d20aa593a7ec373597fa567489f
-    output: ../resources/public_datasets/li_2023/.get_li_2023.done
-    log: ../results/00LOG/00SETUP/get_li_2023.log
-    benchmark: reports/benchmarks/00setup.get_li_2023.benchmark.txt
-
-  get_ziffra:
-    output: ../resources/public_datasets/ziffra_2021/Ziffra_2021_supp_tables_2_13.xlsx
-    web_link: https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-021-03209-8/MediaObjects/41586_2021_3209_MOESM4_ESM.xlsx
-    md5: 586a42f15f2555f8c680c11835f7e849
-    log: ../results/00LOG/00SETUP/get_ziffra.log
-    benchmark: reports/benchmarks/00setup.get_ziffra.benchmark.txt
-
-  get_gwas_sumstats:
-    dir: ../resources/gwas/{gwas}
-    figshare_token: ../config/passwords/figshare_token
-    output: ../resources/gwas/{gwas}/.get_gwas_sumstats.done
-    log: ../results/00LOG/00SETUP/get_gwas_sumstats_{gwas}.log
-    benchmark: reports/benchmarks/00setup.get_gwas_sumstats_{gwas}.benchmark.txt
 
   get_hg38_refs:
     baseline: ../resources/ldsr/ldsr_hg38_refs/baseline_v1.2/baseline.{chr}.l2.ldscore.gz
@@ -347,74 +367,54 @@ setup:
     log: ../results/00LOG/00SETUP/make_hm3_snplist.log
     benchmark: reports/benchmarks/00setup.make_hm3_snplist.benchmark.txt
 
-  get_ldsc:
-    repo: https://github.com/bulik/ldsc.git
-    commit: aa33296abac9569a6422ee6ba7eb4b902422cc74
-    dir: ../resources/ldsr/ldsc
-    output: ../resources/ldsr/.get_ldsc.done
-    log: ../results/00LOG/00SETUP/get_ldsc.log
-    benchmark: reports/benchmarks/00setup.get_ldsc.benchmark.txt
+  get_gwas_sumstats:
+    dir: ../resources/gwas/{gwas}
+    figshare_token: ../config/passwords/figshare_token
+    output: ../resources/gwas/{gwas}/.get_gwas_sumstats.done
+    log: ../results/00LOG/00SETUP/get_gwas_sumstats_{gwas}.log
+    benchmark: reports/benchmarks/00setup.get_gwas_sumstats_{gwas}.benchmark.txt
 
-  get_smr_binary:
-    url: https://yanglab.westlake.edu.cn/software/smr/download/smr-1.4.0-linux-x86_64.zip
-    member: smr-1.4.0-linux-x86_64/smr
-    md5: ad4af045d624ba373933c2a9b6dfe071
-    output: ../resources/smr/.get_smr_binary.done
-    log: ../results/00LOG/00SETUP/get_smr_binary.log
-    benchmark: reports/benchmarks/00setup.get_smr_binary.benchmark.txt
+  get_jang_singlebrain:
+    output: ../resources/public_datasets/Jang_2026/.get_jang_singlebrain.done
+    outdir: ../resources/public_datasets/Jang_2026/
+    record: 10.5281/zenodo.14908182  # v2, published 2025-02-28
+    full_assoc: ../resources/public_datasets/Jang_2026/{jang_cell_type}_eqtl_full_assoc.tsv.gz
+    top_assoc:  ../resources/public_datasets/Jang_2026/{jang_cell_type}_eqtl_top_assoc.tsv.gz
+    log: ../results/00LOG/00SETUP/get_jang_singlebrain.log
+    benchmark: reports/benchmarks/00setup.get_jang_singlebrain.benchmark.txt
 
-  get_gemma:
-    url: https://github.com/genetics-statistics/GEMMA/releases/download/v0.98.5/gemma-0.98.5-linux-static-AMD64.gz
-    md5: f5e90535ff6a36867dcb5f6b0fb24135
-    output: ../resources/gemma/.get_gemma.done
-    log: ../results/00LOG/00SETUP/get_gemma.log
-    benchmark: reports/benchmarks/00setup.get_gemma.benchmark.txt
+  get_obrien_supp:
+    output: ../resources/public_datasets/obrien_2018/obrien_2018_supp_tables.xlsx
+    web_link: https://media.springernature.com/original/springer-static/esm/art%3A10.1186%2Fs13059-018-1567-1/MediaObjects/13059_2018_1567_MOESM1_ESM.xlsx
+    md5: 06acdb57131cd85f0bc6d54af05b3c4b
+    log: ../results/00LOG/00SETUP/get_obrien_supp.log
+    benchmark: reports/benchmarks/00setup.get_obrien_supp.benchmark.txt
 
-  get_fusion:
-    repo: https://github.com/gusevlab/fusion_twas.git
-    commit: e1ba5f7f3907e6f586f7fb5bb115b35cc0d3c0c2
-    dir: ../resources/fusion
-    output: ../resources/.get_fusion.done
-    log: ../results/00LOG/00SETUP/get_fusion.log
-    benchmark: reports/benchmarks/00setup.get_fusion.benchmark.txt
+  get_obrien_eqtl:
+    output: ../resources/public_datasets/obrien_2018/all_eqtls_transcript.txt.gz
+    url: https://api.figshare.com/v2/file/download/12550553
+    md5: 08ee49daff6dd5d108deff7a44ffccf7
+    figshare_token: ../config/passwords/figshare_token
+    log: ../results/00LOG/00SETUP/get_obrien_eqtl.log
+    benchmark: reports/benchmarks/00setup.get_obrien_eqtl.benchmark.txt
 
-  build_env:
-    envs:
-      eqtl_study:  envs/eqtl_study.yml      # Pipelines 02, 08, 16, 17
-      pseudotime:  envs/pseudotime.yml      # Pipeline 06
-      ldsr:        envs/ldsr.yml            # Pipelines 09, 11
-      spipe-1.3.1: envs/spipe.yml           # Pipeline 01
-    check:
-      eqtl_study:  python -c "import scanpy, papermill"
-      pseudotime:  python -c "import palantir, scanpy"
-      ldsr:        python {ldsc} -h
-      spipe-1.3.1: split-pipe --version
-    channel_priority:
-      spipe-1.3.1: disabled
-    pip_local:
-      spipe-1.3.1:
-        dir: ../resources/ParseBiosciences-Pipeline.1.3.1
-        md5:
-          split-pipe: c132dcb33cb689c247903d7802d49de7
-          setup.py:   cd61c698b32502f8b6aebac64e16b158
-    output: ../resources/envs/.build_env_{env}.done
-    log: ../results/00LOG/00SETUP/build_env_{env}.log
-    benchmark: reports/benchmarks/00setup.build_env_{env}.benchmark.txt
+  get_ziffra:
+    output: ../resources/public_datasets/ziffra_2021/Ziffra_2021_supp_tables_2_13.xlsx
+    web_link: https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-021-03209-8/MediaObjects/41586_2021_3209_MOESM4_ESM.xlsx
+    md5: 586a42f15f2555f8c680c11835f7e849
+    log: ../results/00LOG/00SETUP/get_ziffra.log
+    benchmark: reports/benchmarks/00setup.get_ziffra.benchmark.txt
 
-  get_genotypeqc2hrc:
-    repo: https://github.com/CardiffMRCPathfinder/GenotypeQCtoHRC.git
-    commit: ae7ad3290d8b84c1fdb2752979ed729063617858
-    output: ../results/03GENOTYPES-PRE/.get_genotypeqc2hrc.done
-    log: ../results/00LOG/00SETUP/get_genotypeqc2hrc.log
-    benchmark: reports/benchmarks/00setup.get_genotypeqc2hrc.benchmark.txt
-
-  get_python_convert:
-    repo: https://github.com/precimed/python_convert.git
-    commit: e46ebdfafd495c1420c7f8a4740a0da75c94d84d
-    dir: ../resources/python_convert
-    output: ../resources/.get_python_convert.done
-    log: ../results/00LOG/00SETUP/get_python_convert.log
-    benchmark: reports/benchmarks/00setup.get_python_convert.benchmark.txt
+  get_li_2023:
+    url: https://www.science.org/doi/suppl/10.1126/science.adf7044/suppl_file/science.adf7044_tables_s1_to_s29.zip
+    dir: ../resources/public_datasets/li_2023
+    s6: ../resources/public_datasets/li_2023/Table_S6_List_of_cCREs_in_bed_format.bed
+    s6_md5: 43d1845420151f91626b0f2c83fd3f54
+    s7: ../resources/public_datasets/li_2023/Table_S7_Cell_type_assignment_of_cCREs.txt
+    s7_md5: f1c95d20aa593a7ec373597fa567489f
+    output: ../resources/public_datasets/li_2023/.get_li_2023.done
+    log: ../results/00LOG/00SETUP/get_li_2023.log
+    benchmark: reports/benchmarks/00setup.get_li_2023.benchmark.txt
 
 # ------------  Pipeline 01: Parse  ------------
 
