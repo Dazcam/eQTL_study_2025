@@ -6,7 +6,7 @@
 #
 # Pipeline:  07REPLICATION-SC | Rules: pi1_enrich_internal (cell type x cell type),
 #                                       pi1_enrich_jang (cell type x Jang L1 type)
-#            Upstream:   05TENSORQTL tensorqtl_perm; cat_nom_qtl;
+#            Upstream:   05TENSORQTL tensorqtl_perm; 06 cat_tensorqtl_nom;
 #                        Jang et al. 2026 SingleBrain L1 full + top association files
 #            Downstream: 07 report (internal and Jang pi1 tabs; Fig 3D)
 #
@@ -22,7 +22,7 @@
 #
 # Inputs:    public_all   reference nominal associations
 #            public_top   reference top associations (sig. eQTL)
-#            qtl_all      our nominal associations for the cell type (cat_nom_qtl)
+#            qtl_all      our nominal associations for the cell type (cat_tensorqtl_nom)
 #            qtl_top      our tensorQTL permutation output for the cell type
 #
 # Outputs:   enrich       one-row tibble: pi1, prop_replicating, prop_same_direction

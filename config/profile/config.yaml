@@ -49,4 +49,5 @@ set-resources:
   atac_enrich:                 {partition: "htc_rome", qos: "maxjobs500_rome", genoa: 0}
   pi1_enrich_internal:         {partition: "htc_rome", qos: "maxjobs500_rome", genoa: 0}
   pi1_enrich_jang:             {partition: "htc_rome", qos: "maxjobs500_rome", genoa: 0}
+  cat_tensorqtl_nom:           {partition: "htc_rome", qos: "maxjobs500_rome", genoa: 0}
 

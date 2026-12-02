@@ -858,6 +858,13 @@ pseudotime:
     log:      ../results/00LOG/06PSEUDOTIME/{trajectory}/export_smr_twas_Q4_bin{bin}.log
     benchmark: reports/benchmarks/06pseudotime.pseudotime_export_smr_twas_inputs_{trajectory}_Q4_bin{bin}.benchmark.txt
 
+  cat_tensorqtl_nom:
+    output:    ../results/05TENSORQTL/tensorqtl_cat_nom/{cell_type}_{norm_method}_genPC_{geno_pc}_expPC_{exp_pc}_nom.cis_qtl_pairs.tsv.gz
+    qc:        ../results/05TENSORQTL/tensorqtl_cat_nom/{cell_type}_{norm_method}_genPC_{geno_pc}_expPC_{exp_pc}_nom_qc.tsv
+    log:       ../results/00LOG/06PSEUDOTIME/cat_tensorqtl_nom_{cell_type}_{norm_method}_genPC_{geno_pc}_expPC_{exp_pc}.log
+    benchmark: reports/benchmarks/06pseudotime.cat_tensorqtl_nom_{cell_type}_{norm_method}_genPC_{geno_pc}_expPC_{exp_pc}.benchmark.txt
+    script:    ../scripts/pseudotime_cat_tensorqtl_nom.py
+
   report:
     html:                reports/06PSEUDOTIME/06pseudotime_report.html
     output_file:         ../reports/06PSEUDOTIME/06pseudotime_report.html
@@ -911,13 +918,6 @@ replication_sc:
     script: ../scripts/repl_sc_ziffra_summary.R
     benchmark: reports/benchmarks/07replication_sc.ziffra_summary.benchmark.txt
     log: ../results/00LOG/07REPLICATION-SC/ziffra_summary.log
-
-  cat_nom_qtl:
-    parquet: ../results/05TENSORQTL/tensorqtl_nom/{cell_type}_{norm_method}_genPC_{geno_pc}_expPC_{exp_pc}/{cell_type}_{norm_method}_nom.cis_qtl_pairs.{chr}.parquet
-    output: ../results/07REPLICATION-SC/cat_nom_qtl/{cell_type}_{norm_method}_genPC_{geno_pc}_expPC_{exp_pc}_nom.cis_qtl_pairs.tsv.gz
-    script: scripts/repl_sc_cat_nom_qtl.py
-    benchmark: reports/benchmarks/07replication_sc.cat_nom_qtl_{cell_type}_{norm_method}_genPC_{geno_pc}_expPC_{exp_pc}.benchmark.txt
-    log: ../results/00LOG/07REPLICATION-SC/{cell_type}_{norm_method}_genPC_{geno_pc}_expPC_{exp_pc}_cat_nom_qtl.log
 
   pi1_enrich_internal:
     enrich: ../results/07REPLICATION-SC/internal/{cell_type}_vs_{ref_cell_type}_{norm_method}_genPC_{geno_pc}_expPC_{exp_pc}_expPCref_{ref_exp_pc}_pi1_enrich_tbl.rds

@@ -1,3 +1,6 @@
+import re
+
+
 ##  Settings  ------------------------------------------------------------------------------
 PT = config["pseudotime"]
 
@@ -24,6 +27,14 @@ PT_ORIG_CELL_TYPES = [ct for ct in config["cell_types"] if "-to-" not in ct]
 # Q4 bins exported to 05TENSORQTL as pseudo cell types for SuSiE, SMR and TWAS
 PT_Q4_EXPORT_TARGETS = expand(PT["export"]["sentinel"],
                               trajectory=config["trajectories"], bin=range(1, 5))
+
+# cat_tensorqtl_nom: one concatenated nominal file per cell type (L1, L2 and Q4 bins) at the
+# final expPC, written to 05TENSORQTL; the single nominal source for downstream pipelines
+PT_CAT_NOM_REGEX = "|".join(map(re.escape, config["cell_types"]))
+PT_CAT_NOM = [PT["cat_tensorqtl_nom"]["output"].format(
+                  cell_type=ct, norm_method=NORM_METHOD, geno_pc=GENO_PC,
+                  exp_pc=config["exp_pc_map"][ct])
+              for ct in config["cell_types"]]
 
 
 ##  Functions  -----------------------------------------------------------------------------
@@ -73,6 +84,19 @@ def pt_export_inputs(wildcards):
     src = {key: paths[key][0] for key in ("perm", "bed", "cov")}
     src["nom"] = paths["nom"][0] + ".cis_qtl_pairs.1.parquet"   # stands in for all chromosomes
     return src
+
+
+def cat_nom_inputs(wc):
+    """05 nominal parquets (chr 1-22) and perm output for one cell type. Q4 bins also take
+    their export sentinel, so the job runs after the 06 files are copied into 05."""
+    tq = config["tensorQTL"]
+    prefix = tq["tensorqtl_nom"]["prefix_out"].format(**wc)
+    inputs = {"parquets": [f"{prefix}.cis_qtl_pairs.{c}.parquet" for c in range(1, 23)],
+              "perm":     tq["tensorqtl_perm"]["output"].format(**wc)}
+    m = re.fullmatch(r"(.+)-Q4-Bin([0-9]+)", wc.cell_type)
+    if m:
+        inputs["export"] = PT["export"]["sentinel"].format(trajectory=m.group(1), bin=m.group(2))
+    return inputs
 
 
 ##  Rules  ---------------------------------------------------------------------------------
@@ -236,6 +260,18 @@ rule pseudotime_export_smr_twas_inputs:
                 shutil.copy(src, dest)
                 log_fh.write(f"{src} -> {dest}\n")
 
+rule cat_tensorqtl_nom:
+    input:  unpack(cat_nom_inputs)
+    output: tsv = PT["cat_tensorqtl_nom"]["output"],
+            qc  = PT["cat_tensorqtl_nom"]["qc"]
+    singularity: config["containers"]["tensorqtl"]
+    resources: threads = 1, mem_mb = 40000, time = "2:00:00"
+    log:    PT["cat_tensorqtl_nom"]["log"]
+    benchmark: PT["cat_tensorqtl_nom"]["benchmark"]
+    wildcard_constraints: cell_type = PT_CAT_NOM_REGEX
+    message: "Concatenate and check tensorQTL nominal output for {wildcards.cell_type}"
+    script: PT["cat_tensorqtl_nom"]["script"]
+
 rule pseudotime_report:
     input:  perm           = get_pseudotime_tensorqtl(),
             gene_lookup    = config["gene_lookup"],
@@ -294,4 +330,4 @@ rule pseudotime_report:
 
 ##  Final outputs, collected by rule all in the Snakefile  ---------------------------------
 TARGETS = globals().setdefault("TARGETS", {})
-TARGETS["06pseudotime"] = [PT["report"]["html"], PT_Q4_EXPORT_TARGETS]
+TARGETS["06pseudotime"] = [PT["report"]["html"], PT_Q4_EXPORT_TARGETS, PT_CAT_NOM]

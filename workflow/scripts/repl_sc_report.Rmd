@@ -148,11 +148,12 @@ meta-analysis (Jang et al. 2026). pi1 is estimated with qvalue
 1. `snp_lookup`: Get hg38 coordinates of sig. eQTL with biomaRt
 2. `atac_enrich`: Test for sig. eQTL enrichment in Ziffra snATAC-seq peaks (block bootstrap)
 3. `ziffra_summary`: Combine Ziffra enrichments across cell types (Fig 2E)
-4. `cat_nom_qtl`: Combine per-chr nominal eQTL parquet files for pi1
-5. `pi1_enrich_internal`: pi1 between our level 1 cell types (Fig 3C)
-6. `pi1_enrich_jang`: pi1 between our level 1 cell types and Jang et al. 2026 level 1 cell types (Fig 3D)
-7. `beta_correlation`: Fetal vs adult (Jang) eQTL effect-size concordance (Fig 3F)
-8. `repl_sc_report`: Generate this report
+4. `pi1_enrich_internal`: pi1 between our level 1 cell types (Fig 3C)
+5. `pi1_enrich_jang`: pi1 between our level 1 cell types and Jang et al. 2026 level 1 cell types (Fig 3D)
+6. `beta_correlation`: Fetal vs adult (Jang) eQTL effect-size concordance (Fig 3F)
+7. `repl_sc_report`: Generate this report
+
+Nominal eQTL come from the `cat_tensorqtl_nom` files (06 rule, written to 05TENSORQTL; final expPC per cell type).
 
 ***
 

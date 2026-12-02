@@ -26,17 +26,10 @@ def perm_file(cell_type, norm_method=NORM_METHOD, geno_pc=GENO_PC, exp_pc=None):
 
 
 def nom_file(cell_type, norm_method=NORM_METHOD, geno_pc=GENO_PC, exp_pc=None):
-    """Concatenated tensorQTL nominal output (cat_nom_qtl); expPC as perm_file()."""
+    """Concatenated tensorQTL nominal output (06 cat_tensorqtl_nom); expPC as perm_file()."""
     exp_pc = config["exp_pc_map"][cell_type] if exp_pc is None else exp_pc
-    return RSC["cat_nom_qtl"]["output"].format(
+    return config["pseudotime"]["cat_tensorqtl_nom"]["output"].format(
         cell_type=cell_type, norm_method=norm_method, geno_pc=geno_pc, exp_pc=exp_pc)
-
-
-def nom_parquets(wc):
-    """Per-chromosome tensorQTL nominal parquets (chr 1-22) for one cat_nom_qtl job."""
-    return expand(RSC["cat_nom_qtl"]["parquet"], cell_type=wc.cell_type,
-                  norm_method=wc.norm_method, geno_pc=wc.geno_pc,
-                  exp_pc=wc.exp_pc, chr=range(1, 23))
 
 
 def l1_parent(cell_type):
@@ -91,9 +84,6 @@ REP_BENCHMARKS = (
                                             geno_pc=GENO_PC, exp_pc=config["exp_pc_map"][ct]))
        for rule in ["snp_lookup", "atac_enrich"] for ct in ZIFFRA_CELL_TYPES]
     + [("ziffra_summary", RSC["ziffra_summary"]["benchmark"])]
-    + [("cat_nom_qtl", RSC["cat_nom_qtl"]["benchmark"].format(cell_type=ct, norm_method=NORM_METHOD,
-                                                             geno_pc=GENO_PC, exp_pc=config["exp_pc_map"][ct]))
-       for ct in REP_FETAL_L1]
     + [("pi1_enrich_internal", RSC["pi1_enrich_internal"]["benchmark"].format(
             cell_type=ct, ref_cell_type=ref_ct, norm_method=NORM_METHOD, geno_pc=GENO_PC,
             exp_pc=config["exp_pc_map"][ct], ref_exp_pc=config["exp_pc_map"][ref_ct]))
@@ -138,16 +128,6 @@ rule ziffra_summary:
     benchmark: RSC["ziffra_summary"]["benchmark"]
     log:    RSC["ziffra_summary"]["log"]
     script: RSC["ziffra_summary"]["script"]
-
-rule cat_nom_qtl:
-    input:  parquets = nom_parquets
-    output: RSC["cat_nom_qtl"]["output"]
-    params: script = RSC["cat_nom_qtl"]["script"]
-    resources: threads = 1, mem_mb = 10000, time="1:00:00"
-    message: "Combine per-chr parquet files into gzip file for pi1 enrichment"
-    benchmark: RSC["cat_nom_qtl"]["benchmark"]
-    log:    RSC["cat_nom_qtl"]["log"]
-    shell:  "{params.script} {output} {input.parquets} > {log} 2>&1"
 
 rule pi1_enrich_internal:
     input:  public_all = lambda wc: nom_file(wc.ref_cell_type, wc.norm_method, wc.geno_pc, wc.ref_exp_pc),
