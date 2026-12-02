@@ -966,6 +966,7 @@ replication_bulk:
 
   isoform_eqtl:
     summary:          ../results/08REPLICATION-BULK/isoform_eqtl/isoform_comparison_summary.tsv
+    tested:           ../results/08REPLICATION-BULK/isoform_eqtl/egenes_tested_in_bulk.tsv
     log:              ../results/00LOG/08REPLICATION-BULK/isoform_eqtl_comparison.log
     benchmark:        reports/benchmarks/08replication_bulk.isoform_eqtl_comparison.benchmark.txt
     script:           ../scripts/repl_bulk_isoform_eqtl.py

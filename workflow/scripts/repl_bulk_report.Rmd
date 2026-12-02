@@ -9,6 +9,7 @@ params:
   egenes_per_celltype: null
   overlap: null
   isoform_summary: null
+  tested_in_bulk: null
   eqtl_fdr: null
   nominal_threshold: null
   benchmarks: null
@@ -24,6 +25,7 @@ library(cowplot)
 egenes_per_celltype_file <- params$egenes_per_celltype
 overlap_file             <- params$overlap
 isoform_summary_file     <- params$isoform_summary
+tested_in_bulk_file      <- params$tested_in_bulk
 
 # Benchmark files of the current rules, passed by the rule as rule=path pairs
 benchmark_pairs <- strsplit(params$benchmarks, ",")[[1]]
@@ -91,8 +93,7 @@ custom_palette <- c(
   'Endo-Peri' = '#B200ED',
   'MG' = '#F58231',
   'OPC' = '#FDE725FF',
-  'Trajectory-to-Glu-UL' = '#E91E8C',
-  'Trajectory-to-Glu-DL' = '#2F4F4F'
+  'Trajectory-to-Glu-UL' = '#E91E8C'
 )
 
 # Dependency-free lighten (base R col2rgb/rgb) -- avoids requiring the
@@ -111,7 +112,6 @@ celltype_overlap <- celltype_overlap |>
     is_trajectory = str_detect(cell_type, "-to-"),
     main_type = case_when(
       is_trajectory & str_detect(cell_type, "to-Glu-UL") ~ "Trajectory-to-Glu-UL",
-      is_trajectory & str_detect(cell_type, "to-Glu-DL") ~ "Trajectory-to-Glu-DL",
       str_detect(cell_type, "Glu-UL") ~ "Glu-UL",
       str_detect(cell_type, "Glu-DL") ~ "Glu-DL",
       str_detect(cell_type, "GABA") ~ "GABA",
@@ -130,8 +130,7 @@ l2_order <- c("Glu-UL-0", "Glu-UL-1", "Glu-UL-2",
               "Glu-DL-0", "Glu-DL-1", "Glu-DL-2",
               "GABA-0", "GABA-1", "GABA-2",
               "NPC-0", "NPC-1", "NPC-2")
-pt_order <- c(sort(grep("^NPC-to-Glu-UL", celltype_overlap$cell_type, value = TRUE)),
-              sort(grep("^NPC-to-Glu-DL", celltype_overlap$cell_type, value = TRUE)))
+pt_order <- sort(grep("^NPC-to-", celltype_overlap$cell_type, value = TRUE))
 
 cell_order <- c(l1_order, l2_order, pt_order)
 cell_order <- cell_order[cell_order %in% celltype_overlap$cell_type]
@@ -246,6 +245,33 @@ isoform_summary |>
   gt() |>
   tab_header(title = "Isoform pattern classification",
              subtitle = "Fetal eGene x eSNP pairs vs O'Brien transcript-level bulk eQTL")
+```
+
+***
+
+#### Tested in bulk
+
+An eGene counts as tested if at least one of its transcripts (Ensembl GTF) appears
+anywhere in the O'Brien transcript-level file (all tested transcript-SNP pairs).
+O'Brien's gene-level results are published for significant genes only, so no
+gene-level equivalent exists.
+
+```{r tested-in-bulk, echo = FALSE, message = FALSE, warning = FALSE}
+tested_in_bulk <- read_tsv(tested_in_bulk_file, show_col_types = FALSE)
+overlap_ids <- read_tsv(overlap_file, show_col_types = FALSE) |>
+  mutate(gene_id = str_remove(phenotype_id, "\\..*$"))
+
+tested_in_bulk |>
+  left_join(overlap_ids, by = "gene_id") |>
+  summarise(`Unique eGenes` = n(),
+            `Tested in bulk (>= 1 transcript)` = sum(tested_in_bulk),
+            `Not tested in bulk` = sum(!tested_in_bulk),
+            `Transcript-level bulk eGenes` = sum(in_transcript_bulk, na.rm = TRUE),
+            `Transcript-level bulk eGenes, of tested` =
+              sum(in_transcript_bulk & tested_in_bulk, na.rm = TRUE)) |>
+  pivot_longer(everything(), names_to = "Measure", values_to = "N") |>
+  gt() |>
+  tab_header(title = "Fetal eGenes tested in the O'Brien transcript-level data")
 ```
 
 ***

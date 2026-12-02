@@ -42,7 +42,8 @@ rule isoform_eqtl_comparison:
             gtf          = config["setup"]["get_refs"]["gtf_out"],
             bulk_eqtl    = config["setup"]["get_obrien_eqtl"]["output"],
             gene_lookup  = config["gene_lookup"]
-    output: RB["isoform_eqtl"]["summary"]
+    output: summary = RB["isoform_eqtl"]["summary"],
+            tested  = RB["isoform_eqtl"]["tested"]
     params: nominal_threshold = RB["isoform_eqtl"]["nominal_threshold"]
     conda:  config["scanpy"]["env"]
     resources: threads = 8, mem_mb = 48000, time = "3:00:00"
@@ -55,12 +56,14 @@ rule isoform_eqtl_comparison:
 rule repl_bulk_report:
     input:  egenes_per_celltype = rules.extract_unique_egenes.output[0],
             overlap             = rules.overlap_obrien.output[0],
-            isoform_summary     = rules.isoform_eqtl_comparison.output[0],
+            isoform_summary     = rules.isoform_eqtl_comparison.output.summary,
+            tested_in_bulk      = rules.isoform_eqtl_comparison.output.tested,
             rmd_script          = RB["report"]["script"]
     output: RB["report"]["html"]
     params: egenes_per_celltype = lambda wc, input: "../" + input.egenes_per_celltype,
             overlap             = lambda wc, input: "../" + input.overlap,
             isoform_summary     = lambda wc, input: "../" + input.isoform_summary,
+            tested_in_bulk      = lambda wc, input: "../" + input.tested_in_bulk,
             eqtl_fdr            = config["eqtl_fdr"],
             nominal_threshold   = RB["isoform_eqtl"]["nominal_threshold"],
             benchmarks          = ",".join(f"{rule}=../{path}" for rule, path in REPL_BULK_BENCHMARKS),
@@ -76,6 +79,7 @@ rule repl_bulk_report:
             params = list(egenes_per_celltype = '{params.egenes_per_celltype}', \
                           overlap = '{params.overlap}', \
                           isoform_summary = '{params.isoform_summary}', \
+                          tested_in_bulk = '{params.tested_in_bulk}', \
                           eqtl_fdr = '{params.eqtl_fdr}', \
                           nominal_threshold = '{params.nominal_threshold}', \
                           benchmarks = '{params.benchmarks}'))" > {log} 2>&1

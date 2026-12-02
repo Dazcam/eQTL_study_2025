@@ -19,6 +19,8 @@
 #            4. Record direction concordance with the snRNA-seq slope and the most
 #               significant bulk transcript
 #            5. Add gene symbols and write the per-pair summary
+#            6. Record which eGenes had any transcript tested in bulk (any SNP), the
+#               denominator for the bulk overlap
 #
 # Inputs:    fetal_egenes       extract_unique_egenes output
 #            gtf                Ensembl GTF (transcript -> gene)
@@ -27,6 +29,8 @@
 #            nominal_threshold  bulk p-value for a transcript to count as significant
 #
 # Outputs:   summary            TSV, one row per eGene x eSNP pair
+#            tested             TSV, one row per eGene: GTF transcripts, transcripts
+#                               tested in bulk (any SNP), tested_in_bulk
 #            (undeclared, written next to summary) enst_ensg_map.tsv,
 #            bulk_transcript_hits.tsv, isoform_comparison_detail.tsv
 #
@@ -57,7 +61,8 @@ bulk_eqtl_path    = str(snakemake.input.bulk_eqtl)
 fetal_egenes_path = str(snakemake.input.fetal_egenes)
 gene_lookup_path  = str(snakemake.input.gene_lookup)
 
-out_summary   = str(snakemake.output[0])
+out_summary   = str(snakemake.output.summary)
+out_tested    = str(snakemake.output.tested)
 out_dir       = Path(out_summary).parent
 out_enst_map  = str(out_dir / "enst_ensg_map.tsv")
 out_bulk_hits = str(out_dir / "bulk_transcript_hits.tsv")
@@ -72,6 +77,7 @@ variables = {
     "gene_lookup_path":  gene_lookup_path,
     "nominal_threshold": nominal_threshold,
     "out_summary":       out_summary,
+    "out_tested":        out_tested,
 }
 width = max(map(len, variables))
 log.info("Variables")
@@ -181,6 +187,7 @@ tmp_dir.mkdir(parents=True, exist_ok=True)
 
 snp_list_path  = tmp_dir / "target_snps.txt"
 enst_list_path = tmp_dir / "target_ensts.txt"
+tested_path    = tmp_dir / "tested_ensts.txt"
 
 log.info(f"Writing target SNP list ({len(target_snps):,} SNPs)...")
 with open(snp_list_path, 'w') as f:
@@ -193,7 +200,8 @@ with open(enst_list_path, 'w') as f:
 # awk command:
 #   File 1 (snps.txt):   build snp hash
 #   File 2 (ensts.txt):  build enst hash
-#   File 3 (bulk file):  print header + matching rows
+#   File 3 (bulk file):  print header + matching rows; record every target transcript
+#                        seen at any SNP (written to tested_ensts.txt at the end)
 #   Column indices (1-based): gene_id=1, variant_id=2
 
 awk_cmd = (
@@ -201,7 +209,9 @@ awk_cmd = (
     f"FILENAME==\"{snp_list_path}\" {{snps[$1]=1; next}} "
     f"FILENAME==\"{enst_list_path}\" {{ensts[$1]=1; next}} "
     f"FNR==1 {{print; next}} "
-    f"($2 in snps) && ($1 in ensts) {{print}}' "
+    f"($1 in ensts) {{seen[$1]=1}} "
+    f"($2 in snps) && ($1 in ensts) {{print}} "
+    f"END {{for (t in seen) print t > \"{tested_path}\"}}' "
     f"{snp_list_path} {enst_list_path} "
     f"<(zcat {bulk_eqtl_path})"
 )
@@ -436,6 +446,30 @@ if detail_df.empty:
     ])
 detail_df.to_csv(out_detail, sep='\t', index=False)
 log.info(f"Detail (untracked) written:  {out_detail} ({detail_df.shape})")
+
+##  7. eGenes with any transcript tested in bulk  --------------------------------------
+#
+#  Denominator for the bulk overlap: an eGene counts as tested if at least one of its
+#  transcripts appears anywhere in the bulk file (any SNP).
+
+tested_ensts = set()
+if tested_path.exists() and tested_path.stat().st_size > 0:
+    tested_ensts = set(pd.read_csv(tested_path, header=None, names=['transcript_id'],
+                                   dtype=str)['transcript_id'])
+
+tested_rows = []
+for ensg in sorted(target_genes):
+    gtf_ensts = ensg_to_enst.get(ensg, set())
+    n_tested  = len(gtf_ensts & tested_ensts)
+    tested_rows.append({'gene_id': ensg,
+                        'n_gtf_transcripts': len(gtf_ensts),
+                        'n_bulk_transcripts_tested': n_tested,
+                        'tested_in_bulk': n_tested > 0})
+tested_df = pd.DataFrame(tested_rows)
+tested_df.to_csv(out_tested, sep='\t', index=False)
+log.info(f"eGenes with >= 1 transcript tested in bulk: {int(tested_df['tested_in_bulk'].sum()):,} "
+         f"of {len(tested_df):,}")
+log.info(f"Tested-in-bulk table (tracked output) written: {out_tested}")
 
 for f in [snp_list_path, enst_list_path]:
     try:
