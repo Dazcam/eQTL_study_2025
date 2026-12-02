@@ -428,7 +428,7 @@ rule get_jang_singlebrain:
     output:  SET["get_jang_singlebrain"]["output"]
     params:  outdir = SET["get_jang_singlebrain"]["outdir"],
              record = SET["get_jang_singlebrain"]["record"]
-    conda:   config["scanpy"]["env"]
+    conda:   conda_env(config["scanpy"]["env"])
     resources: net = 1
     message: "Downloading Jang et al. SingleBrain eQTL summary statistics from Zenodo"
     benchmark: SET["get_jang_singlebrain"]["benchmark"]

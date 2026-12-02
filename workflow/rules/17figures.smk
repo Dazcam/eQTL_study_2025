@@ -25,7 +25,7 @@ rule umap_fig:
             d_svg  = FIG['umap_fig']['d_svg']
     params: labels   = config['manuscript_labels'],
             l1_types = config['fetal_l1_types']
-    conda:  config["scanpy"]["env"]
+    conda:  conda_env(config["scanpy"]["env"])
     resources: threads = 8, mem_mb = 150000, time = "2:00:00"
     benchmark: FIG['umap_fig']['benchmark']
     log:       FIG['umap_fig']['log']
@@ -58,7 +58,7 @@ rule eqtl_boxplots_py:
     params: pairs       = BOXPLOT_PAIRS,
             plot_checks = FIG['eqtl_boxplots_py']['plot_checks']
     envmodules: config["envmodules"]["bcftools"]
-    conda:  config["scanpy"]["env"]
+    conda:  conda_env(config["scanpy"]["env"])
     resources: time = "0:30:00", mem_mb = 20000
     benchmark: FIG['eqtl_boxplots_py']['benchmark']
     log:       FIG['eqtl_boxplots_py']['log']
@@ -103,7 +103,7 @@ rule pseudotime_fig:
             exp_pc_map       = config['exp_pc_map'],
             geno_pc          = config['tensorQTL']['geno_pcs'],
             norm_method      = config['tensorQTL']['norm_methods'][0]
-    conda:  config["scanpy"]["env"]
+    conda:  conda_env(config["scanpy"]["env"])
     resources: threads = 8, mem_mb = 100000, time = "1:00:00"
     benchmark: FIG['pseudotime_fig']['benchmark']
     log:       FIG['pseudotime_fig']['log']
@@ -139,7 +139,7 @@ rule subcluster_umap_fig:
     output: pdf = FIG['subcluster_umap_fig']['out_file']
     params: panel_order = FIG['subcluster_umap_fig']['panel_order'],
             labels      = config['manuscript_labels']
-    conda:  config["scanpy"]["env"]
+    conda:  conda_env(config["scanpy"]["env"])
     resources: threads = 4, mem_mb = 80000, time = "1:00:00"
     benchmark: FIG['subcluster_umap_fig']['benchmark']
     log:       FIG['subcluster_umap_fig']['log']
@@ -214,7 +214,7 @@ rule snrna_qc_fig:
             summary    = FIG['snrna_qc_fig']['summary']
     params: labels   = config['manuscript_labels'],
             l1_types = config['fetal_l1_types']
-    conda:  config["scanpy"]["env"]
+    conda:  conda_env(config["scanpy"]["env"])
     resources: threads = 4, mem_mb = 20000, time = "1:00:00"
     benchmark: FIG['snrna_qc_fig']['benchmark']
     log:       FIG['snrna_qc_fig']['log']

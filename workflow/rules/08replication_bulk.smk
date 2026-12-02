@@ -45,7 +45,7 @@ rule isoform_eqtl_comparison:
     output: summary = RB["isoform_eqtl"]["summary"],
             tested  = RB["isoform_eqtl"]["tested"]
     params: nominal_threshold = RB["isoform_eqtl"]["nominal_threshold"]
-    conda:  config["scanpy"]["env"]
+    conda:  conda_env(config["scanpy"]["env"])
     resources: threads = 8, mem_mb = 48000, time = "3:00:00"
     threads: 8
     message:   "Comparing snRNA-seq eGenes against bulk transcript-level eQTL (O'Brien et al.)"

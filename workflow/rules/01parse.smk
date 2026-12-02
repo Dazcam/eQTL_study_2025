@@ -27,7 +27,7 @@ rule mk_ref:
     params:  outdir = PAR["mk_ref"]["outdir"],
              build = PAR["mk_ref"]["build"]
     resources: threads = 6, mem_mb = 64000, time="1-0:00:00"
-    conda:   PAR["env"]
+    conda:   conda_env(PAR["env"])
     message: "Creating processed reference sequence index files"
     benchmark: PAR["mk_ref"]["benchmark"]
     log:     PAR["mk_ref"]["log"]
@@ -73,7 +73,7 @@ rule run_parse:
     priority: 50
     benchmark: PAR["run_parse"]["benchmark"]
     resources: threads = 32, mem_mb = 360000, time="10-0:00:00"
-    conda:   PAR["env"]
+    conda:   conda_env(PAR["env"])
     message: "Running Parse alignment"
     log:     PAR["run_parse"]["log"]
     shell:
@@ -102,7 +102,7 @@ rule run_parse_combine:
         sublib_list=lambda wc: PAR["run_parse_combine"]["sublib_list"].format(plate=wc.plate),
         outdir=lambda wc: PAR["run_parse_combine"]["outdir"].format(plate=wc.plate)
     resources: threads = 32, mem_mb = 360000, time="3-0:00:00"
-    conda:   PAR["env"]
+    conda:   conda_env(PAR["env"])
     benchmark: PAR["run_parse_combine"]["benchmark"]
     message: "Combining Parse for fastq files"
     log:     PAR["run_parse_combine"]["log"]

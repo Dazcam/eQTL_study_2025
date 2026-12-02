@@ -1,4 +1,5 @@
 # Shared settings and helpers for every rule file (included first by the Snakefile)
+import os
 
 
 ##  Settings  ------------------------------------------------------------------------------
@@ -17,6 +18,11 @@ def perm_files(cell_types):
                 cell_type=ct, norm_method=NORM_METHOD, geno_pc=GENO_PC,
                 exp_pc=config["exp_pc_map"][ct])
             for ct in cell_types]
+
+
+def conda_env(name):
+    """Full path of a named conda env built by 00 build_env (config conda_envs_dir)."""
+    return os.path.join(config["conda_envs_dir"], name)
 
 
 def manuscript_label(ct):

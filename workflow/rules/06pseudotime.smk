@@ -84,7 +84,7 @@ def cat_nom_inputs(wc):
 rule pseudotime_subset:
     input:  h5ad   = config["scanpy"]["clusters_h5ad"]
     output: h5ad   = PT["subset"]["h5ad"]
-    conda:  PT["env"]
+    conda:  conda_env(PT["env"])
     resources: threads = 2, mem_mb = 180000, time = "00:30:00"
     threads: 2
     log:    PT["subset"]["log"]
@@ -101,7 +101,7 @@ rule pseudotime_palantir:
             num_waypoints = PT["palantir"]["num_waypoints"],
             root_gene     = PT["palantir"]["root_gene"],
             terminal_markers = PT["palantir"]["terminal_markers"]
-    conda:  PT["env"]
+    conda:  conda_env(PT["env"])
     resources: threads = 4, mem_mb = 96000, time = "01:00:00"
     threads: 4
     log:    PT["palantir"]["log"]
@@ -115,7 +115,7 @@ rule pseudotime_pseudobulk:
     output: sentinel = PT["pseudobulk"]["sentinel"],
             csvs     = PT_PSEUDOBULK_CSVS
     params: q_values = PT_Q_VALUES
-    conda:  PT["env"]
+    conda:  conda_env(PT["env"])
     resources: threads = 2, mem_mb = 90000, time = "00:15:00"
     threads: 2
     log:    PT["pseudobulk"]["log"]

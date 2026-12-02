@@ -28,7 +28,7 @@ rule diff_exp_tbl:
              trajectories   = ",".join(config["trajectories"]),
              cell_types     = ",".join(config["cell_types"]),
              labels         = ",".join(f"{k}:{v}" for k, v in config["manuscript_labels"].items())
-    conda:     config["scanpy"]["env"]
+    conda:     conda_env(config["scanpy"]["env"])
     resources: threads = 16, mem_mb = 160000, time = "2:00:00"
     message:   "Computing L1/L2/pseudotime bin differential expression tables"
     benchmark: TBL["diff_exp_tbl"]["benchmark"]
@@ -203,7 +203,7 @@ rule cell_counts_tbl:
     output: TBL['cell_counts_tbl']['out_file']
     params: cell_types = config['cell_types'],
             labels     = config['manuscript_labels']
-    conda:  config["scanpy"]["env"]
+    conda:  conda_env(config["scanpy"]["env"])
     resources: time = "0:30:00", mem_mb = 8000
     benchmark: TBL['cell_counts_tbl']['benchmark']
     log:       TBL['cell_counts_tbl']['log']
