@@ -100,6 +100,7 @@ REP_BENCHMARKS = (
 rule snp_lookup:
     input:  qtl_perm = config["tensorQTL"]["tensorqtl_perm"]["output"]
     output: RSC["snp_lookup"]["out_file"]
+    resources: net = 1
     message: "Generate snp lookup for Ziffra ATAC-seq peaks; Net access req. - run local"
     singularity: config["containers"]["r_eqtl"]
     benchmark: RSC["snp_lookup"]["benchmark"]

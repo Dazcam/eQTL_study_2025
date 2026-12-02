@@ -1,3 +1,6 @@
+import os
+
+
 ##  Settings  ------------------------------------------------------------------------------
 FIG = config['figures']
 
@@ -63,14 +66,14 @@ rule eqtl_boxplots_py:
 
 rule replication_fig:
     # Fig 3
-    input:  beta_file = FIG['replication_fig']['jang_beta_file'],
+    input:  beta_file = config['replication_sc']['beta_correlation']['out_file'],
             boxplot_e = rules.eqtl_boxplots_py.output.fig3e,
             boxplot_g = rules.eqtl_boxplots_py.output.fig3g
     output: FIG['replication_fig']['out_file']
     params: in_dir        = FIG['replication_fig']['in_dir'],
             labels        = config['manuscript_labels'],
-            internal_dir  = FIG['replication_fig']['internal_dir'],
-            jang_pi1_dir  = FIG['replication_fig']['jang_pi1_dir'],
+            internal_dir  = os.path.dirname(config['replication_sc']['pi1_enrich_internal']['pi1']) + '/',
+            jang_pi1_dir  = os.path.dirname(config['replication_sc']['pi1_enrich_jang']['pi1']) + '/',
             gene_lookup   = config['gene_lookup'],
             boxplot_pairs = BOXPLOT_PAIRS,
             cell_types    = config['cell_types'],

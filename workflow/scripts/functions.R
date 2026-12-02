@@ -8,14 +8,16 @@
 #            get_mhc_genes()     Gene IDs overlapping the extended MHC (or any region)
 #            relabel_cell_types() Pipeline -> manuscript cell type labels
 #            cell_type_levels()   Cell types present, in config order (family or level layout)
+#            heatmap_fill_scale() Shared single-gradient fill scale for pi1 / r heatmaps
 #
 # Packages:  Base R only; limma must be installed (not loaded) for
-#            normalise_counts(norm_method = "quantile")
+#            normalise_counts(norm_method = "quantile"); ggplot2 for heatmap_fill_scale()
 #
 # Used in:   tensorqtl_prep_input_files.R (normalise_counts);
 #            smr_create_query.R, ctwas_run.R (get_mhc_genes);
 #            16 tables and 17 figures scripts (relabel_cell_types, cell_type_levels);
-#            18 data sharing R scripts (relabel_cell_types)
+#            18 data sharing R scripts (relabel_cell_types);
+#            repl_sc_report.Rmd (heatmap_fill_scale)
 #
 #--------------------------------------------------------------------------------------
 
@@ -170,3 +172,16 @@ cell_type_levels <- function(x, cell_types, labels = NULL, layout = c("family", 
 
 #--------------------------------------------------------------------------------------
 #--------------------------------------------------------------------------------------
+
+
+#' Single-gradient fill scale (white to red) shared by the pi1 and correlation heatmaps
+#' in reports and figures, so they all read the same way. Values outside the limits are
+#' shown in grey rather than clipped.
+#'
+#' @param name   Legend title (string or expression).
+#' @param limits Numeric range of the scale; default 0 to 1.
+#' @return A ggplot2 fill scale.
+heatmap_fill_scale <- function(name, limits = c(0, 1)) {
+  ggplot2::scale_fill_gradient(low = "white", high = "#B2182B", limits = limits,
+                               na.value = "grey80", name = name)
+}

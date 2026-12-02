@@ -32,6 +32,9 @@ library(cowplot)
 library(DT)
 library(gt)
 
+# Shared helpers (heatmap_fill_scale)
+source(file.path(dirname(knitr::current_input(dir = TRUE)), "functions.R"))
+
 split_param <- function(x) strsplit(x, ",")[[1]]
 
 ziffra_tbl_file       <- params$ziffra_tbl
@@ -338,12 +341,7 @@ plot_int_heatmap <- function(df) {
     geom_tile(color = "black", lwd = 1.1, linetype = 1) +
     geom_text(aes(label = ifelse(is.na(pi1), "NA", sprintf("%.2f", pi1))),
               color = "black", size = 3.5) +
-    scale_fill_gradientn(
-      colours = c("white", "yellow", "red"),
-      limits = c(0.5, 1.0),
-      na.value = "grey80",
-      name = expression(pi[1])
-    ) +
+    heatmap_fill_scale(expression(pi[1])) +
     coord_equal() +
     labs(x = "Prenatal cell type (replication)", y = "Prenatal cell type (discovery)") +
     theme_minimal(base_size = 13) +
@@ -477,12 +475,7 @@ plot_pi1_jang_heatmap <- function(df) {
     geom_tile(color = "black", lwd = 1.1, linetype = 1) +
     geom_text(aes(label = ifelse(is.na(pi1), "NA", sprintf("%.2f", pi1))),
               color = "black", size = 3.5) +
-    scale_fill_gradientn(
-      colours = c("white", "yellow", "red"),
-      limits = c(0, 1.0),
-      na.value = "grey80",
-      name = expression(pi[1])
-    ) +
+    heatmap_fill_scale(expression(pi[1])) +
     coord_equal() +
     labs(x = "Cell type (Jang Ref)", y = "Cell type (Fetal Query)") +
     theme_minimal(base_size = 13) +

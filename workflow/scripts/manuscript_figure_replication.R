@@ -27,7 +27,7 @@
 #
 # Inputs:    in_dir         tensorQTL permutation results directory
 #            internal_dir   07 internal pi1 results
-#            jang_pi1_dir   15 Jang pi1 results
+#            jang_pi1_dir   07 Jang pi1 results
 #            beta_file      15 beta correlation RDS ($paired_betas)
 #            boxplot_e/g    Boxplot CSVs from eqtl_boxplots_py
 #            gene_lookup    Ensembl ID to gene symbol

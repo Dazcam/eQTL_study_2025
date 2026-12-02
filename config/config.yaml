@@ -929,17 +929,17 @@ replication_sc:
     log: ../results/00LOG/07REPLICATION-SC/{cell_type}_vs_{ref_cell_type}_{norm_method}_genPC_{geno_pc}_expPC_{exp_pc}_expPCref_{ref_exp_pc}_pi1_enrich_internal.log
 
   pi1_enrich_jang:
-    enrich: ../results/15EQTL-SHARING/pi1_jang/{cell_type}_vs_{jang_cell_type}_pi1_enrich_tbl.rds
-    pi1:    ../results/15EQTL-SHARING/pi1_jang/{cell_type}_vs_{jang_cell_type}_pi1_results_tbl.rds
+    enrich: ../results/07REPLICATION-SC/pi1_jang/{cell_type}_vs_{jang_cell_type}_pi1_enrich_tbl.rds
+    pi1:    ../results/07REPLICATION-SC/pi1_jang/{cell_type}_vs_{jang_cell_type}_pi1_results_tbl.rds
     script: ../scripts/repl_sc_pi1_enrichment.R
     benchmark: reports/benchmarks/07replication_sc.pi1_enrich_jang_{cell_type}_vs_{jang_cell_type}.benchmark.txt
-    log:    ../results/00LOG/15EQTL-SHARING/{cell_type}_vs_{jang_cell_type}_pi1_enrich_jang.log
+    log:    ../results/00LOG/07REPLICATION-SC/{cell_type}_vs_{jang_cell_type}_pi1_enrich_jang.log
 
   beta_correlation:
-    out_file: ../results/15EQTL-SHARING/beta_correlation/beta_correlation_results.rds
+    out_file: ../results/07REPLICATION-SC/beta_correlation/beta_correlation_results.rds
     script: ../scripts/repl_sc_beta_correlation.R
     benchmark: reports/benchmarks/07replication_sc.beta_correlation.benchmark.txt
-    log: ../results/00LOG/15EQTL-SHARING/beta_correlation.log
+    log: ../results/00LOG/07REPLICATION-SC/beta_correlation.log
 
   report:
     script: scripts/repl_sc_report.Rmd
@@ -1496,9 +1496,6 @@ figures:
     # Fig 3
     script: ../scripts/manuscript_figure_replication.R
     in_dir: ../results/05TENSORQTL/tensorqtl_perm/
-    internal_dir: ../results/07REPLICATION-SC/internal/
-    jang_pi1_dir: ../results/15EQTL-SHARING/pi1_jang/
-    jang_beta_file: ../results/15EQTL-SHARING/beta_correlation/beta_correlation_results.rds
     out_file: ../results/17MANUSCRIPT-FIGURES/figure_03.pdf
     benchmark: reports/benchmarks/17figures.replication_fig.benchmark.txt
     log: ../results/00LOG/17MANUSCRIPT-FIGURES/replication_fig.log
