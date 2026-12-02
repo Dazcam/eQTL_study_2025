@@ -3,7 +3,7 @@ import re
 
 localrules: create_parse_json, get_liftover, get_refs, get_obrien_supp, get_obrien_eqtl, get_li_2023,
             get_ziffra, get_gwas_sumstats, get_ldsc, get_smr_binary, get_gemma, get_fusion, get_python_convert,
-            build_env, get_container
+            build_env, get_container, get_genotypeqc2hrc
 
 
 ##  Settings  ------------------------------------------------------------------------------
@@ -112,7 +112,9 @@ rule get_refs:
              gtf = SET["get_refs"]["gtf_out"]
     params:  outdir = SET["get_refs"]["outdir"],
              fa_link = SET["get_refs"]["fa_link"],
-             gtf_link = SET["get_refs"]["gtf_link"]
+             gtf_link = SET["get_refs"]["gtf_link"],
+             fa_md5 = SET["get_refs"]["fa_md5"],
+             gtf_md5 = SET["get_refs"]["gtf_md5"]
     message: "Downloading genome reference files"
     benchmark: SET["get_refs"]["benchmark"]
     log:     SET["get_refs"]["log"]
@@ -121,11 +123,15 @@ rule get_refs:
              exec > {log} 2>&1
              wget {params.fa_link} -P {params.outdir}
              wget {params.gtf_link} -P {params.outdir}
+             echo "{params.fa_md5}  {output.fa}" | md5sum -c -
+             echo "{params.gtf_md5}  {output.gtf}" | md5sum -c -
              """
 
 rule get_dbsnp_ref:
     output:  SET["get_dbsnp_ref"]["output"]
-    params:  web_link = SET["get_dbsnp_ref"]["web_link"]
+    params:  web_link = SET["get_dbsnp_ref"]["web_link"],
+             md5 = SET["get_dbsnp_ref"]["md5"],
+             tbi_md5 = SET["get_dbsnp_ref"]["tbi_md5"]
     message: "Download dbSNP reference"
     benchmark: SET["get_dbsnp_ref"]["benchmark"]
     log:     SET["get_dbsnp_ref"]["log"]
@@ -134,11 +140,14 @@ rule get_dbsnp_ref:
              exec > {log} 2>&1
              wget {params.web_link} -O {output}
              wget {params.web_link}.tbi -O {output}.tbi
+             echo "{params.md5}  {output}" | md5sum -c -
+             echo "{params.tbi_md5}  {output}.tbi" | md5sum -c -
              """
 
 rule get_jang_singlebrain:
     output:  SET["get_jang_singlebrain"]["output"]
-    params:  outdir=SET["get_jang_singlebrain"]["outdir"]
+    params:  outdir = SET["get_jang_singlebrain"]["outdir"],
+             record = SET["get_jang_singlebrain"]["record"]
     conda:   config["scanpy"]["env"]
     message: "Downloading Jang et al. SingleBrain eQTL summary statistics from Zenodo"
     benchmark: SET["get_jang_singlebrain"]["benchmark"]
@@ -146,7 +155,7 @@ rule get_jang_singlebrain:
     shell:
              """
              mkdir -p {params.outdir}
-             zenodo_get 10.5281/zenodo.14908182 -o {params.outdir} > {log} 2>&1
+             zenodo_get {params.record} -o {params.outdir} > {log} 2>&1
              touch {output}
              """
 
@@ -186,13 +195,16 @@ rule get_obrien_eqtl:
 
 rule get_ziffra:
     output:  SET["get_ziffra"]["output"]
-    params:  web_link = SET["get_ziffra"]["web_link"]
+    params:  web_link = SET["get_ziffra"]["web_link"],
+             md5 = SET["get_ziffra"]["md5"]
     message: "Download snATAC-seq peaks file from Ziffra 2021, PMID:34616060"
     benchmark: SET["get_ziffra"]["benchmark"]
     log:     SET["get_ziffra"]["log"]
     shell:
              """
-             wget -O {output} {params.web_link} &>> {log}
+             exec > {log} 2>&1
+             wget -O {output} {params.web_link}
+             echo "{params.md5}  {output}" | md5sum -c -
              """
 
 rule get_li_2023:
@@ -386,6 +398,31 @@ rule get_fusion:
              touch {output}
              """
 
+rule get_genotypeqc2hrc:
+    # Clones GenotypeQCtoHRC into the 03 work folder at the pinned commit; an existing copy is checked, not changed
+    output:  SET["get_genotypeqc2hrc"]["output"]
+    params:  repo = SET["get_genotypeqc2hrc"]["repo"],
+             commit = SET["get_genotypeqc2hrc"]["commit"],
+             dir = config["geno_pre_impute"]["genotype-qc2hrc"]["workdir"]
+    message: "Clone GenotypeQCtoHRC"
+    benchmark: SET["get_genotypeqc2hrc"]["benchmark"]
+    log:     SET["get_genotypeqc2hrc"]["log"]
+    shell:
+             """
+             exec > {log} 2>&1
+             if [ ! -d {params.dir} ]; then
+                 git clone {params.repo} {params.dir}
+                 git -C {params.dir} checkout {params.commit}
+             fi
+             head=$(git -C {params.dir} rev-parse HEAD)
+             if [ "$head" != "{params.commit}" ]; then
+                 echo "ERROR: {params.dir} is at $head, not the pinned {params.commit}"
+                 exit 1
+             fi
+             git -C {params.dir} log -1 --format="%H %ad %s"
+             touch {output}
+             """
+
 rule get_python_convert:
     # Clone python_convert at the pinned commit; an existing clone is checked out, not cloned again
     output:  SET["get_python_convert"]["output"]
@@ -470,4 +507,5 @@ TARGETS["00setup"] = [expand(rules.get_container.output, container = CONTAINERS)
                       rules.get_gemma.output,
                       rules.get_fusion.output,
                       rules.get_python_convert.output,
+                      rules.get_genotypeqc2hrc.output,
                       expand(rules.build_env.output, env = ENVS)]

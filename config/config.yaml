@@ -257,19 +257,24 @@ setup:
     gtf_link: "https://ftp.ensembl.org/pub/release-113/gtf/homo_sapiens/Homo_sapiens.GRCh38.113.gtf.gz"
     fa_out: ../resources/refs/Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz
     gtf_out: ../resources/refs/Homo_sapiens.GRCh38.113.gtf.gz
+    fa_md5: 1c8c1d3ebfa7e615cd9ac2cf00853423
+    gtf_md5: f5c6ec2e1062dbfc4dbb7468abb6b84c
     outdir: ../resources/refs/
     log: ../results/00LOG/00SETUP/get_refs.log
     benchmark: reports/benchmarks/00setup.get_refs.benchmark.txt
 
   get_dbsnp_ref:
     output: ../resources/refs/dbSNP/dbsnp_hg38_build156.vcf.gz
-    web_link: https://ftp.ncbi.nih.gov/snp/redesign/latest_release/VCF/GCF_000001405.40.gz
+    web_link: https://ftp.ncbi.nih.gov/snp/archive/b156/VCF/GCF_000001405.40.gz
+    md5: 6a6f313e92a39c337571174dad12cfe1
+    tbi_md5: ba10bcbae4f0ad9b01244efdd564d6e2
     log: ../results/00LOG/00SETUP/get_dbsnp_ref.log
     benchmark: reports/benchmarks/00setup.get_dbsnp_ref.benchmark.txt
 
   get_jang_singlebrain:
     output: ../resources/public_datasets/Jang_2026/.setup_get_jang_singlebrain.done
     outdir: ../resources/public_datasets/Jang_2026/
+    record: 10.5281/zenodo.14908182  # v2, published 2025-02-28
     full_assoc: ../resources/public_datasets/Jang_2026/{jang_cell_type}_eqtl_full_assoc.tsv.gz
     top_assoc:  ../resources/public_datasets/Jang_2026/{jang_cell_type}_eqtl_top_assoc.tsv.gz
     log: ../results/00LOG/00SETUP/get_jang_singlebrain.log
@@ -304,6 +309,7 @@ setup:
   get_ziffra:
     output: ../resources/public_datasets/ziffra_2021/Ziffra_2021_supp_tables_2_13.xlsx
     web_link: https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-021-03209-8/MediaObjects/41586_2021_3209_MOESM4_ESM.xlsx
+    md5: 586a42f15f2555f8c680c11835f7e849
     log: ../results/00LOG/00SETUP/get_ziffra.log
     benchmark: reports/benchmarks/00setup.get_ziffra.benchmark.txt
 
@@ -394,6 +400,13 @@ setup:
     output: ../resources/envs/.build_env_{env}.done
     log: ../results/00LOG/00SETUP/build_env_{env}.log
     benchmark: reports/benchmarks/00setup.build_env_{env}.benchmark.txt
+
+  get_genotypeqc2hrc:
+    repo: https://github.com/CardiffMRCPathfinder/GenotypeQCtoHRC.git
+    commit: ae7ad3290d8b84c1fdb2752979ed729063617858
+    output: ../results/03GENOTYPES-PRE/.get_genotypeqc2hrc.done
+    log: ../results/00LOG/00SETUP/get_genotypeqc2hrc.log
+    benchmark: reports/benchmarks/00setup.get_genotypeqc2hrc.benchmark.txt
 
   get_python_convert:
     repo: https://github.com/precimed/python_convert.git
