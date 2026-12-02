@@ -24,9 +24,23 @@ PT_PSEUDOBULK_CSVS = [
 # all cell types except the pseudotime bins (NPC-to-*)
 PT_ORIG_CELL_TYPES = [ct for ct in config["cell_types"] if "-to-" not in ct]
 
-# Q4 bins exported to 05TENSORQTL as pseudo cell types for SuSiE, SMR and TWAS
-PT_Q4_EXPORT_TARGETS = expand(PT["export"]["sentinel"],
-                              trajectory=config["trajectories"], bin=range(1, 5))
+# Q4 bins exported to 05TENSORQTL as pseudo cell types ({trajectory}-Q4-Bin{bin}) for
+# downstream pipelines: 05 path templates with the 06 wildcards left in
+PT_EXPORT_FMT = dict(cell_type="{trajectory}-Q4-Bin{bin}", norm_method="quantile",
+                     geno_pc=PT_GENO_PC, exp_pc="{exp_pc}")
+PT_EXPORT_BED  = config["tensorQTL"]["prep_tensorQTL_input"]["exp_out"].format(**PT_EXPORT_FMT)
+PT_EXPORT_PERM = config["tensorQTL"]["tensorqtl_perm"]["output"].format(**PT_EXPORT_FMT)
+PT_EXPORT_COV  = config["tensorQTL"]["split_covariates"]["output"].format(**PT_EXPORT_FMT)
+PT_EXPORT_NOM  = [config["tensorQTL"]["tensorqtl_nom"]["prefix_out"].format(**PT_EXPORT_FMT)
+                  + f".cis_qtl_pairs.{c}.parquet" for c in range(1, 23)]
+PT_EXPORT_WC   = dict(trajectory="|".join(map(re.escape, config["trajectories"])),
+                      bin="[1-4]", exp_pc="[0-9]+")
+
+# Exported files at each Q4 bin's final expPC (exp_pc_map)
+PT_Q4_EXPORT_TARGETS = [
+    path.format(trajectory=t, bin=b, exp_pc=config["exp_pc_map"][f"{t}-Q4-Bin{b}"])
+    for t in config["trajectories"] for b in range(1, 5)
+    for path in [PT_EXPORT_BED, PT_EXPORT_PERM, PT_EXPORT_COV]]
 
 # cat_tensorqtl_nom: one concatenated nominal file per cell type (L1, L2 and Q4 bins) at the
 # final expPC, written to 05TENSORQTL; the single nominal source for downstream pipelines
@@ -38,65 +52,31 @@ PT_CAT_NOM = [PT["cat_tensorqtl_nom"]["output"].format(
 
 
 ##  Functions  -----------------------------------------------------------------------------
-def get_pseudotime_tensorqtl(wildcards=None):
-    files = []
-    for n in PT_Q_VALUES:
-        for step in ["tensorqtl_perm", "tensorqtl_nom"]:
-            files.extend(
-                expand(
-                    PT[step]["output"],
-                    trajectory=config["trajectories"],
-                    quantile_n=n,
-                    bin=range(1, n + 1),
-                    geno_pc=PT_GENO_PC,
-                    exp_pc=config["tensorQTL"]["exp_pcs"]
-                )
-            )
-    return files
+def get_pseudotime_perm(wildcards=None):
+    """Permutation output for every trajectory, Q value, bin and expPC (report input)."""
+    return [PT["tensorqtl_perm"]["output"].format(trajectory=t, quantile_n=n, bin=b,
+                                                  geno_pc=PT_GENO_PC, exp_pc=pc)
+            for t in config["trajectories"] for n in PT_Q_VALUES
+            for b in range(1, n + 1) for pc in config["tensorQTL"]["exp_pcs"]]
 
 
-def pt_export_paths(trajectory, bin):
-    """Source (06PSEUDOTIME) and destination (05TENSORQTL) paths for one Q4 bin.
-
-    The bin is exported as the pseudo cell type {trajectory}-Q4-Bin{bin}, using its
-    expression PCs from config["exp_pc_map"] and the tensorQTL path patterns, so the
-    files land exactly where downstream pipelines look for any other cell type.
-    """
-    pt_group = f"{trajectory}-Q4-Bin{bin}"
-    pc  = config["exp_pc_map"][pt_group]
-    src = dict(trajectory=trajectory, quantile_n=4, bin=bin, geno_pc=PT_GENO_PC, exp_pc=pc)
-    dst = dict(cell_type=pt_group, norm_method="quantile", geno_pc=PT_GENO_PC, exp_pc=pc)
-    pt, tq = PT, config["tensorQTL"]
-    return {
-        "nom":  (pt["tensorqtl_nom"]["prefix_out"].format(**src),
-                 tq["tensorqtl_nom"]["prefix_out"].format(**dst)),
-        "perm": (pt["tensorqtl_perm"]["output"].format(**src),
-                 tq["tensorqtl_perm"]["output"].format(**dst)),
-        "bed":  (pt["prep_tensorqtl"]["exp_out"].format(**src),
-                 tq["prep_tensorQTL_input"]["exp_out"].format(**dst)),
-        "cov":  (pt["split_covariates"]["output"].format(**src),
-                 tq["split_covariates"]["output"].format(**dst)),
-    }
-
-
-def pt_export_inputs(wildcards):
-    paths = pt_export_paths(wildcards.trajectory, wildcards.bin)
-    src = {key: paths[key][0] for key in ("perm", "bed", "cov")}
-    src["nom"] = paths["nom"][0] + ".cis_qtl_pairs.1.parquet"   # stands in for all chromosomes
-    return src
+def pt_export_src(wc):
+    """06 files for one Q4 bin at the requested expPC (pseudotime_export_tensorqtl)."""
+    src = dict(trajectory=wc.trajectory, quantile_n=4, bin=wc.bin,
+               geno_pc=PT_GENO_PC, exp_pc=wc.exp_pc)
+    prefix = PT["tensorqtl_nom"]["prefix_out"].format(**src)
+    return {"nom":  [f"{prefix}.cis_qtl_pairs.{c}.parquet" for c in range(1, 23)],
+            "perm": PT["tensorqtl_perm"]["output"].format(**src),
+            "cov":  PT["split_covariates"]["output"].format(**src)}
 
 
 def cat_nom_inputs(wc):
-    """05 nominal parquets (chr 1-22) and perm output for one cell type. Q4 bins also take
-    their export sentinel, so the job runs after the 06 files are copied into 05."""
+    """05 nominal parquets (chr 1-22) and perm output for one cell type. For the Q4 bins
+    these are the files written by pseudotime_export_tensorqtl."""
     tq = config["tensorQTL"]
     prefix = tq["tensorqtl_nom"]["prefix_out"].format(**wc)
-    inputs = {"parquets": [f"{prefix}.cis_qtl_pairs.{c}.parquet" for c in range(1, 23)],
-              "perm":     tq["tensorqtl_perm"]["output"].format(**wc)}
-    m = re.fullmatch(r"(.+)-Q4-Bin([0-9]+)", wc.cell_type)
-    if m:
-        inputs["export"] = PT["export"]["sentinel"].format(trajectory=m.group(1), bin=m.group(2))
-    return inputs
+    return {"parquets": [f"{prefix}.cis_qtl_pairs.{c}.parquet" for c in range(1, 23)],
+            "perm":     tq["tensorqtl_perm"]["output"].format(**wc)}
 
 
 ##  Rules  ---------------------------------------------------------------------------------
@@ -230,35 +210,34 @@ rule pseudotime_tensorqtl_perm:
                --mode cis > {log} 2>&1
             """
 
-rule pseudotime_export_smr_twas_inputs:
-    input:  unpack(pt_export_inputs)
-    output: touch(PT["export"]["sentinel"])
-    log:    PT["export"]["log"]
-    benchmark: PT["export"]["benchmark"]
-    wildcard_constraints:
-        trajectory = "|".join(config["trajectories"]),
-        bin = "[1-4]"
-    message: "Exporting {wildcards.trajectory} Q4 bin {wildcards.bin} inputs for SMR/TWAS/SuSiE"
-    run:
-        import glob, os, shutil
+rule pseudotime_export_bed:
+    input:  PT["prep_tensorqtl"]["exp_out"].format(trajectory="{trajectory}", quantile_n=4, bin="{bin}")
+    output: PT_EXPORT_BED
+    log:    PT["export_bed"]["log"]
+    benchmark: PT["export_bed"]["benchmark"]
+    wildcard_constraints: trajectory = PT_EXPORT_WC["trajectory"], bin = PT_EXPORT_WC["bin"]
+    message: "Copy {wildcards.trajectory} Q4 bin {wildcards.bin} expression BED into 05TENSORQTL"
+    shell:  "cp {input} {output} > {log} 2>&1"
 
-        paths  = pt_export_paths(wildcards.trajectory, wildcards.bin)
-        copies = []
-
-        # Nominal parquets: one per chromosome, renamed to the 05 prefix
-        src_prefix, dest_prefix = paths["nom"]
-        for src in sorted(glob.glob(f"{src_prefix}.cis_qtl_pairs.*.parquet")):
-            chrom_part = src.split(".cis_qtl_pairs.")[1]
-            copies.append((src, f"{dest_prefix}.cis_qtl_pairs.{chrom_part}"))
-
-        # Permutation output, expression BED and split covariates
-        copies += [paths[key] for key in ("perm", "bed", "cov")]
-
-        with open(log[0], "w") as log_fh:
-            for src, dest in copies:
-                os.makedirs(os.path.dirname(dest), exist_ok=True)
-                shutil.copy(src, dest)
-                log_fh.write(f"{src} -> {dest}\n")
+rule pseudotime_export_tensorqtl:
+    input:  unpack(pt_export_src)
+    output: nom  = PT_EXPORT_NOM,
+            perm = PT_EXPORT_PERM,
+            cov  = PT_EXPORT_COV
+    log:    PT["export_tensorqtl"]["log"]
+    benchmark: PT["export_tensorqtl"]["benchmark"]
+    wildcard_constraints: **PT_EXPORT_WC
+    message: "Copy {wildcards.trajectory} Q4 bin {wildcards.bin} expPC {wildcards.exp_pc} tensorQTL output into 05TENSORQTL"
+    shell:
+            """
+            exec > {log} 2>&1
+            src=({input.nom})
+            dst=({output.nom})
+            for i in "${{!src[@]}}"; do cp "${{src[$i]}}" "${{dst[$i]}}"; done
+            cp {input.perm} {output.perm}
+            cp {input.cov} {output.cov}
+            echo "Copied ${{#src[@]}} nominal parquets, perm and covariates"
+            """
 
 rule cat_tensorqtl_nom:
     input:  unpack(cat_nom_inputs)
@@ -282,7 +261,7 @@ rule cat_tensorqtl_nom:
             """
 
 rule pseudotime_report:
-    input:  perm           = get_pseudotime_tensorqtl(),
+    input:  perm           = get_pseudotime_perm(),
             gene_lookup    = config["gene_lookup"],
             rmd_script     = PT["report"]["script"]
     output: PT["report"]["html"]

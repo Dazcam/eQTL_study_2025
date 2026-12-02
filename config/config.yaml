@@ -811,7 +811,6 @@ pseudotime:
     num_waypoints: 1000
     root_gene:     "PAX6"
     terminal_markers:
-      Glu-DL: TLE4
       Glu-UL: SATB2
     benchmark: reports/benchmarks/06pseudotime.pseudotime_palantir_{trajectory}.benchmark.txt
 
@@ -853,10 +852,13 @@ pseudotime:
     log:        ../results/00LOG/06PSEUDOTIME/{trajectory}/tensorqtl/Q{quantile_n}_bin{bin}_genPC{geno_pc}_expPC{exp_pc}_perm.log
     benchmark: reports/benchmarks/06pseudotime.pseudotime_tensorqtl_perm_{trajectory}_Q{quantile_n}_bin{bin}_genPC{geno_pc}_expPC{exp_pc}.benchmark.txt
 
-  export:
-    sentinel: ../results/05TENSORQTL/prep_input/.pt_export_{trajectory}_Q4_bin{bin}.done
-    log:      ../results/00LOG/06PSEUDOTIME/{trajectory}/export_smr_twas_Q4_bin{bin}.log
-    benchmark: reports/benchmarks/06pseudotime.pseudotime_export_smr_twas_inputs_{trajectory}_Q4_bin{bin}.benchmark.txt
+  export_bed:
+    log:       ../results/00LOG/06PSEUDOTIME/{trajectory}/export_bed_Q4_bin{bin}.log
+    benchmark: reports/benchmarks/06pseudotime.pseudotime_export_bed_{trajectory}_Q4_bin{bin}.benchmark.txt
+
+  export_tensorqtl:
+    log:       ../results/00LOG/06PSEUDOTIME/{trajectory}/export_tensorqtl_Q4_bin{bin}_expPC{exp_pc}.log
+    benchmark: reports/benchmarks/06pseudotime.pseudotime_export_tensorqtl_{trajectory}_Q4_bin{bin}_expPC{exp_pc}.benchmark.txt
 
   cat_tensorqtl_nom:
     output:    ../results/05TENSORQTL/tensorqtl_cat_nom/{cell_type}_{norm_method}_genPC_{geno_pc}_expPC_{exp_pc}_nom.cis_qtl_pairs.tsv.gz

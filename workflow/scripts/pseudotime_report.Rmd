@@ -197,8 +197,8 @@ tibble(
 rule_names <- c("pseudotime_subset", "pseudotime_palantir", "pseudotime_pseudobulk",
                 "pseudotime_prep_tensorqtl", "pseudotime_split_covariates",
                 "pseudotime_zip_bed", "pseudotime_tensorqtl_nom",
-                "pseudotime_tensorqtl_perm", "pseudotime_export_smr_twas_inputs",
-                "pseudotime_report")
+                "pseudotime_tensorqtl_perm", "pseudotime_export_bed",
+                "pseudotime_export_tensorqtl", "cat_tensorqtl_nom", "pseudotime_report")
 
 bmark_files <- list.files(params$bmark_dir, pattern = "^06pseudotime\\..*\\.benchmark\\.txt$")
 
@@ -229,7 +229,7 @@ unmatched <- filter(benchmarks, is.na(rule))$file
 
 benchmarks <- benchmarks |>
   filter(!is.na(rule)) |>
-  filter(map_lgl(wc, is_current)) |>
+  filter(rule == "cat_tensorqtl_nom" | map_lgl(wc, is_current)) |>
   mutate(data = map(file, function(f) {
     read_tsv(file.path(params$bmark_dir, f), show_col_types = FALSE,
              col_types = cols(.default = col_character())) |>

@@ -18,7 +18,7 @@
 #            7. Run Palantir pseudotime with the explicit root and terminal cells
 #            8. Recompute UMAP on the subset
 #            9. Six-panel figure (cell type, pseudotime, PCW, PAX6, terminal marker,
-#               violin); 9b. marker gene feature plots + terminal overlay panel
+#               violin); 9b. marker gene feature plots
 #            10. Export per-cell summary CSV
 #            11. Save annotated h5ad
 #
@@ -29,8 +29,8 @@
 #            pseudotime_umap.png, pseudotime_markers.png, pseudotime_summary.csv
 #
 # Notes:     Terminal marker genes come from config (terminal_markers). MARKER_GENES
-#            and the overlay genes are set below and can be changed without
-#            touching the rest of the script. The Harmony
+#            is set below and can be changed without touching the rest of the
+#            script. The Harmony
 #            embedding from the full atlas is reused to keep the batch correction.
 #
 # --------------------------------------------------------------------------------------
@@ -67,12 +67,6 @@ MARKER_GENES = [
     'PLXNA4', 'BCL11B',  'FEZF2',  'RORB',    'SATB2',
     'PDGFRA', 'GAD1'
 ]
-
-# Genes to mark terminal cell positions on the overlay panel.
-# Shows where the max-expression cell for each gene sits on the UMAP.
-# Does not affect Palantir terminal selection, which uses terminal_markers.
-TERMINAL_OVERLAY_GENES   = ['TLE4', 'FEZF2', 'BCL11B', 'FOXP2', 'HS3ST4']
-TERMINAL_OVERLAY_COLOURS = ['#e41a1c', '#377eb8', '#4daf4a', '#984ea3', '#fce205']
 
 ## Set up logging for Snakemake
 logging.basicConfig(filename=snakemake.log[0], level=logging.INFO,
@@ -277,7 +271,7 @@ pt_size  = max(0.2, 20000 / adata.n_obs)
 ##  9. Six-panel figure  ---------------------------------------------------------------
 #
 #  A: cell type                D: PAX6 expression
-#  B: Palantir pseudotime      E: terminal marker gene (TLE4 or SATB2)
+#  B: Palantir pseudotime      E: terminal marker gene (terminal_markers)
 #  C: PCW                      F: pseudotime violin by cell type
 #
 #  All UMAP panels use direct matplotlib scatter to avoid scanpy rendering
@@ -377,19 +371,15 @@ log.info(f"Figure saved: {output_figure}")
 
 ##  9b. Marker gene feature plots  -----------------------------------------------------
 #
-#  6x5 grid of UMAPs coloured by normalised expression for each gene in
+#  Six-column grid of UMAPs coloured by normalised expression for each gene in
 #  MARKER_GENES. Genes absent from adata.var_names shown as blank panels.
 #  Percentage of cells expressing each gene shown in the panel title.
-#
-#  Final panel: cell type UMAP with TERMINAL_OVERLAY_GENES max-expression
-#  cell positions marked. Shows where each gene's most committed cell sits
-#  on the UMAP — purely for visualisation, does not affect Palantir.
 
 log.info("Generating marker gene feature plots...")
 
 n_genes  = len(MARKER_GENES)
 n_cols   = 6
-n_panels = n_genes + 1                          # +1 for terminal overlay
+n_panels = n_genes
 n_rows   = int(np.ceil(n_panels / n_cols))
 
 fig, axes = plt.subplots(n_rows, n_cols, figsize=(5 * n_cols, 5 * n_rows))
@@ -416,43 +406,6 @@ for i, gene in enumerate(MARKER_GENES):
         ax.set_title(gene, fontsize=10, fontweight='bold')
         log.warning(f"Marker gene not found in adata.var_names: {gene}")
     ax.axis('off')
-
-# Terminal overlay panel — cell type background + max-expression cell positions
-overlay_ax = axes[n_genes]
-for ct in adata.obs['cell_type'].cat.categories:
-    mask  = adata.obs['cell_type'] == ct
-    color = palette.get(ct, '#AAAAAA')
-    overlay_ax.scatter(
-        umap1[mask], umap2[mask],
-        c=color, s=pt_size, alpha=0.3,
-        rasterized=True, linewidths=0
-    )
-
-for gene, colour in zip(TERMINAL_OVERLAY_GENES, TERMINAL_OVERLAY_COLOURS):
-    expr = get_gene_expr(adata, gene)
-    if expr is None:
-        log.warning(f"Terminal overlay gene not found: {gene}")
-        continue
-    max_idx   = np.argmax(expr)
-    max_u1    = umap1[max_idx]
-    max_u2    = umap2[max_idx]
-    overlay_ax.scatter(
-        max_u1, max_u2,
-        c=colour, s=150, zorder=5,
-        edgecolors='black', linewidths=0.8,
-        label=f'{gene}-max'
-    )
-    overlay_ax.annotate(
-        gene,
-        xy=(max_u1, max_u2),
-        xytext=(5, 5), textcoords='offset points',
-        fontsize=9, fontweight='bold', color=colour
-    )
-
-overlay_ax.legend(markerscale=1.2, fontsize=8, loc='best', framealpha=0.8)
-overlay_ax.set_title('Deep/upper layer terminal gene\nmax-expression positions',
-                     fontsize=10, fontweight='bold')
-overlay_ax.axis('off')
 
 # Hide remaining unused axes
 for j in range(n_panels, len(axes)):
