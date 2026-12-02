@@ -264,8 +264,8 @@ setup:
     benchmark: reports/benchmarks/00setup.get_refs.benchmark.txt
 
   get_dbsnp_ref:
-    output: ../resources/refs/dbSNP/dbsnp_hg38_build156.vcf.gz
-    web_link: https://ftp.ncbi.nih.gov/snp/archive/b156/VCF/GCF_000001405.40.gz
+    output: ../resources/refs/dbSNP/dbsnp_hg38_build157.vcf.gz
+    web_link: https://ftp.ncbi.nih.gov/snp/archive/b157/VCF/GCF_000001405.40.gz
     md5: 6a6f313e92a39c337571174dad12cfe1
     tbi_md5: ba10bcbae4f0ad9b01244efdd564d6e2
     log: ../results/00LOG/00SETUP/get_dbsnp_ref.log

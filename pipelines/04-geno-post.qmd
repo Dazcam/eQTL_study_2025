@@ -17,7 +17,7 @@ graph TD
 
     A[TOPMED Imputed ZIPs chr1–22+X] --> B(impute_check)
     B --> C(impute_check_cat)
-    D[dbSNP build 156 VCF] --> E(dwnld_dbsnp_ref)
+    D[dbSNP build 157 VCF] --> E(dwnld_dbsnp_ref)
     B --> F(add_rsID)
     E --> F
     F --> G(vcf_cat)
@@ -43,7 +43,7 @@ graph TD
 
 1. `impute_check`: Extracts per-chromosome imputed VCFs from password-protected TOPMed zip files, parses the `.info` files, and summarises SNP counts by MAF (< / ≥ 0.05) and imputation R² (< / ≥ 0.8).
 2. `impute_check_cat`: Concatenates per-chromosome imputation QC summaries into a single TSV.
-3. `dwnld_dbsnp_ref`: Downloads the dbSNP build 156 VCF (hg38) for rsID annotation.
+3. `dwnld_dbsnp_ref`: Downloads the dbSNP build 157 VCF (hg38) for rsID annotation.
 4. `add_rsID`: Annotates each imputed chromosome VCF with dbSNP rsIDs using `bcftools annotate`.
 5. `vcf_cat`: Concatenates all rsID-annotated per-chromosome VCFs into a genome-wide VCF.
 6. `filter_tags`: Computes HWE p-values with `bcftools +fill-tags` and filters to retain SNPs with MAF ≥ 0.05, R² ≥ 0.8, and HWE p-value ≥ 0.0001.
@@ -76,7 +76,7 @@ graph TD
 | :--- | :--- |
 | **Primary tools** | BCFtools, PLINK 1.9, PLINK 2.0, tabix, samtools |
 | **Env modules** | `bcftools`, `plink/1.9`, `samtools` |
-| **Reference** | dbSNP build 156 (hg38); GRCh38 primary assembly FASTA |
+| **Reference** | dbSNP build 157 (hg38); GRCh38 primary assembly FASTA |
 | **Input** | TOPMed imputed zip archives (chr1–22, X) |
 | **Output** | `chrALL_final.filt.vcf.gz` (indexed); PLINK binary set; `pca.eigenvec` |
 
