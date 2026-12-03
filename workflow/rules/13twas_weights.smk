@@ -69,7 +69,7 @@ rule compute_weights:
             gcta = config["tools"]["gcta"],
             gemma = config["tools"]["gemma"],
             plink = TW["compute_weights"]["plink"],
-            cis_window = config["tensorQTL"]["window"],
+            cis_window = config["window"],
             hsq_p = TW["compute_weights"]["hsq_p"],
             crossval = TW["compute_weights"]["crossval"],
             models = TW["compute_weights"]["models"]
@@ -156,7 +156,7 @@ rule make_pos_file:
             coord = rules.prep_exp_data.output.coord,
             expr = rules.prep_exp_data.output.exp
     output: TW["make_pos_file"]["output"]
-    params: cis_window = config["tensorQTL"]["window"]
+    params: cis_window = config["window"]
     message:  "Generate FUSION .pos file for {wildcards.cell_type}"
     benchmark: TW["make_pos_file"]["benchmark"]
     log:      TW["make_pos_file"]["log"]
@@ -174,7 +174,7 @@ rule twas_weights_report:
             coord_file = lambda w: TW["prep_exp_data"]["coord"],
             weights_log = lambda w: TW["compute_weights"]["log"],
             bmark_dir = TW["twas_weights_report"]["bmark_dir"],
-            cis_window = config["tensorQTL"]["window"],
+            cis_window = config["window"],
             hsq_p = TW["compute_weights"]["hsq_p"],
             crossval = TW["compute_weights"]["crossval"],
             models = TW["compute_weights"]["models"]

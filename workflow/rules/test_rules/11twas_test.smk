@@ -193,7 +193,7 @@ rule make_pos_file:
     input:  rules.compute_weights.output
     output: config["twas"]["make_pos_file"]["output"]
     params: coord_file = config["twas"]["prep_exp_data"]["coord"],
-            cis_window = config["tensorQTL"]["window"]
+            cis_window = config["window"]
     message:  "Generate FUSION .pos file for {wildcards.cell_type}"
     benchmark: "reports/benchmarks/11twas.make_pos_file_{cell_type}.benchmark.txt"
     log:      config["twas"]["make_pos_file"]["log"]

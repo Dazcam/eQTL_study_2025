@@ -173,7 +173,7 @@ rule pseudotime_tensorqtl_nom:
     output: [PT["tensorqtl_nom"]["prefix_out"] + f".cis_qtl_pairs.{c}.parquet" for c in range(1, 23)]
     params: prefix_in  = config["tensorQTL"]["tensorqtl_nom"]["prefix_in"],
             prefix_out = PT["tensorqtl_nom"]["prefix_out"],
-            window     = config["tensorQTL"]["window"]
+            window     = config["window"]
     singularity: config["containers"]["tensorqtl"]
     resources: threads = 4, mem_mb = 20000, time = "30:00"
     threads: 4
@@ -195,7 +195,7 @@ rule pseudotime_tensorqtl_perm:
     output: PT["tensorqtl_perm"]["output"]
     params: prefix_in  = config["tensorQTL"]["tensorqtl_perm"]["prefix_in"],
             prefix_out = PT["tensorqtl_perm"]["prefix_out"],
-            window     = config["tensorQTL"]["window"]
+            window     = config["window"]
     singularity: config["containers"]["tensorqtl"]
     resources: threads = 4, mem_mb = 20000, time = "2:00:00"
     threads: 4
@@ -274,7 +274,7 @@ rule pseudotime_report:
             q_values            = ",".join(map(str, PT_Q_VALUES)),
             exp_pcs             = ",".join(map(str, config["tensorQTL"]["exp_pcs"])),
             geno_pc             = PT_GENO_PC,
-            window              = config["tensorQTL"]["window"],
+            window              = config["window"],
             orig_cell_types     = ",".join(PT_ORIG_CELL_TYPES),
             orig_exp_pcs        = ",".join(str(config["exp_pc_map"][ct]) for ct in PT_ORIG_CELL_TYPES),
             n_neighbors         = PT["palantir"]["n_neighbors"],

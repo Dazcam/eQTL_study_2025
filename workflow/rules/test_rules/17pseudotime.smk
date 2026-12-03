@@ -145,7 +145,7 @@ rule pseudotime_tensorqtl_nom:
     output: config["pseudotime"]["tensorqtl_nom"]["output"]
     params: prefix_in  = config["tensorQTL"]["tensorqtl_nom"]["prefix_in"],
             prefix_out = config["pseudotime"]["tensorqtl_nom"]["prefix_out"],
-            window     = config["tensorQTL"]["window"]
+            window     = config["window"]
     singularity: config["containers"]["tensorqtl"]
     resources: threads = 4, mem_mb = 20000, time = "30:00"    
     threads: 4

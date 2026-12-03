@@ -109,7 +109,7 @@ rule tensorqtl_nom:
     output: [TQ["tensorqtl_nom"]["prefix_out"] + f".cis_qtl_pairs.{c}.parquet" for c in range(1, 23)]
     params: prefix_in = TQ["tensorqtl_nom"]["prefix_in"],
             prefix_out = TQ["tensorqtl_nom"]["prefix_out"],
-            window = TQ["window"]
+            window = config["window"]
     singularity: config["containers"]["tensorqtl"]
     resources: threads = 10, mem_mb = 100000, time="5:00:00"
     message: "Run tensorQTL nominal for norm: {wildcards.norm_method}"
@@ -131,7 +131,7 @@ rule tensorqtl_perm:
     output: TQ["tensorqtl_perm"]["output"]
     params: prefix_in = TQ["tensorqtl_perm"]["prefix_in"],
             prefix_out = TQ["tensorqtl_perm"]["prefix_out"],
-            window = TQ["window"]
+            window = config["window"]
     singularity: config["containers"]["tensorqtl"]
     resources: threads = 10, mem_mb = 20000, time="5:00:00"
     message: "Run tensorQTL permutation for norm: {wildcards.norm_method}"
@@ -154,7 +154,7 @@ rule tensorqtl_independent:
     output: TQ["tensorqtl_independent"]["output"]
     params: prefix_in = TQ["tensorqtl_independent"]["prefix_in"],
             prefix_out = TQ["tensorqtl_independent"]["prefix_out"],
-            window = TQ["window"]
+            window = config["window"]
     singularity: config["containers"]["tensorqtl"]
     resources: threads = 10, mem_mb = 100000, time="5:00:00"
     message: "Run tensorQTL independent analysis for norm: {wildcards.norm_method}"
@@ -186,7 +186,7 @@ rule tensorqtl_report:
             exp_pcs      = ",".join(map(str, TQ["exp_pcs"])),
             geno_pc      = TQ["geno_pcs"],
             norm_methods = ",".join(TQ["norm_methods"]),
-            window       = TQ["window"],
+            window       = config["window"],
             exp_pc_map   = ",".join(f"{ct}:{config['exp_pc_map'][ct]}" for ct in TQTL_CELL_TYPES),
             eqtl_fdr     = config["eqtl_fdr"],
             benchmarks   = lambda w: ",".join(f"{r}=../{TQ[r]['benchmark']}" for r in TQTL_BENCHMARK_RULES)
