@@ -179,7 +179,7 @@ envmodules:
   htslib:    HTSlib/1.23-GCC-14.3.0         # Pipelines 05, 06, 10
   samtools:  SAMtools/1.22.1-GCC-14.3.0     # Pipeline 04
   pigz:      pigz/2.8-GCCcore-14.3.0        # Pipeline 18
-  miniforge: Miniforge3/25.11.0-1           # Pipelines 02, 09, 11
+  miniforge: Miniforge3/25.11.0-1           # Pipelines 00, 02, 09
 
 # Folder holding the named conda envs built by 00 build_env; rules pass the full path so
 # Snakemake runs Python scripts with the env's own python

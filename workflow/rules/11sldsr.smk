@@ -65,16 +65,13 @@ rule ldsr_ld_scores_hg38:
     params: bfile = strip_suffix(HG38_REFS["bim"], ".bim"),
             ldscores = strip_suffix(LDS["ldsr_ld_scores_hg38"]["output"],
                                     ".l2.ldscore.gz"),
-            script = config["tools"]["ldsc"],
-            env = config["tools"]["ldsr_env"]
-    envmodules: config["envmodules"]["miniforge"]
+            script = config["tools"]["ldsc"]
+    conda:  conda_env(config["tools"]["ldsr_env"])
     benchmark: LDS["ldsr_ld_scores_hg38"]["benchmark"]
     message: "Generating LD scores on hg38 for {wildcards.cell_type}, {wildcards.annot_type}, chr {wildcards.chr}"
     log:    LDS["ldsr_ld_scores_hg38"]["log"]
     shell:
         """
-        eval "$(conda shell.bash hook)"
-        conda activate {params.env}
         python {params.script} --l2 \
           --bfile {params.bfile} --ld-wind-cm 1 \
           --annot {input.annot} \
@@ -94,16 +91,13 @@ rule ldsr_strat_hg38_bl_v12:
                                     "{chr}.l2.ldscore.gz"),
             out_prefix = strip_suffix(LDS["ldsr_strat_hg38_bl_v12"]["output"],
                                       ".results"),
-            script = config["tools"]["ldsc"],
-            env = config["tools"]["ldsr_env"]
-    envmodules: config["envmodules"]["miniforge"]
+            script = config["tools"]["ldsc"]
+    conda:  conda_env(config["tools"]["ldsr_env"])
     message: "Running stratified LDSR with {wildcards.cell_type} using hg38 refs, baseline 1.2, {wildcards.annot_type} and {wildcards.gwas} GWAS"
     benchmark: LDS["ldsr_strat_hg38_bl_v12"]["benchmark"]
     log:    LDS["ldsr_strat_hg38_bl_v12"]["log"]
     shell:
         """
-        eval "$(conda shell.bash hook)"
-        conda activate {params.env}
         echo "Starting Snakemake script..." > {log}
         which python >> {log}
 

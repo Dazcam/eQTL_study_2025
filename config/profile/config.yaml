@@ -53,4 +53,7 @@ set-resources:
   snp_lookup:                  {partition: "htc_rome", qos: "maxjobs500_rome", genoa: 0}
   prep_susie_gene_meta:        {partition: "htc_rome", qos: "maxjobs500_rome", genoa: 0}
   run_susie:                   {partition: "htc_rome", qos: "maxjobs500_rome", genoa: 0}
+  make_annot:                  {partition: "htc_rome", qos: "maxjobs500_rome", genoa: 0}
+  ldsr_ld_scores_hg38:         {partition: "htc_rome", qos: "maxjobs500_rome", genoa: 0}
+  ldsr_strat_hg38_bl_v12:      {partition: "htc_rome", qos: "maxjobs500_rome", genoa: 0}
 

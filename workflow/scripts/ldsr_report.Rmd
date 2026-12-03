@@ -89,8 +89,7 @@ custom_palette <- c(
   'Endo-Peri' = '#B200ED',
   'MG' = '#F58231',
   'OPC' = '#FDE725FF',
-  'Trajectory-to-Glu-UL' = '#E91E8C',
-  'Trajectory-to-Glu-DL' = '#2F4F4F'
+  'Trajectory-to-Glu-UL' = '#E91E8C'
 )
 
 # --- Identify pseudotime trajectory cell types (checked BEFORE the main_type
@@ -101,7 +100,6 @@ ldsr_tbl <- ldsr_tbl |>
     is_trajectory = str_detect(cell_type, "-to-"),
     main_type = case_when(
       is_trajectory & str_detect(cell_type, "to-Glu-UL") ~ "Trajectory-to-Glu-UL",
-      is_trajectory & str_detect(cell_type, "to-Glu-DL") ~ "Trajectory-to-Glu-DL",
       str_detect(cell_type, "Glu-UL") ~ "Glu-UL",
       str_detect(cell_type, "Glu-DL") ~ "Glu-DL",
       str_detect(cell_type, "GABA") ~ "GABA",
@@ -123,8 +121,7 @@ cell_order <- c(
   "GABA", grep("^GABA-[0-9]+$", ldsr_tbl$cell_type, value = TRUE),
   "NPC", grep("^NPC-[0-9]+$", ldsr_tbl$cell_type, value = TRUE),
   "OPC", "MG", "Endo-Peri",
-  sort(grep("^NPC-to-Glu-UL", ldsr_tbl$cell_type, value = TRUE)),
-  sort(grep("^NPC-to-Glu-DL", ldsr_tbl$cell_type, value = TRUE))
+  sort(grep("^NPC-to-Glu-UL", ldsr_tbl$cell_type, value = TRUE))
 ) |> unique()
 
 ldsr_tbl <- ldsr_tbl |>
