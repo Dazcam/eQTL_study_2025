@@ -1244,9 +1244,7 @@ ctwas:
     log:        ../results/00LOG/14CTWAS/create_ld_matrices.log
  
   copy_fusion_weights:
-    input:    ../results/13TWAS-WEIGHTS/weights/{cell_type}/{cell_type}.pos
     output:   ../results/14CTWAS/weights/stubs/{cell_type}_copy_weights.done
-    src_dir:  ../results/13TWAS-WEIGHTS/weights/{cell_type}
     dest_dir: ../results/14CTWAS/weights/{cell_type}
     benchmark:     reports/benchmarks/14ctwas.copy_fusion_weights_{cell_type}.benchmark.txt
     log:      ../results/00LOG/14CTWAS/copy_weights_{cell_type}.log 
@@ -1256,7 +1254,7 @@ ctwas:
     output:        ../results/14CTWAS/output/ctwas_{cell_type}_{gwas}_ctwas.rds
     weights_dir:   ../results/14CTWAS/weights/{cell_type}/
     run_weight_qc: false
-    remove_mhc:    FALSE
+    remove_mhc:    TRUE
     benchmark:          reports/benchmarks/14ctwas.run_ctwas_{cell_type}_{gwas}.benchmark.txt
     log:           ../results/00LOG/14CTWAS/ctwas_run_{cell_type}_{gwas}.log
 

@@ -40,10 +40,6 @@ ld_ref_dir <- snakemake@params[['ld_ref_dir']]
 out_dir <- snakemake@params[['out_dir']]
 out_name <- "1000G_EUR_Phase3_hg38"
 
-# For testing locally
-# ld_ref_dir <- "../resources/ldsr/ldsr_hg38_refs/plink_files/"
-# out_dir    <- "../results/14CTWAS/ld_mats/"
-
 # Print what each variable is set to
 message("\nVariables")
 message("============================")

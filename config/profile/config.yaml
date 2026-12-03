@@ -62,4 +62,5 @@ set-resources:
   smr:                         {partition: "htc_rome", qos: "maxjobs500_rome", genoa: 0}
   prep_exp_data:               {partition: "htc_rome", qos: "maxjobs500_rome", genoa: 0}
   prepare_covar:               {partition: "htc_rome", qos: "maxjobs500_rome", genoa: 0}
+  run_ctwas:                   {partition: "htc_rome", qos: "maxjobs500_rome", genoa: 0}
 

@@ -15,7 +15,7 @@
 #            - Clean the GWAS (non-rsIDs, duplicates, alt contigs) and align its
 #              alleles to the reference .bim (see gwas_functions.R, ctwas_functions.R)
 #            - Build the SNP / LD maps from the LD matrices
-#            - Preprocess the FUSION lasso weights (reused if already processed)
+#            - Preprocess the FUSION lasso weights
 #            - Optionally QC the weights gene by gene (run_weight_qc in config)
 #            - Optionally drop extended MHC genes (remove_mhc in config)
 #            - Run ctwas_sumstats() and save the results
@@ -31,7 +31,6 @@
 # Outputs:   output       ctwas_{cell_type}_{gwas}_ctwas.rds (cTWAS results)
 #            Also written to dirname(output):
 #            processed_weights/processed_weights_{cell_type}_{gwas}.rds
-#            cor_matrix_{gwas}_{cell_type}/  (correlation matrices)
 #            ctwas_weight_qc_{cell_type}_{gwas}.tsv  (only when QC runs)
 #
 #--------------------------------------------------------------------------------------
@@ -70,7 +69,6 @@ gwas_trait <- snakemake@wildcards[['gwas']]
 output <- as.character(snakemake@output[[1]])
 out_dir <- dirname(output)
 processed_weights_dir <- file.path(out_dir, 'processed_weights/')
-cor_dir <- file.path(out_dir, paste0("cor_matrix_", gwas_trait, '_', cell_type))
 threads <- snakemake@threads
 run_weight_qc <- isTRUE(snakemake@params[['run_weight_qc']])
 remove_mhc <- isTRUE(snakemake@params[['remove_mhc']])
@@ -83,10 +81,10 @@ message("\nVariables")
 message("============================")
 print(data.frame(
   variable = c("gwas", "weights_dir", "ld_dir", "bim_file", "gene_lookup", "cell_type",
-               "gwas_trait", "output", "processed_weights_dir", "cor_dir", "threads",
+               "gwas_trait", "output", "processed_weights_dir", "threads",
                "run_weight_qc", "remove_mhc", "mhc_region"),
   value    = c(gwas, weights_dir, ld_dir, bim_file, gene_lookup, cell_type,
-               gwas_trait, output, processed_weights_dir, cor_dir, threads,
+               gwas_trait, output, processed_weights_dir, threads,
                run_weight_qc, remove_mhc, paste0("chr", mhc_chr, ":", mhc_start, "-", mhc_end))),
            right = FALSE, row.names = FALSE)
 message("============================\n")
@@ -105,7 +103,6 @@ skip_pairs <- tibble::tribble(
   "Glu-UL-2",                 "adhd",  "OOM: cannot allocate vector (~2 Tb) computing LD on chr7",
   "GABA-2",                   "adhd",  "OOM: cannot allocate vector (~2 Tb) computing LD on chr7",
   "NPC",		      "adhd",  "Job terminated with no error message after chr17-19 LD step (likely OOM-killed by scheduler before R could report)",
-  "NPC-to-Glu-DL-Q4-Bin1",    "adhd",  "Job terminated with no error message after chr17-19 LD step (likely OOM-killed by scheduler before R could report)",
   "NPC-to-Glu-UL-Q4-Bin2",    "adhd",  "Job terminated with no error message after chr17-19 LD step (likely OOM-killed by scheduler before R could report)"
 )
 
@@ -171,35 +168,22 @@ LD_map <- res$LD_map  # Not directly used in preprocess_weights, but for ctwas()
 ## FUSION weights  ---------------------------------------------------------------------
 message('Preprocessing FUSION weights for cTWAS ...')
 
-message("\nFirst check if cTWAS processed weight file already exists ... ")
-weights_file <- str_glue('../results/14CTWAS/output/processed_weights/processed_weights_',
-                         cell_type, '_', gwas_trait, '.rds')
-
-if (file.exists(weights_file)) {
-  message("Yes! Loading processed weight file ...")
-  weights <- read_rds(weights_file)
-
-} else {
-
-  message("No! Generating cTWAS ready weights ...")
-  weights <- preprocess_weights(weights_dir,
-                                region_info,
-                                gwas_snp_ids = z_snp$id,
-                                snp_map = snp_map, # Need
-                                LD_map = LD_map, # Need
-                                type = "expression",
-                                context = cell_type,
-                                weight_format = "FUSION",
-                                fusion_method = "lasso", # Run Lasso for now
-                                fusion_genome_version = "b38",
-                                top_n_snps = NULL,
-                                drop_strand_ambig = TRUE,
-                                filter_protein_coding_genes = FALSE,
-                                scale_predictdb_weights = FALSE,
-                                load_predictdb_LD = FALSE,
-                                ncore = threads)
-
-}
+weights <- preprocess_weights(weights_dir,
+                              region_info,
+                              gwas_snp_ids = z_snp$id,
+                              snp_map = snp_map, # Need
+                              LD_map = LD_map, # Need
+                              type = "expression",
+                              context = cell_type,
+                              weight_format = "FUSION",
+                              fusion_method = "lasso", # Run Lasso for now
+                              fusion_genome_version = "b38",
+                              top_n_snps = NULL,
+                              drop_strand_ambig = TRUE,
+                              filter_protein_coding_genes = FALSE,
+                              scale_predictdb_weights = FALSE,
+                              load_predictdb_LD = FALSE,
+                              ncore = threads)
 
 
 ## Optional weight QC  ------------------------------------------------------------------
@@ -239,8 +223,7 @@ write_rds(weights, paste0(processed_weights_dir, 'processed_weights_', cell_type
 
 
 ## Optional xMHC gene removal  ---------------------------------------------------------
-# Applied after the processed weights are written, so the cached weights file always
-# holds every gene and switching remove_mhc back off needs no cache rebuild.
+# Applied after the processed weights are written, so that file always holds every gene.
 # Weight names are '<gene ID>|<context>'
 if (remove_mhc) {
   message('Removing xMHC genes (chr', mhc_chr, ':', mhc_start, '-', mhc_end, ') ...')
@@ -271,9 +254,7 @@ ctwas_res <- ctwas_sumstats(z_snp,
                             min_abs_corr = 0.1,
                             ncore = threads,
                             ncore_LD = threads,
-                            save_cor = TRUE,
-                            cor_dir = cor_dir,
-                            force_compute_cor = FALSE)
+                            save_cor = FALSE)
 
 # Output: Save ctwas_res$region_pip (gene PIPs per region)
 message('Write cTWAS pip output ...')

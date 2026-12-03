@@ -25,18 +25,21 @@ rule copy_fusion_weights:
     """
     Copy the real .wgt.RDat files (column 2 of the .pos file) into a clean
     directory that will be used by ctwas.  This removes the stub/skipped
-    files that make preprocess_weights() choke.
+    files that make preprocess_weights() choke. The directory is emptied first,
+    because cTWAS loads every file in it.
     Note: Keep stub files in separate directory from weights or cTWAS chokes 
     """
-    input:   CTW["copy_fusion_weights"]["input"]
+    input:   config["twas_weights"]["make_pos_file"]["output"]
     output:  touch(CTW["copy_fusion_weights"]["output"])
-    params:  src_dir   = CTW["copy_fusion_weights"]["src_dir"],
+    params:  src_dir   = config["twas_weights"]["compute_weights"]["outdir"],
              dest_dir  = CTW["copy_fusion_weights"]["dest_dir"]
     message:  "Copying genuine FUSION weights for {wildcards.cell_type} (listed in .pos) to {params.dest_dir}"
     log:       CTW["copy_fusion_weights"]["log"]
     benchmark: CTW["copy_fusion_weights"]["benchmark"]
     shell:  """
-            mkdir -p {params.dest_dir} && \\
+            set -euo pipefail
+            rm -rf {params.dest_dir}
+            mkdir -p {params.dest_dir}
             awk 'NR>1 {{print $2}}' {input} | \\
             while read wgt; do \\
             cp -v {params.src_dir}/"$wgt" {params.dest_dir}/ ; \\
