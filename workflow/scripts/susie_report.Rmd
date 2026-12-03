@@ -47,7 +47,7 @@ We used [susieR](https://stephenslab.github.io/susieR/index.html) for finemappin
 
 ***
 
-1. `prep_susie_gene_meta`: Get the TSS of each gene from Ensembl (biomaRt) per cell type
+1. `prep_susie_gene_meta`: Take the TSS of each gene from the tensorQTL expression bed per cell type
 2. `vcf_to_dosage`: Generate an allele dosage file from the genotype VCF
 3. `prep_susie_input`: Prepare expression, covariate and sample files per cell type
 4. `run_susie`: Fine-map eGenes (tensorQTL qval < FDR) per cell type, in batches of genes
@@ -558,7 +558,7 @@ rule_names <- c("prep_susie_gene_meta", "vcf_to_dosage", "prep_susie_input", "ru
 
 bmark_files <- list.files(params$bmark_dir, pattern = "^10susie\\..*\\.benchmark\\.txt$")
 
-# File names are 10susie.<rule>[_<cell_type>[_<batch>_<n_batches>]].benchmark.txt; match
+# File names are 10susie.<rule>[_<cell_type>[_expPC_<n>|_<batch>_<n_batches>]].benchmark.txt; match
 # the known rule names so rule names containing '_' are kept whole
 benchmarks <- tibble(file = bmark_files) |>
   mutate(stem = str_remove_all(file, "^10susie\\.|\\.benchmark\\.txt$"),
@@ -568,7 +568,7 @@ benchmarks <- tibble(file = bmark_files) |>
          }),
          cell_type = if_else(stem == rule, NA_character_,
                              str_remove(str_remove(stem, paste0("^", rule, "_")),
-                                        "_[0-9]+_[0-9]+$")))
+                                        "_[0-9]+_[0-9]+$|_expPC_[0-9]+$")))
 
 unmatched <- filter(benchmarks, is.na(rule))$file
 

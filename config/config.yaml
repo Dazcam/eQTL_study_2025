@@ -1052,11 +1052,11 @@ susie:
     benchmark: reports/benchmarks/10susie.vcf_to_dosage.benchmark.txt
  
   prep_susie_input:
-    out_exp: ../results/10SUSIE/susie_input/{cell_type}_susie_ready.bed
-    out_covar: ../results/10SUSIE/susie_input/{cell_type}_covariates_susie_ready.txt
-    out_samp_lst: ../results/10SUSIE/susie_input/{cell_type}_samp_lst_susie_ready.txt
-    log: ../results/00LOG/10SUSIE/prep_susie_input_{cell_type}.log
-    benchmark: reports/benchmarks/10susie.prep_susie_input_{cell_type}.benchmark.txt
+    out_exp: ../results/10SUSIE/susie_input/{cell_type}_expPC_{exp_pc}_susie_ready.bed
+    out_covar: ../results/10SUSIE/susie_input/{cell_type}_expPC_{exp_pc}_covariates_susie_ready.txt
+    out_samp_lst: ../results/10SUSIE/susie_input/{cell_type}_expPC_{exp_pc}_samp_lst_susie_ready.txt
+    log: ../results/00LOG/10SUSIE/prep_susie_input_{cell_type}_expPC_{exp_pc}.log
+    benchmark: reports/benchmarks/10susie.prep_susie_input_{cell_type}_expPC_{exp_pc}.benchmark.txt
     script: ../scripts/susie_prep_input.py
  
   run_susie:

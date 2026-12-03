@@ -1,6 +1,3 @@
-localrules: prep_susie_gene_meta
-
-
 ##  Settings  ------------------------------------------------------------------------------
 SUS = config["susie"]
 
@@ -24,6 +21,12 @@ def susie_perm(w):
     return perm_files([w.cell_type])[0]
 
 
+def susie_ready(key):
+    """prep_susie_input output at the cell type's exp_pc_map value."""
+    return lambda w: SUS["prep_susie_input"][key].format(
+        cell_type=w.cell_type, exp_pc=config["exp_pc_map"][w.cell_type])
+
+
 def susie_batch_files(w):
     return expand(rules.run_susie.output.cs_hp_out,
                   cell_type     = w.cell_type,
@@ -34,7 +37,8 @@ def susie_batch_files(w):
 ##  Rules  ---------------------------------------------------------------------------------
 
 rule prep_susie_gene_meta:
-    input:  bed = susie_exp_bed
+    input:  bed         = susie_exp_bed,
+            gene_lookup = config["gene_lookup"]
     output: SUS["prep_susie_gene_meta"]["output"]
     singularity: config["containers"]["r_eqtl"]
     message:     "Create gene metadata file for {wildcards.cell_type} for SuSiE"
@@ -76,11 +80,11 @@ rule prep_susie_input:
     script: SUS["prep_susie_input"]["script"]
 
 rule run_susie:
-    input:  exp_mat     = rules.prep_susie_input.output.exp_bed,
+    input:  exp_mat     = susie_ready("out_exp"),
             gene_meta   = rules.prep_susie_gene_meta.output,
-            smpl_lst    = rules.prep_susie_input.output.samp_lst,
+            smpl_lst    = susie_ready("out_samp_lst"),
             eqt_to_test = susie_perm,
-            covar       = rules.prep_susie_input.output.covar,
+            covar       = susie_ready("out_covar"),
             geno_mat    = rules.vcf_to_dosage.output.dosage,
             geno_idx    = rules.vcf_to_dosage.output.idx
     output: cs_hp_out   = SUS["run_susie"]["cs_hp_out"],
