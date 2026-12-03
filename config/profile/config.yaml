@@ -58,4 +58,6 @@ set-resources:
   ldsr_strat_hg38_bl_v12:      {partition: "htc_rome", qos: "maxjobs500_rome", genoa: 0}
   create_query:                {partition: "htc_rome", qos: "maxjobs500_rome", genoa: 0}
   format_gwas:                 {partition: "htc_rome", qos: "maxjobs500_rome", genoa: 0}
+  create_besd:                 {partition: "htc_rome", qos: "maxjobs500_rome", genoa: 0}
+  smr:                         {partition: "htc_rome", qos: "maxjobs500_rome", genoa: 0}
 
