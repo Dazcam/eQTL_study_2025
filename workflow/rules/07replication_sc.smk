@@ -1,6 +1,5 @@
 import re
 
-localrules: snp_lookup
 
 
 ##  Settings  ------------------------------------------------------------------------------
@@ -98,10 +97,11 @@ REP_BENCHMARKS = (
 ##  Rules  ---------------------------------------------------------------------------------
 
 rule snp_lookup:
-    input:  qtl_perm = config["tensorQTL"]["tensorqtl_perm"]["output"]
+    input:  qtl_perm = config["tensorQTL"]["tensorqtl_perm"]["output"],
+            pvar     = config["tensorQTL"]["convert_genotypes"]["pvar"]
     output: RSC["snp_lookup"]["out_file"]
-    resources: net = 1
-    message: "Generate snp lookup for Ziffra ATAC-seq peaks; Net access req. - run local"
+    resources: threads = 1, mem_mb = 16000, time = "1:00:00"
+    message: "SNP positions for {wildcards.cell_type} sig. eQTL from the genotype .pvar"
     singularity: config["containers"]["r_eqtl"]
     benchmark: RSC["snp_lookup"]["benchmark"]
     log:    RSC["snp_lookup"]["log"]

@@ -4,20 +4,19 @@
 #
 #--------------------------------------------------------------------------------------
 #
-# Pipeline:  07REPLICATION-SC | Rule: snp_lookup (one job per cell type; localrule)
-#            Upstream:   05TENSORQTL tensorqtl_perm
+# Pipeline:  07REPLICATION-SC | Rule: snp_lookup (one job per cell type)
+#            Upstream:   05TENSORQTL tensorqtl_perm, convert_genotypes (.pvar)
 #            Downstream: atac_enrich
 #
 # Purpose:   - Load the cell type's sig. eQTL (qval < 0.05)
-#            - Query Ensembl (biomaRt) for the hg38 coordinates of each lead SNP
+#            - Take each lead SNP's hg38 position from the genotype .pvar, i.e. the
+#              variant tensorQTL tested (end = start + REF length - 1)
 #            - Keep SNPs on standard chromosomes (1-22, X, Y)
 #
 # Inputs:    qtl_perm   tensorQTL permutation output for the cell type
+#            pvar       genotype .pvar used by tensorQTL (05 convert_genotypes)
 #
 # Outputs:   out_file   rds: refsnp_id, chr_name, chrom_start, chrom_end
-#
-# Notes:     Runs on the head node (localrule) because biomaRt needs network access;
-#            a temporary biomaRt cache is used for the same reason.
 #
 #--------------------------------------------------------------------------------------
 
@@ -37,11 +36,10 @@ message("\n\nObtain SNP lookup file for cell-specific sig. eQTL ...")
 
 ##  Load packages, functions and variables  -------------------------------------------
 library(tidyverse)
-library(biomaRt)
-library(GenomicRanges)
 
 # Input and output paths
 qtl_perm  <- snakemake@input[["qtl_perm"]]
+pvar_file <- snakemake@input[["pvar"]]
 out_file  <- as.character(snakemake@output)
 cell_type <- snakemake@wildcards[["cell_type"]]
 
@@ -49,8 +47,8 @@ cell_type <- snakemake@wildcards[["cell_type"]]
 message("\nVariables")
 message("============================")
 tibble(
-  variable = c("qtl_perm", "out_file", "cell_type"),
-  value    = c(qtl_perm, out_file, cell_type)) |>
+  variable = c("qtl_perm", "pvar_file", "out_file", "cell_type"),
+  value    = c(qtl_perm, pvar_file, out_file, cell_type)) |>
   knitr::kable(format = "simple") |>
   cat(sep = "\n")
 message("============================\n")
@@ -59,9 +57,13 @@ message("\n--- Generating SNP lookup file ---")
 message("\nProcessing: ", qtl_perm)
 
 ##  Load sig. eQTL  ---------------------------------------------------------------------
-my_eqtl <- read_tsv(qtl_perm) %>%
-  filter(qval < 0.05) %>%
+my_eqtl <- read_tsv(qtl_perm, show_col_types = FALSE) |>
+  dplyr::filter(qval < 0.05) |>
   dplyr::select(variant_id)
+
+n_no_id <- sum(my_eqtl$variant_id == ".")
+message("Lead SNPs with no rsID ('.') dropped: ", n_no_id)
+my_eqtl <- dplyr::filter(my_eqtl, variant_id != ".")
 
 if (nrow(my_eqtl) == 0) {
   message("No significant eQTLs found for ", cell_type)
@@ -69,30 +71,33 @@ if (nrow(my_eqtl) == 0) {
 }
 
 ##  Look up hg38 coordinates  -----------------------------------------------------------
-# Initialize Ensembl once
-temp_cache <- tempdir()
-Sys.setenv(BIOMART_CACHE = temp_cache)
-biomartCacheClear() # As running on head node need to use temp cache
-ensembl <- useEnsembl("ENSEMBL_MART_SNP", dataset = "hsapiens_snp")
+message("Reading genotype .pvar ...")
+pvar <- read_tsv(pvar_file, col_select = 1:4,
+                 col_types = cols(.default = col_character()), show_col_types = FALSE)
+names(pvar) <- c("chr_name", "chrom_start", "refsnp_id", "ref")
 
-# SNP lookup
-message("Pulling out SNPs with BiomaRt ...")
-snp_lookup_hg38 <- getBM(
-  attributes = c("refsnp_id", "chr_name", "chrom_start", "chrom_end"),
-  filters = "snp_filter",
-  values =  my_eqtl$variant_id,
-  mart = ensembl,
-  uniqueRows = TRUE
-)
+snp_lookup_hg38 <- pvar |>
+  dplyr::filter(refsnp_id %in% my_eqtl$variant_id) |>
+  mutate(chrom_start = as.integer(chrom_start),
+         chrom_end   = chrom_start + nchar(ref) - 1L,
+         chr_name    = str_remove(chr_name, "^chr")) |>
+  dplyr::select(refsnp_id, chr_name, chrom_start, chrom_end)
+rm(pvar)
+
+n_lead <- n_distinct(my_eqtl$variant_id)
+message("Lead SNPs: ", n_lead, "; found in .pvar: ", n_distinct(snp_lookup_hg38$refsnp_id),
+        "; not found: ", n_lead - n_distinct(snp_lookup_hg38$refsnp_id))
+if (anyDuplicated(snp_lookup_hg38$refsnp_id)) {
+  stop("SNP IDs matching more than one .pvar record")
+}
 
 message("Filtering SNPs ...")
-snp_lookup_hg38_filt <- snp_lookup_hg38 %>%
-  filter(chr_name %in% c(1:22, "X", "Y")) %>%
-  mutate(chr_name = paste0("chr", chr_name)) %>%
+snp_lookup_hg38_filt <- snp_lookup_hg38 |>
+  dplyr::filter(chr_name %in% c(1:22, "X", "Y")) |>
+  mutate(chr_name = paste0("chr", chr_name)) |>
   distinct()
-
 message(nrow(snp_lookup_hg38) - nrow(snp_lookup_hg38_filt),
-        ' eQTL removed due to non-standard chr annotation.')
+        " eQTL removed due to non-standard chr annotation.")
 
 ##  Write output  ----------------------------------------------------------------------
 message("Number of SNPs retained: ", nrow(snp_lookup_hg38_filt))

@@ -142,7 +142,7 @@ harmonise_beta <- function(beta_ref, allele_status) {
          ifelse(allele_status == "flipped", -beta_ref, NA_real_))
 }
 
-# SNP coordinates (biomaRt lookup: refsnp_id, chr_name, chrom_start, chrom_end)
+# SNP coordinates (snp_lookup: refsnp_id, chr_name, chrom_start, chrom_end)
 # for the given SNP IDs, one range per SNP.
 make_snp_gr <- function(snp_ids, coords) {
   coords <- coords[coords$refsnp_id %in% snp_ids, ]

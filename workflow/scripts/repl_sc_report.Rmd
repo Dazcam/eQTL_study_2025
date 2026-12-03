@@ -148,7 +148,7 @@ meta-analysis (Jang et al. 2026). pi1 is estimated with qvalue
 
 ***
 
-1. `snp_lookup`: Get hg38 coordinates of sig. eQTL with biomaRt
+1. `snp_lookup`: Get hg38 coordinates of sig. eQTL from the genotype .pvar
 2. `atac_enrich`: Test for sig. eQTL enrichment in Ziffra snATAC-seq peaks (block bootstrap)
 3. `ziffra_summary`: Combine Ziffra enrichments across cell types (Fig 2E)
 4. `pi1_enrich_internal`: pi1 between our level 1 cell types (Fig 3C)
