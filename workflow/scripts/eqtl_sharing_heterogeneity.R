@@ -210,23 +210,21 @@ message("\n  Dropped -- unresolved allele harmonization (mismatched/palindromic/
 message("  Usable rows entering Q-test: ", n_usable)
 message("  Unique (gene, SNP) pairs among usable rows: ", n_unique_pairs_usable)
 
-n_pairs_lost_some_comparisons <- joined %>%
-  distinct(phenotype_id, variant_id) %>%
-  anti_join(
-    usable %>%
-      group_by(phenotype_id, variant_id) %>%
-      summarise(n_usable = n(), .groups = "drop") %>%
-      inner_join(
-        joined %>% count(phenotype_id, variant_id, name = "n_total"),
-        by = c("phenotype_id", "variant_id")
-      ) %>%
-      filter(n_usable == n_total),
-    by = c("phenotype_id", "variant_id")
-  ) %>%
+# Pairs whose comparisons were dropped for allele ambiguity: all of them (the pair leaves
+# the Q-test) or only some (the 'all' rule below uses the remaining ones)
+n_pairs_joined <- joined %>% distinct(phenotype_id, variant_id) %>% nrow()
+n_pairs_lost_all_comparisons <- n_pairs_joined - n_unique_pairs_usable
+n_pairs_lost_some_comparisons <- usable %>%
+  count(phenotype_id, variant_id, name = "n_usable") %>%
+  inner_join(joined %>% count(phenotype_id, variant_id, name = "n_total"),
+             by = c("phenotype_id", "variant_id")) %>%
+  filter(n_usable < n_total) %>%
   nrow()
-message("  Pairs where >=1 (but not all) adult comparisons were dropped for allele ambiguity: ",
+message("  Pairs with no usable adult comparison (left out of the Q-test): ",
+        n_pairs_lost_all_comparisons)
+message("  Pairs that lost some but not all adult comparisons: ",
         n_pairs_lost_some_comparisons,
-        " -- the 'all' rule below applies only across each pair's SURVIVING comparisons.")
+        " -- the 'all' rule below applies across each pair's remaining comparisons.")
 
 ##  Cochran's Q and FDR  --------------------------------------------------------------
 

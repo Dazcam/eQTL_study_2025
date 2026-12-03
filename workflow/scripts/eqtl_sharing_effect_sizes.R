@@ -5,7 +5,7 @@
 #--------------------------------------------------------------------------------------
 #
 # Pipeline:  EQTL-SHARING | Rule: eqtl_effect_sizes (single job)
-#            Upstream:   extract_eqtl_universe; 12SMR nominal export ({ct}_nom.cis_qtl_pairs);
+#            Upstream:   extract_eqtl_universe; 06PSEUDOTIME cat_tensorqtl_nom (nominal pairs);
 #                        Jang et al. 2026 L1 full-association files
 #            Downstream: report (effect-size and subcluster tabs);
 #                        16 subcluster_specific_tbl (Supp Table 3);

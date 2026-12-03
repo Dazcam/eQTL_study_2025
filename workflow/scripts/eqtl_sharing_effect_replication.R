@@ -5,7 +5,7 @@
 #--------------------------------------------------------------------------------------
 #
 # Pipeline:  EQTL-SHARING | Rule: eqtl_effect_replication (single job)
-#            Upstream:   05TENSORQTL tensorqtl_perm; 12SMR nominal export
+#            Upstream:   05TENSORQTL tensorqtl_perm; 06PSEUDOTIME cat_tensorqtl_nom
 #                        ({ct}_nom.cis_qtl_pairs); Jang et al. 2026 L1 full-association
 #                        files; 05TENSORQTL convert_genotypes (pvar)
 #            Downstream: report (effect replication tab);
