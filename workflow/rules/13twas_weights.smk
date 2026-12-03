@@ -48,10 +48,10 @@ rule convert_vcf:
             fam = TW["convert_vcf"]["fam"]
     params: prefix = TW["convert_vcf"]["prefix"]
     envmodules: config["envmodules"]["plink"]
-    message: "Converting genotypes from VCF to PLINK binary (bed/bim/fam) format for FUSION weight calculation"
+    message: "Converting autosomal genotypes from VCF to PLINK binary (bed/bim/fam) format for FUSION weight calculation"
     benchmark: TW["convert_vcf"]["benchmark"]
     log:    TW["convert_vcf"]["log"]
-    shell:  """plink2 --vcf {input} --make-bed --out {params.prefix} > {log} 2>&1"""
+    shell:  """plink2 --vcf {input} --autosome --make-bed --out {params.prefix} > {log} 2>&1"""
 
 rule get_ldref_snplist:
     input:       expand(config["setup"]["get_hg38_refs"]["bim"], chr = range(1, 23))
