@@ -182,6 +182,10 @@ rule compute_weights:
         }}
         export -f run_gene
 
+        # One thread per program (R/OpenBLAS, GCTA), as in a single-CPU serial run; the
+        # libraries otherwise start a thread per CPU in every gene and oversubscribe the job
+        export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+
         # Up to {threads} genes at a time, one line of the coordinate file each
         tail -n +2 $COORD | xargs -P {threads} -L 1 bash -c 'run_gene "$@"' _
 
