@@ -1,14 +1,40 @@
 ##  Settings  ------------------------------------------------------------------------------
 TW = config["twas_weights"]
 
+# Gene coordinates for the cis window: gene_body (start/end) or tss (strand-aware TSS)
+COORD_MODE = TW["prep_exp_data"]["coord_mode"]
+if COORD_MODE not in ("gene_body", "tss"):
+    raise ValueError(f"twas_weights prep_exp_data coord_mode must be gene_body or tss, not {COORD_MODE}")
+TW_COORD = TW["prep_exp_data"]["coord"].format(cell_type="{cell_type}", coord_mode=COORD_MODE)
+
+
+##  Functions  -----------------------------------------------------------------------------
+def tw_exp_bed(w):
+    """05 expression BED (prep_tensorQTL_input) for the final norm method."""
+    return config["tensorQTL"]["prep_tensorQTL_input"]["exp_out"].format(
+        cell_type=w.cell_type, norm_method=NORM_METHOD)
+
+
+def tw_covar(key):
+    """prepare_covar output (or its tensorQTL input) at the cell type's exp_pc_map value."""
+    def f(w):
+        exp_pc = config["exp_pc_map"][w.cell_type]
+        if key == "tensorqtl":
+            return config["tensorQTL"]["split_covariates"]["output"].format(
+                cell_type=w.cell_type, norm_method=NORM_METHOD, geno_pc=GENO_PC, exp_pc=exp_pc)
+        return TW["prepare_covar"]["output"].format(cell_type=w.cell_type, exp_pc=exp_pc)
+    return f
+
 
 ##  Rules  ---------------------------------------------------------------------------------
 
 rule prep_exp_data:
-    input:  TW["prep_exp_data"]["input"]
+    input:  expr = tw_exp_bed,
+            gene_lookup = config["gene_lookup"]
     output: exp = TW["prep_exp_data"]["exp"],
-            coord = TW["prep_exp_data"]["coord"]
-    params: run_test = config['twas_run_test']
+            coord = TW_COORD
+    params: run_test = config['twas_run_test'],
+            coord_mode = COORD_MODE
     singularity: config["containers"]["r_eqtl"]
     message: "Creating plink ready expression data and gene coordinate file for FUSION weight calculation"
     benchmark: TW["prep_exp_data"]["benchmark"]
@@ -39,13 +65,7 @@ rule get_ldref_snplist:
                 """
 
 rule prepare_covar:
-    input:
-        lambda w: config["tensorQTL"]["split_covariates"]["output"].format(
-            cell_type=w.cell_type,
-            norm_method="quantile",
-            geno_pc=config['tensorQTL']['geno_pcs'],
-            exp_pc=config['exp_pc_map'][w.cell_type]
-        )
+    input:  tw_covar("tensorqtl")
     output: TW["prepare_covar"]["output"]
     message: "Prepare covariate gene expression data for FUSION"
     singularity: config["containers"]["r_eqtl"]
@@ -60,7 +80,7 @@ rule compute_weights:
             expr_file = rules.prep_exp_data.output.exp,
             coord_file = rules.prep_exp_data.output.coord,
             ldref_snps = rules.get_ldref_snplist.output,
-            covar = rules.prepare_covar.output
+            covar = tw_covar("fusion")
     output: touch(TW["compute_weights"]["output"])
     params: prefix_in = TW["convert_vcf"]["prefix"],
             outdir = TW["compute_weights"]["outdir"],
@@ -119,8 +139,9 @@ rule compute_weights:
             COL=$(head -1 $EXPR | tr '\t' '\n' | grep -n -w $GENE | cut -d: -f1)
             cut -f1,2,$COL $EXPR > $WORKDIR/pheno.txt
 
-            # Run FUSION if SNPs exist
+            # Run FUSION if SNPs exist; remove weights left by an earlier run first
             OUTPREFIX="$OUTDIR/${{GENE}}"
+            rm -f "$OUTPREFIX.wgt.RDat"
             if [ -s "$WORKDIR/cis.bed" ]; then
                 Rscript {params.fusion_script} \
                     --bfile $WORKDIR/cis \
@@ -171,7 +192,8 @@ rule twas_weights_report:
     params: cell_types = ",".join(config["cell_types"]),
             weights_dir = lambda w: TW["compute_weights"]["outdir"],
             pos_file = lambda w: TW["make_pos_file"]["output"],
-            coord_file = lambda w: TW["prep_exp_data"]["coord"],
+            coord_file = lambda w: TW_COORD,
+            coord_mode = COORD_MODE,
             weights_log = lambda w: TW["compute_weights"]["log"],
             bmark_dir = TW["twas_weights_report"]["bmark_dir"],
             cis_window = config["window"],
@@ -194,6 +216,7 @@ rule twas_weights_report:
                           weights_log = '{params.weights_log}', \
                           bmark_dir = '{params.bmark_dir}', \
                           cis_window = '{params.cis_window}', \
+                          coord_mode = '{params.coord_mode}', \
                           hsq_p = '{params.hsq_p}', \
                           crossval = '{params.crossval}', \
                           models = '{params.models}'))" > {log} 2>&1

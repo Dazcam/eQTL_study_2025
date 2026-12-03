@@ -1178,9 +1178,9 @@ smr:
 
 twas_weights:
   prep_exp_data:
-    input: ../results/05TENSORQTL/prep_input/{cell_type}_quantile.bed
     exp:   ../results/13TWAS-WEIGHTS/fusion_input/{cell_type}_plink.txt
-    coord: ../results/13TWAS-WEIGHTS/fusion_input/{cell_type}_gene_coord.txt
+    coord: ../results/13TWAS-WEIGHTS/fusion_input/{cell_type}_gene_coord_{coord_mode}.txt
+    coord_mode: gene_body  # gene_body or tss (cis window anchor)
     log:   ../results/00LOG/13TWAS-WEIGHTS/prep_exp_data_{cell_type}.log
     benchmark: reports/benchmarks/13twas_weights.prep_exp_data_{cell_type}.benchmark.txt
     script: ../scripts/twas_weights_prep_expr_for_FUSION.R
@@ -1199,9 +1199,9 @@ twas_weights:
     benchmark: reports/benchmarks/13twas_weights.get_ldref_snplist.benchmark.txt
 
   prepare_covar:
-    output: ../results/13TWAS-WEIGHTS/fusion_input/{cell_type}_covariates.txt
-    log:    ../results/00LOG/13TWAS-WEIGHTS/prepare_covar_{cell_type}.log
-    benchmark: reports/benchmarks/13twas_weights.prepare_covar_{cell_type}.benchmark.txt
+    output: ../results/13TWAS-WEIGHTS/fusion_input/{cell_type}_expPC_{exp_pc}_covariates.txt
+    log:    ../results/00LOG/13TWAS-WEIGHTS/prepare_covar_{cell_type}_expPC_{exp_pc}.log
+    benchmark: reports/benchmarks/13twas_weights.prepare_covar_{cell_type}_expPC_{exp_pc}.benchmark.txt
     script: ../scripts/twas_weights_prep_covar_for_FUSION.R
 
   compute_weights:

@@ -10,6 +10,7 @@ params:
   weights_log: null
   bmark_dir: null
   cis_window: null
+  coord_mode: null
   hsq_p: null
   crossval: null
   models: null
@@ -31,6 +32,7 @@ source(file.path(dirname(knitr::current_input(dir = TRUE)), "twas_weights_functi
 cell_types <- strsplit(params$cell_types, ",")[[1]]
 models <- strsplit(params$models, ",")[[1]]
 cis_window <- as.numeric(params$cis_window)
+coord_mode <- params$coord_mode
 hsq_p <- as.numeric(params$hsq_p)
 crossval <- as.numeric(params$crossval)
 
@@ -105,12 +107,12 @@ prediction weights for each cell type. The weights are used by cTWAS (pipeline
 **Pipeline rules**
 
 1. `prep_exp_data`: transpose the tensorQTL expression bed to PLINK phenotype format,
-   and get gene coordinates from Ensembl BioMart.
+   and write gene coordinates (gene body or TSS) from the gene lookup.
 2. `convert_vcf`: convert the filtered genotype VCF to PLINK binary format
    (bed/bim/fam).
 3. `get_ldref_snplist`: list the SNP IDs in the 1000G EUR hg38 LD reference.
 4. `prepare_covar`: transpose the tensorQTL covariate file to PLINK covariate format.
-5. `compute_weights`: for each gene, extract the cis SNPs (gene start/end ± the cis
+5. `compute_weights`: for each gene, extract the cis SNPs (gene coordinates ± the cis
    window, LD reference SNPs only) and run `FUSION.compute_weights.R`. Genes with no
    cis SNPs, non-significant heritability or a FUSION failure get an empty
    placeholder `.wgt.RDat` file.
@@ -122,10 +124,11 @@ prediction weights for each cell type. The weights are used by cTWAS (pipeline
 
 ```{r settings}
 tibble(
-  Setting = c("Cis window", "Heritability p-value threshold (<code>hsq_p</code>)",
+  Setting = c("Cis window", "Cis window anchor", "Heritability p-value threshold (<code>hsq_p</code>)",
               "Cross-validation folds (<code>crossval</code>)",
               "Models (<code>models</code>)", "Model used by cTWAS"),
   Value = c(paste0("±", format(cis_window / 1000, big.mark = ","), " kb"),
+            if (coord_mode == "tss") "TSS" else "Gene body (start to end)",
             as.character(hsq_p), as.character(crossval),
             paste(models, collapse = ", "), "lasso")
 ) |>
@@ -310,7 +313,7 @@ rule_names <- c("prep_exp_data", "convert_vcf", "get_ldref_snplist",
 
 bmark_files <- list.files(params$bmark_dir, pattern = "^13twas_weights\\..*\\.benchmark\\.txt$")
 
-# File names are 13twas_weights.<rule>[_<cell_type>].benchmark.txt; match the known rule
+# File names are 13twas_weights.<rule>[_<cell_type>[_expPC_<n>]].benchmark.txt; match the known rule
 # names so rule names containing '_' are kept whole
 benchmarks <- tibble(file = bmark_files) |>
   mutate(stem = str_remove_all(file, "^13twas_weights\\.|\\.benchmark\\.txt$"),
@@ -319,7 +322,8 @@ benchmarks <- tibble(file = bmark_files) |>
            if (length(hit) == 0) NA_character_ else hit[1]
          }),
          cell_type = if_else(stem == rule, NA_character_,
-                             str_remove(stem, paste0("^", rule, "_"))))
+                             str_remove(stem, paste0("^", rule, "_")) |>
+                               str_remove("_expPC_[0-9]+$")))
 
 unmatched <- filter(benchmarks, is.na(rule))$file
 
