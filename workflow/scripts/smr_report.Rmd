@@ -47,13 +47,12 @@ smr_n_samples <- as.integer(params$smr_n_samples)
 
 ***
 
-1. `cat_refs`: Cat hg38 refs into a single file
-2. `cat_tensorqtl_nom_snps`: Cat TensorQTL parquet files into single file for SMR
-3. `create_query`: Create query file for SMR
-4. `create_besd`: Create besd file for SMR
-5. `format_gwas`: Convert GWAS into .ma format for SMR
-6. `smr`: Run SMR
-7. `smr_report`: Generate SMR report
+1. `cat_refs`: Merge the per-chromosome hg38 1000G EUR references into one PLINK set
+2. `create_query`: Create query file for SMR
+3. `create_besd`: Create besd file for SMR
+4. `format_gwas`: Convert GWAS into .ma format for SMR
+5. `smr`: Run SMR
+6. `smr_report`: Generate SMR report
 
 ***
 
@@ -480,8 +479,9 @@ datatable(as.data.frame(gwas_summary_tbl), caption = 'Unique significant genes p
 ```{r benchmarking, echo = FALSE, message = FALSE, warning = FALSE}
 # Benchmark files: reports/benchmarks/12smr.<rule>[_<wildcards>].benchmark.txt
 # Rule names contain '_', so files are matched against the known rules (smr_report
-# before smr), and only current cell types / GWAS are kept (old runs drop out)
-smk_rules <- c("cat_refs", "cat_tensorqtl_nom_snps", "create_query",
+# before smr), and only current cell types / GWAS are kept (old runs drop out); the
+# create_query expPC suffix is ignored
+smk_rules <- c("cat_refs", "create_query",
                "create_besd", "format_gwas", "smr_report", "smr")
 valid_wildcards <- c("", cell_types, gwas_list,
                      as.vector(outer(cell_types, gwas_list, paste, sep = "_")))
@@ -492,7 +492,7 @@ benchmarks <- map_dfr(files, function(f) {
   stem <- str_remove(basename(f), "^12smr\\.") |> str_remove("\\.benchmark\\.txt$")
   rule <- smk_rules[stem == smk_rules | startsWith(stem, paste0(smk_rules, "_"))][1]
   if (is.na(rule)) return(NULL)
-  wildcards <- str_remove(stem, paste0("^", rule, "_?"))
+  wildcards <- str_remove(stem, paste0("^", rule, "_?")) |> str_remove("_expPC_[0-9]+$")
   if (!wildcards %in% valid_wildcards) return(NULL)
   df <- read.table(f, header = TRUE, sep = "\t")
 

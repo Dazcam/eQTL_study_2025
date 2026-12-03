@@ -24,13 +24,6 @@ def perm_file(cell_type, norm_method=NORM_METHOD, geno_pc=GENO_PC, exp_pc=None):
         cell_type=cell_type, norm_method=norm_method, geno_pc=geno_pc, exp_pc=exp_pc)
 
 
-def nom_file(cell_type, norm_method=NORM_METHOD, geno_pc=GENO_PC, exp_pc=None):
-    """Concatenated tensorQTL nominal output (06 cat_tensorqtl_nom); expPC as perm_file()."""
-    exp_pc = config["exp_pc_map"][cell_type] if exp_pc is None else exp_pc
-    return config["pseudotime"]["cat_tensorqtl_nom"]["output"].format(
-        cell_type=cell_type, norm_method=norm_method, geno_pc=geno_pc, exp_pc=exp_pc)
-
-
 def l1_parent(cell_type):
     """L1 parent of a subcluster (GABA-1 -> GABA); L1 types return themselves."""
     return re.sub(r"-[0-9]+$", "", cell_type)

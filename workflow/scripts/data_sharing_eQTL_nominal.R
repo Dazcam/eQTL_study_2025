@@ -5,7 +5,7 @@
 #--------------------------------------------------------------------------------------
 #
 # Pipeline:  18DATA-SHARING | Rule: data_nominal
-#            Upstream:   12SMR cat_tensorqtl_nom_snps (all nominal cis pairs per cell
+#            Upstream:   06PSEUDOTIME cat_tensorqtl_nom (all nominal cis pairs per cell
 #                        type); 05TENSORQTL convert_genotypes (pvar)
 #            Downstream: mk_eqtl_tar
 #

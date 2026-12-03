@@ -1130,19 +1130,12 @@ sldsr:
 # ------------  Pipeline 12: SMR  ------------
 
 smr:
-  cat_tensorqtl_nom_snps:
-    cat_snps: ../results/12SMR/smr_input/{cell_type}/{cell_type}_nom.cis_qtl_pairs.tsv    
-    summary:  ../results/12SMR/smr_input/{cell_type}/{cell_type}_nom.cis_qtl_pairs_snp_summary.tsv
-    log:      ../results/00LOG/12SMR/cat_tensorqtl_nom_snps_{cell_type}.log
-    benchmark: reports/benchmarks/12smr.cat_tensorqtl_nom_snps_{cell_type}.benchmark.txt
-    script: scripts/smr_cat_tensorqtl_nom_snps.py
-
   create_query:
-    query:      ../results/12SMR/smr_input/{cell_type}/{cell_type}_query.tsv
-    gene_lst:   ../results/12SMR/smr_input/{cell_type}/{cell_type}_gene_list.tsv
-    remove_mhc: FALSE
-    log:        ../results/00LOG/12SMR/create_query_{cell_type}.log
-    benchmark: reports/benchmarks/12smr.create_query_{cell_type}.benchmark.txt
+    query:      ../results/12SMR/smr_input/{cell_type}/{cell_type}_expPC_{exp_pc}_query.tsv
+    gene_lst:   ../results/12SMR/smr_input/{cell_type}/{cell_type}_expPC_{exp_pc}_gene_list.tsv
+    remove_mhc: TRUE
+    log:        ../results/00LOG/12SMR/create_query_{cell_type}_expPC_{exp_pc}.log
+    benchmark: reports/benchmarks/12smr.create_query_{cell_type}_expPC_{exp_pc}.benchmark.txt
     script: ../scripts/smr_create_query.R
 
   create_besd:

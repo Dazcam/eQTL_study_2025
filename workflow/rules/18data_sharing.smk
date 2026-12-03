@@ -11,12 +11,6 @@ MS_LABELS = list(CT_NEW2OLD)
 
 
 ##  Functions  -----------------------------------------------------------------------------
-def nominal_files(cell_types):
-    """12SMR nominal export (cat_tensorqtl_nom_snps) per cell type."""
-    return [config['smr']['cat_tensorqtl_nom_snps']['cat_snps'].format(cell_type=ct)
-            for ct in cell_types]
-
-
 def weights_files(cell_types):
     """14CTWAS copy_fusion_weights done-file per cell type (weights copied to dest_dir)."""
     return [config['ctwas']['copy_fusion_weights']['output'].format(cell_type=ct)
@@ -52,7 +46,7 @@ rule data_perm:
     script:    DSH['data_perm']['script']
 
 rule data_nominal:
-    input:  eqtl        = nominal_files(config['cell_types']),
+    input:  eqtl        = nom_files(config['cell_types']),
             pvar        = config['tensorQTL']['convert_genotypes']['pvar'],
             gene_lookup = config['gene_lookup']
     output: tsv      = expand(DSH['data_nominal']['out_file'], cell_type=MS_LABELS),

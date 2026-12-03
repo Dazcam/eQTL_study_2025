@@ -29,7 +29,7 @@ cluster-generic-submit-cmd:
 
 resources:
   - net=1
-  - genoa=8
+  - genoa=5
 default-resources:
   - ntasks=1
   - mem_mb=5000
@@ -56,4 +56,6 @@ set-resources:
   make_annot:                  {partition: "htc_rome", qos: "maxjobs500_rome", genoa: 0}
   ldsr_ld_scores_hg38:         {partition: "htc_rome", qos: "maxjobs500_rome", genoa: 0}
   ldsr_strat_hg38_bl_v12:      {partition: "htc_rome", qos: "maxjobs500_rome", genoa: 0}
+  create_query:                {partition: "htc_rome", qos: "maxjobs500_rome", genoa: 0}
+  format_gwas:                 {partition: "htc_rome", qos: "maxjobs500_rome", genoa: 0}
 

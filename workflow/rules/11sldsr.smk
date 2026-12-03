@@ -13,12 +13,6 @@ HG19_REFS = config["setup"]["get_hg19_refs"]
 
 
 ##  Functions  -----------------------------------------------------------------------------
-def strip_suffix(path, suffix):
-    """Remove suffix from a config path pattern, failing loudly if it isn't there."""
-    if not path.endswith(suffix):
-        raise ValueError(f"Expected '{path}' to end with '{suffix}'")
-    return path[: -len(suffix)]
-
 def get_annot(wildcards):
     """Annotation file for the annot_type wildcard (maxCPP or CS95)."""
     key = {"maxCPP": "maxcpp", "CS95": "cs95"}[wildcards.annot_type]

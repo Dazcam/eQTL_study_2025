@@ -6,16 +6,10 @@ SMR = config["smr"]
 
 
 ##  Functions  -----------------------------------------------------------------------------
-def tensorqtl_nom_file(w):
-    """05 nominal output (chr 4 parquet, stands in for all chromosomes) at exp_pc_map."""
-    return config["tensorQTL"]["tensorqtl_nom"]["output"].format(
-        cell_type=w.cell_type, norm_method=NORM_METHOD, geno_pc=GENO_PC,
-        exp_pc=config["exp_pc_map"][w.cell_type])
-
-
-def tensorqtl_nom_dir(w):
-    """05 nominal output directory for one cell type (trailing slash)."""
-    return os.path.dirname(tensorqtl_nom_file(w)) + "/"
+def smr_query(w):
+    """create_query output at the cell type's exp_pc_map value."""
+    return SMR["create_query"]["query"].format(cell_type=w.cell_type,
+                                                exp_pc=config["exp_pc_map"][w.cell_type])
 
 
 ##  Rules  ---------------------------------------------------------------------------------
@@ -24,51 +18,56 @@ rule cat_refs:
     input:  frq = expand(config["setup"]["get_hg38_refs"]["frq"], chr = range(1, 23)),
             bed = expand(config["setup"]["get_hg38_refs"]["bed"], chr = range(1, 23)),
             bim = expand(config["setup"]["get_hg38_refs"]["bim"], chr = range(1, 23)),
-            fam = config["setup"]["get_hg38_refs"]["fam"].format(chr = 1)
+            fam = expand(config["setup"]["get_hg38_refs"]["fam"], chr = range(1, 23))
     output: frq = SMR["cat_refs"]["cat_frq"],
             bed = SMR["cat_refs"]["cat_bed"],
             bim = SMR["cat_refs"]["cat_bim"],
             fam = SMR["cat_refs"]["cat_fam"]
-    message: "Cat hg38 refs into a single file"
+    params: prefix = strip_suffix(SMR["cat_refs"]["cat_bed"], ".bed")
+    envmodules: config["envmodules"]["plink1"]
+    resources: mem_mb = 20000, time = "02:00:00"
+    message: "Merge the per-chromosome hg38 1000G EUR references into one PLINK set"
     benchmark: SMR["cat_refs"]["benchmark"]
     log: SMR["cat_refs"]["log"]
     shell:
         """
+        set -euo pipefail
+        exec > {log} 2>&1
+
         head -n 1 {input.frq[0]} > {output.frq}
         for file in {input.frq}; do
             tail -n +2 $file >> {output.frq}
         done
 
-        cat {input.bed} > {output.bed}
-        cat {input.bim} > {output.bim}
-        cp {input.fam} {output.fam}
+        rm -f {params.prefix}.merge_list.txt
+        for bed in {input.bed}; do
+            echo ${{bed%.bed}} >> {params.prefix}.merge_list.txt
+        done
+        plink --merge-list {params.prefix}.merge_list.txt --keep-allele-order \
+          --make-bed --out {params.prefix}
 
-        echo "Concatenated frq, bed, bim, fam files" > {log}
-        """
+        echo "Check: merged .bim matches the per-chromosome .bim files (chr, SNP, bp, alleles)"
+        cmp <(cat {input.bim} | awk '{{print $1, $2, $4, $5, $6}}') \
+            <(awk '{{print $1, $2, $4, $5, $6}}' {output.bim})
 
-rule cat_tensorqtl_nom_snps:
-    input:  tensorqtl_nom_file
-    output: cat_snps = SMR["cat_tensorqtl_nom_snps"]["cat_snps"],
-            summary = SMR["cat_tensorqtl_nom_snps"]["summary"]
-    params: dir = tensorqtl_nom_dir,
-            norm_method = config['tensorQTL']['norm_methods'][0],
-            script = SMR["cat_tensorqtl_nom_snps"]["script"]
-    message: "Cat TensorQTL parquet files into single file for SMR"
-    benchmark: SMR["cat_tensorqtl_nom_snps"]["benchmark"]
-    log: SMR["cat_tensorqtl_nom_snps"]["log"]
-    shell:
-        """
-        python {params.script} \
-          --nom_dir {params.dir} \
-          --cell_type {wildcards.cell_type} \
-          --norm_method {params.norm_method} \
-          --concat_out {output.cat_snps} \
-          --summary_out {output.summary}  >> {log} 2>&1
+        echo "Check: allele frequencies of the merged set match the per-chromosome sets"
+        plink --bfile {params.prefix} --keep-allele-order --freq --out {params.prefix}.check
+        for bed in {input.bed}; do
+            plink --bfile ${{bed%.bed}} --keep-allele-order --freq \
+              --out {params.prefix}.check_$(basename ${{bed%.bed}})
+        done
+        cmp <(awk 'NR > 1 {{print $1, $2, $3, $4, $5, $6}}' {params.prefix}.check.frq) \
+            <(for bed in {input.bed}; do
+                awk 'NR > 1 {{print $1, $2, $3, $4, $5, $6}}' \
+                  {params.prefix}.check_$(basename ${{bed%.bed}}).frq
+              done)
+        rm {params.prefix}.merge_list.txt {params.prefix}.check*
+        echo "Done."
         """
 
 rule create_query:
-    input:  eqtl = rules.cat_tensorqtl_nom_snps.output.cat_snps,
-            snps = rules.cat_refs.output.bim,
+    input:  eqtl = lambda w: nom_file(w.cell_type, exp_pc=w.exp_pc),
+            pvar = config["tensorQTL"]["convert_genotypes"]["pvar"],
             genes = config["susie"]["prep_susie_gene_meta"]["output"],
             frq = rules.cat_refs.output.frq,
             gene_lookup = config["gene_lookup"]
@@ -86,7 +85,7 @@ rule create_query:
     script: SMR["create_query"]["script"]
 
 rule create_besd:
-    input:  query = rules.create_query.output.query
+    input:  query = smr_query
     output: SMR["create_besd"]["besd"]
     params: smr = config["tools"]["smr"],
             prefix = SMR["create_besd"]["prefix"],

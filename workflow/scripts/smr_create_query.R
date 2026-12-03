@@ -5,26 +5,29 @@
 #--------------------------------------------------------------------------------------
 #
 # Pipeline:  12SMR | Rule: create_query (one job per cell type)
-#            Upstream:   cat_tensorqtl_nom_snps (tensorQTL nominal pairs); cat_refs
-#                        (1000G EUR hg38 .bim / .frq); 10SUSIE prep_susie_gene_meta
+#            Upstream:   06PSEUDOTIME cat_tensorqtl_nom (tensorQTL nominal pairs);
+#                        05TENSORQTL convert_genotypes (.pvar); cat_refs (1000G EUR
+#                        hg38 .frq); 10SUSIE prep_susie_gene_meta
 #            Downstream: create_besd
 #
 # Purpose:   Build the SMR query file for one cell type:
-#            - Take SNP, gene, b, se, p and af from the tensorQTL nominal pairs
+#            - Take SNP, gene, b, se and p from the tensorQTL nominal pairs
 #            - Optionally drop extended MHC genes (remove_mhc in config)
-#            - Add SNP position and alleles (A1, A2) from the 1000G .bim
-#            - Set Freq to the 1000G frequency of A1 (align_freq_to_ref())
+#            - Add SNP position and alleles from the genotype .pvar: A1 = ALT (the allele
+#              the tensorQTL slope refers to), A2 = REF
+#            - Set Freq to the 1000G frequency of A1 (align_freq_to_ref()); drop SNPs
+#              absent from 1000G or whose alleles do not match it
 #            - Add gene position and strand; drop rows with any missing value
 #
-# Inputs:    eqtl         {cell_type}_nom.cis_qtl_pairs.tsv (concatenated nominal pairs)
-#            snps         1000G.EUR.hg38.bim
+# Inputs:    eqtl         Concatenated nominal pairs for the cell type (.tsv.gz)
+#            pvar         Genotype .pvar used by tensorQTL (VCF ## header lines skipped)
 #            genes        SuSiE gene metadata (chromosome, phenotype_pos, strand)
 #            frq          1000G.EUR.hg38.frq
 #            gene_lookup  hg38 gene lookup (positions for the xMHC filter)
 #            remove_mhc   TRUE/FALSE: drop xMHC genes; region from config mhc_region
 #
-# Outputs:   query        {cell_type}_query.tsv (SMR --qfile format)
-#            gene_lst     {cell_type}_gene_list.tsv (genes in the query file)
+# Outputs:   query        SMR --qfile format
+#            gene_lst     Genes in the query file
 #
 #--------------------------------------------------------------------------------------
 
@@ -51,7 +54,7 @@ source(file.path(snakemake@scriptdir, "smr_functions.R"))
 
 # Input and output paths
 eqtl_in <- snakemake@input[['eqtl']]
-snps_in <- snakemake@input[['snps']]
+pvar_in <- snakemake@input[['pvar']]
 genes_in <- snakemake@input[['genes']]
 frq_in <- snakemake@input[['frq']]
 lookup_in <- snakemake@input[['gene_lookup']]
@@ -66,9 +69,9 @@ mhc_end <- snakemake@params[['mhc_end']]
 message("\nVariables")
 message("============================")
 tibble(
-  variable = c("eqtl_in", "snps_in", "genes_in", "frq_in", "lookup_in", "query_out",
+  variable = c("eqtl_in", "pvar_in", "genes_in", "frq_in", "lookup_in", "query_out",
                "genes_out", "remove_mhc", "mhc_region"),
-  value    = c(eqtl_in, snps_in, genes_in, frq_in, lookup_in, query_out,
+  value    = c(eqtl_in, pvar_in, genes_in, frq_in, lookup_in, query_out,
                genes_out, remove_mhc, paste0("chr", mhc_chr, ":", mhc_start, "-", mhc_end))) |>
   knitr::kable(format = "simple") |>
   cat(sep = "\n")
@@ -76,9 +79,8 @@ message("============================\n")
 
 ## Load data  -------------------------------------------------------------------------
 message('Loading data ...')
-eqtl_tbl <- read_tsv(eqtl_in, show_col_types = FALSE)
-snps_tbl <- read_tsv(snps_in, col_names = c('Chr', 'SNP', 'CM', 'BP', 'A1', 'A2'),
-                     show_col_types = FALSE)
+eqtl_tbl <- read_tsv(eqtl_in, show_col_types = FALSE,
+                     col_select = c(phenotype_id, variant_id, slope, slope_se, pval_nominal))
 genes_tbl <- read_tsv(genes_in, show_col_types = FALSE) |>
   dplyr::rename(Probe_Chr = chromosome,
                 Orientation = strand,
@@ -86,6 +88,13 @@ genes_tbl <- read_tsv(genes_in, show_col_types = FALSE) |>
                 Gene = gene_id) |>
   dplyr::select(Probe_Chr, Probe_bp, Gene, Orientation)
 frq_tbl <- read_table(frq_in, col_types = cols(.default = "c", MAF = "d", NCHROBS = "i"))
+
+# plink2 keeps the VCF ## header lines in the .pvar
+n_skip <- sum(startsWith(readLines(pvar_in, n = 1000), "##"))
+message('Skipping ', n_skip, ' ## header lines in the .pvar')
+pvar_tbl <- read_tsv(pvar_in, skip = n_skip, col_select = 1:5,
+                     col_types = cols(.default = "c")) |>
+  dplyr::rename(Chr = `#CHROM`, BP = POS, SNP = ID)
 
 ## Build query table  -----------------------------------------------------------------
 # All nominal pairs are kept: SMR applies its own eQTL threshold (--peqtl-smr), and
@@ -97,9 +106,10 @@ eqtl_filt_tbl <- eqtl_tbl |>
     Gene = phenotype_id,
     b = slope,
     se = slope_se,
-    p = pval_nominal,
-    Freq = af
+    p = pval_nominal
   )
+message('eQTL pairs: ', nrow(eqtl_filt_tbl), '; genes: ', n_distinct(eqtl_filt_tbl$Gene),
+        '; SNPs: ', n_distinct(eqtl_filt_tbl$SNP))
 
 # Optionally drop extended MHC genes (config: smr: create_query: remove_mhc)
 if (remove_mhc) {
@@ -114,17 +124,39 @@ if (remove_mhc) {
   message('xMHC genes kept (remove_mhc: FALSE)')
 }
 
-# Merge with SNP position and alleles from the 1000G hg38 .bim file
-message('Merging SNP data ...')
-snp_mrg_tbl <- eqtl_filt_tbl |>
-  left_join(snps_tbl, by = "SNP") |>
-  dplyr::select(SNP, Chr, BP, A1, A2, Freq, Gene, b, se, p) |>
-  mutate(Chr = str_replace(Chr, '^chr', ''))
+# SNP position and alleles from the genotype .pvar; the tensorQTL slope is per ALT allele
+message('Merging SNP data from the .pvar (A1 = ALT, A2 = REF) ...')
+pvar_tbl <- pvar_tbl |> dplyr::filter(SNP %in% eqtl_filt_tbl$SNP)
+n_dup <- sum(duplicated(pvar_tbl$SNP))
+if (n_dup > 0) stop(n_dup, ' eQTL SNP IDs appear more than once in the .pvar')
+n_missing <- length(setdiff(unique(eqtl_filt_tbl$SNP), pvar_tbl$SNP))
+if (n_missing > 0) stop(n_missing, ' eQTL SNPs are not in the .pvar')
 
-# Set Freq to the 1000G frequency of A1
-message('Adjusting allele frequencies so Freq reflects frequency of current A1 (effect allele) ...')
+snp_mrg_tbl <- eqtl_filt_tbl |>
+  dplyr::inner_join(pvar_tbl, by = "SNP") |>
+  dplyr::mutate(Chr = str_replace(Chr, '^chr', ''), BP = as.integer(BP),
+                A1 = ALT, A2 = REF) |>
+  dplyr::select(SNP, Chr, BP, A1, A2, Gene, b, se, p)
+
+# Set Freq to the 1000G frequency of A1; SNPs absent from 1000G or with other alleles
+# are 'mismatched' and get no Freq
+message('Setting Freq to the 1000G frequency of A1 ...')
 snp_mrg_tbl <- align_freq_to_ref(snp_mrg_tbl, frq_tbl, by = "SNP", freq_col = "Freq",
-                                 keep_unmatched = TRUE, label = "eQTL")
+                                 keep_unmatched = FALSE, label = "eQTL")
+
+snp_status <- snp_mrg_tbl |>
+  dplyr::distinct(SNP, allele_status) |>
+  dplyr::mutate(allele_status = if_else(allele_status == "mismatched" &
+                                          !SNP %in% frq_tbl$SNP,
+                                        "absent from 1000G", allele_status)) |>
+  dplyr::count(allele_status, name = "n_snps")
+message('SNPs by allele status against 1000G:')
+snp_status |> knitr::kable(format = "simple") |> cat(sep = "\n")
+
+snp_mrg_tbl <- snp_mrg_tbl |>
+  dplyr::filter(allele_status != "mismatched") |>
+  dplyr::select(SNP, Chr, BP, A1, A2, Freq, Gene, b, se, p)
+message('\nPairs kept after the 1000G allele check: ', nrow(snp_mrg_tbl))
 
 # Merge with gene meta data
 message('Merging Gene data ...')

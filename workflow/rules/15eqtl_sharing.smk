@@ -15,12 +15,6 @@ def snp_lookup_files(cell_types):
             for ct in cell_types]
 
 
-def smr_nom_files(cell_types):
-    """12SMR nominal export (cat_tensorqtl_nom_snps) per cell type."""
-    return [config["smr"]["cat_tensorqtl_nom_snps"]["cat_snps"].format(cell_type=ct)
-            for ct in cell_types]
-
-
 ##  Targets  -------------------------------------------------------------------------------
 # Benchmark files of the current rules (read by the report if present)
 EQTL_SHARING_BENCHMARKS = [(rule, ES[key]["benchmark"]) for rule, key in [
@@ -202,7 +196,7 @@ rule glm_enrich:
 
 rule eqtl_effect_sizes:
     input:  eqtl_universe = rules.extract_eqtl_universe.output[0],
-            nom_files     = smr_nom_files(EQTL_SHARING_CELL_TYPES),
+            nom_files     = nom_files(EQTL_SHARING_CELL_TYPES),
             jang_l1_files = expand(JANG_FULL, jang_cell_type=config["jang_l1_types"]),
             gene_lookup   = config["gene_lookup"]
     output: ES["eqtl_effects"]["out_file"]
@@ -219,7 +213,7 @@ rule eqtl_effect_sizes:
 
 rule eqtl_effect_replication:
     input:  qtl_perm_files = perm_files(EQTL_SHARING_CELL_TYPES),
-            nom_files      = smr_nom_files(EQTL_SHARING_CELL_TYPES),
+            nom_files      = nom_files(EQTL_SHARING_CELL_TYPES),
             jang_files     = expand(JANG_FULL, jang_cell_type=config["jang_l1_types"]),
             pvar_file      = config["tensorQTL"]["convert_genotypes"]["pvar"]
     output: ES["eqtl_effect_replication"]["out_file"]
