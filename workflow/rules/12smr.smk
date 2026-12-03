@@ -46,9 +46,12 @@ rule cat_refs:
         plink --merge-list {params.prefix}.merge_list.txt --keep-allele-order \
           --make-bed --out {params.prefix}
 
-        echo "Check: merged .bim matches the per-chromosome .bim files (chr, SNP, bp, alleles)"
-        cmp <(cat {input.bim} | awk '{{print $1, $2, $4, $5, $6}}') \
-            <(awk '{{print $1, $2, $4, $5, $6}}' {output.bim})
+        # plink sorts variants by position, and the per-chromosome files are not all in
+        # position order, so both checks compare sorted contents
+        SORT="sort -S 2G -T $(dirname {output.bed})"
+        echo "Check: merged .bim has the same variants as the per-chromosome .bim files (chr, SNP, bp, alleles)"
+        cmp <(cat {input.bim} | awk '{{print $1, $2, $4, $5, $6}}' | LC_ALL=C $SORT) \
+            <(awk '{{print $1, $2, $4, $5, $6}}' {output.bim} | LC_ALL=C $SORT)
 
         echo "Check: allele frequencies of the merged set match the per-chromosome sets"
         plink --bfile {params.prefix} --keep-allele-order --freq --out {params.prefix}.check
@@ -56,12 +59,12 @@ rule cat_refs:
             plink --bfile ${{bed%.bed}} --keep-allele-order --freq \
               --out {params.prefix}.check_$(basename ${{bed%.bed}})
         done
-        cmp <(awk 'NR > 1 {{print $1, $2, $3, $4, $5, $6}}' {params.prefix}.check.frq) \
+        cmp <(awk 'NR > 1 {{print $1, $2, $3, $4, $5, $6}}' {params.prefix}.check.frq | LC_ALL=C $SORT) \
             <(for bed in {input.bed}; do
                 awk 'NR > 1 {{print $1, $2, $3, $4, $5, $6}}' \
                   {params.prefix}.check_$(basename ${{bed%.bed}}).frq
-              done)
-        rm {params.prefix}.merge_list.txt {params.prefix}.check*
+              done | LC_ALL=C $SORT)
+        rm {params.prefix}.merge_list.txt {params.prefix}.check* {params.prefix}.nosex
         echo "Done."
         """
 
