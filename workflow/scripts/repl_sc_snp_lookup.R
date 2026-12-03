@@ -72,7 +72,14 @@ if (nrow(my_eqtl) == 0) {
 
 ##  Look up hg38 coordinates  -----------------------------------------------------------
 message("Reading genotype .pvar ...")
-pvar <- read_tsv(pvar_file, col_select = 1:4,
+pvar_head <- readLines(pvar_file, n = 10000)
+n_meta    <- sum(startsWith(pvar_head, "##"))
+if (n_meta == length(pvar_head) || !startsWith(pvar_head[n_meta + 1], "#CHROM")) {
+  stop("No #CHROM header line found after the ## lines in ", pvar_file)
+}
+message("Skipping ", n_meta, " ## header lines")
+pvar <- read_tsv(pvar_file, skip = n_meta,
+                 col_select = c("#CHROM", "POS", "ID", "REF"),
                  col_types = cols(.default = col_character()), show_col_types = FALSE)
 names(pvar) <- c("chr_name", "chrom_start", "refsnp_id", "ref")
 
