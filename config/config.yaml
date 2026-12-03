@@ -1209,7 +1209,8 @@ twas_weights:
     outdir:        ../results/13TWAS-WEIGHTS/weights/{cell_type}
     log:           ../results/00LOG/13TWAS-WEIGHTS/compute_all_weights_{cell_type}.log
     tmp_dir:       ../results/13TWAS-WEIGHTS/fusion_input
-    plink:         /shared/apps/easybuild/x86_64/amd/zen4/software/PLINK/2.0.0-a.6.9-gfbf-2023b/bin/plink  # PLINK v1.9 binary (needed for FUSION --lasso) 
+    plink:         /shared/apps/easybuild/x86_64/amd/zen4/software/PLINK/2.0.0-a.6.9-gfbf-2023b/bin/plink  # PLINK v1.9.0-b.8 (FUSION --lasso); zen4 build, Genoa only
+    plink2:        /shared/apps/easybuild/x86_64/amd/zen4/software/PLINK/2.0.0-a.6.9-gfbf-2023b/bin/plink2  # cis SNP extraction; zen4 build, Genoa only
     hsq_p:         0.01
     crossval:      5
     models:        top1,lasso,enet

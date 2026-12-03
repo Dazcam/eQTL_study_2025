@@ -89,11 +89,14 @@ rule compute_weights:
             gcta = config["tools"]["gcta"],
             gemma = config["tools"]["gemma"],
             plink = TW["compute_weights"]["plink"],
+            plink2 = TW["compute_weights"]["plink2"],
             cis_window = config["window"],
             hsq_p = TW["compute_weights"]["hsq_p"],
             crossval = TW["compute_weights"]["crossval"],
             models = TW["compute_weights"]["models"]
     singularity: config["containers"]["twas"]
+    resources: threads = 16, mem_mb = 32000, time = "1-00:00:00"
+    threads: 16
     message: "Running FUSION weights for ALL genes in {wildcards.cell_type}"
     benchmark: TW["compute_weights"]["benchmark"]
     log: TW["compute_weights"]["log"]
@@ -101,18 +104,28 @@ rule compute_weights:
         r"""
         echo "Starting weight computation for {wildcards.cell_type}" > {log}
 
-        COORD={input.coord_file}
-        EXPR={input.expr_file}
-        LDREF={input.ldref_snps}
-        COVAR={input.covar}
-        GEMMA={params.gemma}
-        GENOPREFIX={params.prefix_in}
-        OUTDIR={params.outdir}
+        # Stop now rather than write empty weights if either PLINK cannot run
+        {params.plink} --version >> {log} 2>&1 || {{ echo "ERROR: cannot run {params.plink}" >> {log}; exit 1; }}
+        {params.plink2} --version >> {log} 2>&1 || {{ echo "ERROR: cannot run {params.plink2}" >> {log}; exit 1; }}
+
+        export COORD={input.coord_file}
+        export EXPR={input.expr_file}
+        export LDREF={input.ldref_snps}
+        export COVAR={input.covar}
+        export GENOPREFIX={params.prefix_in}
+        export OUTDIR={params.outdir}
+        export GENE_LOG_DIR={params.tmp_dir}/{wildcards.cell_type}_gene_logs
 
         mkdir -p $OUTDIR
+        rm -rf $GENE_LOG_DIR
+        mkdir -p $GENE_LOG_DIR
 
-        while read CHR START END GENE; do
-            echo "Processing $GENE" >> {log}
+        # One gene, with the same steps as a serial loop. Its log lines go to its own
+        # file (GLOG) so that genes running at the same time do not interleave
+        run_gene() {{
+            CHR=$1; START=$2; END=$3; GENE=$4
+            GLOG="$GENE_LOG_DIR/${{GENE}}.log"
+            echo "Processing $GENE" > $GLOG
 
             WORKDIR="{params.tmp_dir}/{wildcards.cell_type}/${{GENE}}"
             mkdir -p $WORKDIR
@@ -122,7 +135,7 @@ rule compute_weights:
             [ $CIS_START -lt 0 ] && CIS_START=0
 
             # Extract cis SNPs
-            plink2 --bfile $GENOPREFIX \
+            {params.plink2} --bfile $GENOPREFIX \
                    --chr $CHR \
                    --from-bp $CIS_START \
                    --to-bp $CIS_END \
@@ -150,24 +163,33 @@ rule compute_weights:
                     --hsq_p {params.hsq_p} \
                     --crossval {params.crossval} \
                     --tmp $OUTPREFIX.tmp \
-                    --PATH_gemma $GEMMA \
+                    --PATH_gemma {params.gemma} \
                     --PATH_gcta {params.gcta} \
                     --PATH_plink {params.plink} \
                     --verbose 2 \
                     --models {params.models} \
-                    --out $OUTPREFIX >> {log} 2>&1 || true
+                    --out $OUTPREFIX >> $GLOG 2>&1 || true
             fi
 
             [ -f "$OUTPREFIX.wgt.RDat" ] || touch "$OUTPREFIX.wgt.RDat"
 
             rm -rf $WORKDIR
             if [ ! -d "$WORKDIR" ]; then
-              echo "$WORKDIR removed" >> {log}
+              echo "$WORKDIR removed" >> $GLOG
             else
-              echo "WARNING: Failed to remove $WORKDIR" >> {log}
+              echo "WARNING: Failed to remove $WORKDIR" >> $GLOG
             fi
+        }}
+        export -f run_gene
 
-        done < <(tail -n +2 $COORD)
+        # Up to {threads} genes at a time, one line of the coordinate file each
+        tail -n +2 $COORD | xargs -P {threads} -L 1 bash -c 'run_gene "$@"' _
+
+        # Gene logs into the rule log in coordinate-file order
+        tail -n +2 $COORD | cut -f 4 | while read GENE; do
+            cat "$GENE_LOG_DIR/${{GENE}}.log" >> {log}
+        done
+        rm -rf $GENE_LOG_DIR
 
         echo "All genes completed" >> {log}
         """
