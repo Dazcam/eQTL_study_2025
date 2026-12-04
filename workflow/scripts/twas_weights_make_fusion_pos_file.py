@@ -12,9 +12,9 @@
 # Purpose:   - List every non-empty .wgt.RDat file for the cell type in a FUSION
 #              .pos file, with gene ID, chromosome, P0, P1 and sample size
 #
-# Inputs:    weight_dir  Folder of per-gene weight files (folder of the
-#                        compute_weights sentinel file)
-#            coord_file  Gene coordinate file: chr, start, end, gene_id
+# Inputs:    weights     compute_weights sentinel; its folder holds the per-gene
+#                        weight files
+#            coord       Gene coordinate file: chr, start, end, gene_id
 #            cis_window  Window (bp) added to gene start/end for P0/P1
 #
 # Outputs:   output_pos  FUSION .pos file: PANEL, WGT, ID, CHR, P0, P1, N
@@ -42,7 +42,7 @@ log.info("Generating FUSION .pos file ...")
 ##  Load variables  -------------------------------------------------------------------
 cis_window = int(snakemake.params.cis_window)
 cell_type  = snakemake.wildcards.cell_type
-coord_file = snakemake.params.coord_file
+coord_file = snakemake.input["coord"]
 weight_dir = os.path.dirname(snakemake.input[0])
 output_pos = snakemake.output[0]
 sample_size = 134
