@@ -103,6 +103,7 @@ skip_pairs <- tibble::tribble(
   "Glu-UL-2",                 "adhd",  "OOM: cannot allocate vector (~2 Tb) computing LD on chr7",
   "GABA-2",                   "adhd",  "OOM: cannot allocate vector (~2 Tb) computing LD on chr7",
   "NPC",		      "adhd",  "Job terminated with no error message after chr17-19 LD step (likely OOM-killed by scheduler before R could report)",
+  "NPC-to-Glu-UL-Q4-Bin1",    "adhd",  "compute_gene_z fails (non-numeric z from mclapply worker errors); likely degenerate R_wgt (perfect LD / single-SNP gene) as seen in InN L2 pops",
   "NPC-to-Glu-UL-Q4-Bin2",    "adhd",  "Job terminated with no error message after chr17-19 LD step (likely OOM-killed by scheduler before R could report)"
 )
 
