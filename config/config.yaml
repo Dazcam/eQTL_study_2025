@@ -1029,6 +1029,7 @@ prep_gwas:
     script: ../scripts/gwas_add_hg38_coords_to_gwas.py
 
   munge_sumstats:
+    chunksize: 500000  # rows per chunk; the 5M default took >1 day per GWAS (slow merge-list step, ldsc issue #420)
     output: ../results/09PREP-GWAS/{gwas}_hg38_ldsr_ready.sumstats.gz
     prefix: ../results/09PREP-GWAS/{gwas}_hg38_ldsr_ready
     log: ../results/00LOG/09PREP-GWAS/munge_sumstats_{gwas}.log
