@@ -158,7 +158,8 @@ rule munge_sumstats:
     envmodules: config["envmodules"]["miniforge"]
     params:  prefix = PG["munge_sumstats"]["prefix"],
              script = config["tools"]["ldsc_munge"],
-             env = config["tools"]["ldsr_env"]
+             env = config["tools"]["ldsr_env"],
+             chunksize = PG["munge_sumstats"]["chunksize"]
     message: "Munging sumstats for LDSR compatibility: {input.gwas}"
     benchmark: PG["munge_sumstats"]["benchmark"]
     log:     PG["munge_sumstats"]["log"]
@@ -172,6 +173,7 @@ rule munge_sumstats:
                --merge-alleles {input.snps} \
                --out {params.prefix} \
                --signed-sumstats Z,0 \
+               --chunksize {params.chunksize} \
                --p PVAL >> {log} 2>&1
              echo "Finished at $(date)" >> {log}
              """

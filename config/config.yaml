@@ -136,6 +136,7 @@ smr_n_samples: 134
 
 twas_run_test: FALSE
 
+# All GWAS: A1 is the effect allele
 gwas:
   scz:  # PMID:35396580, EUR only
     url: https://api.figshare.com/v2/file/download/34517828
