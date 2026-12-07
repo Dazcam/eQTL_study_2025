@@ -10,7 +10,8 @@
 #
 # Purpose:   - Convert the lifted bed file to 1-based hg38 CHR and BP per SNP
 #            - Inner join with the sumstats on SNP (SNPs that failed liftOver are dropped)
-#            - Replace CHR and BP, keep the required columns and any optional ones present
+#            - Replace CHR and BP, keep the required columns (incl. FRQ, the A1 frequency)
+#              and any optional ones present
 #
 # Inputs:    lifted    liftOver output bed (hg38)
 #            sumstats  sumstats with Z and N (hg19)
@@ -67,7 +68,7 @@ merged['BP'] = merged['BP_x']
 merged = merged.drop(columns=['CHR_x', 'CHR_y', 'BP_x', 'BP_y'])
 
 ##  Select columns and write  ----------------------------------------------------------
-required_columns = ['SNP', 'CHR', 'BP', 'PVAL', 'A1', 'A2', 'Z', 'N']
+required_columns = ['SNP', 'CHR', 'BP', 'PVAL', 'A1', 'A2', 'FRQ', 'Z', 'N']
 optional_columns = ['BETA', 'OR', 'SE', 'INFO', 'DIRECTION', 'NCAS', 'NCON', 'NCA', 'NCO']
 output_columns = required_columns + [col for col in optional_columns if col in merged.columns]
 

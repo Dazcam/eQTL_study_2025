@@ -26,12 +26,14 @@ rule extract_gwas_sumstats:
              """
 
 rule standardise_sumstats:
-    # Standardise sumstats: SNP, CHR, BP, PVAL, A1, A2 + additional GWAS dependent cols
+    # Standardise sumstats: SNP, CHR, BP, PVAL, A1, A2, FRQ (A1 frequency) + additional GWAS dependent cols
+    # FRQ is passed explicitly per GWAS (gwas: frq_col) as --auto does not recognise these names
     # python_convert: https://github.com/precimed/python_convert/tree/master
     input:   rules.extract_gwas_sumstats.output
     output:  PG["standardise_sumstats"]["output"]
     params:  tmp = PG["standardise_sumstats"]["temp"],
-             script = config["tools"]["python_convert"]
+             script = config["tools"]["python_convert"],
+             frq = lambda wildcards: config["gwas"][wildcards.gwas]["frq_col"]
     message: "Standardising {input}"
     benchmark: PG["standardise_sumstats"]["benchmark"]
     log:     PG["standardise_sumstats"]["log"]
@@ -42,6 +44,7 @@ rule standardise_sumstats:
                  python {params.script} csv \
                    --sumstats {params.tmp} \
                    --out {output} --force --auto --head 5 \
+                   --frq {params.frq} \
                    --keep-cols NCAS NCON \
                    --log {log};
                  rm {params.tmp}
@@ -52,6 +55,7 @@ rule standardise_sumstats:
                  python {params.script} csv \
                    --sumstats {input} \
                    --out {output} --force --auto --head 5 \
+                   --frq {params.frq} \
                    --keep-cols NCA NCO \
                    --log {log}
                  """)
@@ -62,6 +66,7 @@ rule standardise_sumstats:
                  python {params.script} csv \
                    --sumstats {params.tmp} \
                    --out {output} --force --auto --head 5 \
+                   --frq {params.frq} \
                    --keep-cols NCA NCO \
                    --log {log};
                  rm {params.tmp}

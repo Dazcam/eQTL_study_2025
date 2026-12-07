@@ -141,22 +141,27 @@ gwas:
     url: https://api.figshare.com/v2/file/download/34517828
     file: PGC3_SCZ_wave3.european.autosome.public.v3.vcf.tsv.gz
     md5: "6ebe2376f5cda972d37efa0f214c4df0"
+    frq_col: FCON  # A1 frequency in controls
   bpd:  # PMID:39843750
     url: https://api.figshare.com/v2/file/download/49760772
     file: bip2024_eur_no23andMe.gz
     md5: "ee30cead54d61a015dd71b773d442da0"
+    frq_col: HRC_FRQ_A1  # A1 frequency in HRC EUR (no case/control frequencies)
   mdd:  # PMID:39814019
     url: https://api.figshare.com/v2/file/download/51487022
     file: pgc-mdd2025_no23andMe-noUKBB_eur_v3-49-24-11.tsv.gz
     md5: "29d3ce57cfce19ca28eb1643d9e2e428"
+    frq_col: FCON  # EA (A1) frequency in controls
   adhd:  # PMID:36702997
     url: https://api.figshare.com/v2/file/download/40036684
     file: ADHD2022_iPSYCH_deCODE_PGC.meta.gz
     md5: "ea57120c720e880e34f67f57483dcbb4"
+    frq_col: FRQ_U_186843  # A1 frequency in controls
   ocd:  # PMID:40360802
     url: https://api.figshare.com/v2/file/download/53357735
     file: daner_OCD_full_wo23andMe_190522.gz
     md5: "9ab61cb7412c42a0ba207856af6da0f8"
+    frq_col: FRQ_U_1114613  # A1 frequency in controls
 
 mhc_region:    
   chr: "6"
