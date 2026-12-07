@@ -27,59 +27,38 @@ rule extract_gwas_sumstats:
 
 rule standardise_sumstats:
     # Standardise sumstats: SNP, CHR, BP, PVAL, A1, A2, FRQ (A1 frequency) + additional GWAS dependent cols
-    # FRQ is passed explicitly per GWAS (gwas: frq_col) as --auto does not recognise these names
+    # Per GWAS (config gwas:): header_sed fixes header names, keep_cols adds extra columns, and
+    # frq_col names the A1 frequency column, as --auto does not recognise these names
     # python_convert: https://github.com/precimed/python_convert/tree/master
     input:   rules.extract_gwas_sumstats.output
     output:  PG["standardise_sumstats"]["output"]
     params:  tmp = PG["standardise_sumstats"]["temp"],
              script = config["tools"]["python_convert"],
+             header_sed = lambda wildcards: config["gwas"][wildcards.gwas]["header_sed"],
+             keep_cols = lambda wildcards: config["gwas"][wildcards.gwas]["keep_cols"],
              frq = lambda wildcards: config["gwas"][wildcards.gwas]["frq_col"]
+    conda:   conda_env(PG["env"])
     message: "Standardising {input}"
     benchmark: PG["standardise_sumstats"]["benchmark"]
     log:     PG["standardise_sumstats"]["log"]
-    run:
-             if wildcards.gwas in ("mdd", "scz"):
-                 shell("""
-                 sed '1s/ID/SNP/g; 1s/#CHROM/CHR/g; 1s/CHROM/CHR/g' {input} > {params.tmp};
-                 python {params.script} csv \
-                   --sumstats {params.tmp} \
-                   --out {output} --force --auto --head 5 \
-                   --frq {params.frq} \
-                   --keep-cols NCAS NCON \
-                   --log {log};
-                 rm {params.tmp}
-                 """)
-
-             elif wildcards.gwas == "bpd":
-                 shell("""
-                 python {params.script} csv \
-                   --sumstats {input} \
-                   --out {output} --force --auto --head 5 \
-                   --frq {params.frq} \
-                   --keep-cols NCA NCO \
-                   --log {log}
-                 """)
-
-             elif wildcards.gwas in ("adhd", "ocd"):
-                 shell("""
-                 sed '1s/Nca/NCA/g; 1s/Nco/NCO/g' {input} > {params.tmp};
-                 python {params.script} csv \
-                   --sumstats {params.tmp} \
-                   --out {output} --force --auto --head 5 \
-                   --frq {params.frq} \
-                   --keep-cols NCA NCO \
-                   --log {log};
-                 rm {params.tmp}
-                 """)
-
-             else:
-                 raise ValueError(f"No standardise_sumstats branch for GWAS {wildcards.gwas}")
+    shell:
+             """
+             sed '{params.header_sed}' {input} > {params.tmp}
+             python {params.script} csv \
+               --sumstats {params.tmp} \
+               --out {output} --force --auto --head 5 \
+               --frq {params.frq} \
+               --keep-cols {params.keep_cols} \
+               --log {log}
+             rm {params.tmp}
+             """
 
 rule add_z_score:
     # Add Z to sumstats that lack it
     input:   rules.standardise_sumstats.output
     output:  PG["add_z_score"]["output"]
     params:  script = PG["add_z_score"]["script"]
+    conda:   conda_env(PG["env"])
     message: "Adding Z score to {input} if required"
     benchmark: PG["add_z_score"]["benchmark"]
     log:     PG["add_z_score"]["log"]
@@ -145,6 +124,7 @@ rule add_hg38_coords_to_gwas:
              sumstats = rules.add_N.output
     output:  PG["add_hg38_coords_to_gwas"]["output"]
     resources: mem_mb = 8000, time="1:00:00"
+    conda:   conda_env(PG["env"])
     message: "Adding hg38 coords to {input.sumstats} sumstats"
     benchmark: PG["add_hg38_coords_to_gwas"]["benchmark"]
     log:     PG["add_hg38_coords_to_gwas"]["log"]

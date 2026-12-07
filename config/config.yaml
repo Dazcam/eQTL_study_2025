@@ -143,26 +143,36 @@ gwas:
     file: PGC3_SCZ_wave3.european.autosome.public.v3.vcf.tsv.gz
     md5: "6ebe2376f5cda972d37efa0f214c4df0"
     frq_col: FCON  # A1 frequency in controls
+    header_sed: "1s/ID/SNP/g; 1s/#CHROM/CHR/g; 1s/CHROM/CHR/g"  # sed edits to the header line before python_convert
+    keep_cols: NCAS NCON  # extra columns kept by python_convert
   bpd:  # PMID:39843750
     url: https://api.figshare.com/v2/file/download/49760772
     file: bip2024_eur_no23andMe.gz
     md5: "ee30cead54d61a015dd71b773d442da0"
     frq_col: HRC_FRQ_A1  # A1 frequency in HRC EUR (no case/control frequencies)
+    header_sed: ""
+    keep_cols: NCA NCO
   mdd:  # PMID:39814019
     url: https://api.figshare.com/v2/file/download/51487022
     file: pgc-mdd2025_no23andMe-noUKBB_eur_v3-49-24-11.tsv.gz
     md5: "29d3ce57cfce19ca28eb1643d9e2e428"
     frq_col: FCON  # EA (A1) frequency in controls
+    header_sed: "1s/ID/SNP/g; 1s/#CHROM/CHR/g; 1s/CHROM/CHR/g"
+    keep_cols: NCAS NCON
   adhd:  # PMID:36702997
     url: https://api.figshare.com/v2/file/download/40036684
     file: ADHD2022_iPSYCH_deCODE_PGC.meta.gz
     md5: "ea57120c720e880e34f67f57483dcbb4"
     frq_col: FRQ_U_186843  # A1 frequency in controls
+    header_sed: "1s/Nca/NCA/g; 1s/Nco/NCO/g"
+    keep_cols: NCA NCO
   ocd:  # PMID:40360802
     url: https://api.figshare.com/v2/file/download/53357735
     file: daner_OCD_full_wo23andMe_190522.gz
     md5: "9ab61cb7412c42a0ba207856af6da0f8"
     frq_col: FRQ_U_1114613  # A1 frequency in controls
+    header_sed: "1s/Nca/NCA/g; 1s/Nco/NCO/g"
+    keep_cols: NCA NCO
 
 mhc_region:    
   chr: "6"
@@ -989,6 +999,8 @@ replication_bulk:
 # ------------  Pipeline 09: Prep GWAS  ------------
 
 prep_gwas:
+  env: eqtl_study  # python steps (python_convert, add_z_score, add_hg38_coords_to_gwas)
+
   extract_gwas_sumstats:
     output: ../results/09PREP-GWAS/{gwas}_hg19_raw.tsv
     log: ../results/00LOG/09PREP-GWAS/extract_gwas_sumstats_{gwas}.log
