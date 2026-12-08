@@ -119,6 +119,7 @@ eqtl_filt_tbl <- eqtl_tbl |>
   )
 message('eQTL pairs: ', nrow(eqtl_filt_tbl), '; genes: ', n_distinct(eqtl_filt_tbl$Gene),
         '; SNPs: ', n_distinct(eqtl_filt_tbl$SNP))
+rm(eqtl_tbl)
 
 # Optionally drop extended MHC genes (config: smr: create_query: remove_mhc)
 if (remove_mhc) {
@@ -141,23 +142,25 @@ if (n_dup > 0) stop(n_dup, ' eQTL SNP IDs appear more than once in the .pvar')
 n_missing <- length(setdiff(unique(eqtl_filt_tbl$SNP), pvar_tbl$SNP))
 if (n_missing > 0) stop(n_missing, ' eQTL SNPs are not in the .pvar')
 
-snp_mrg_tbl <- eqtl_filt_tbl |>
-  dplyr::inner_join(pvar_tbl, by = "SNP") |>
+# One row per SNP: position and alleles from the .pvar, ALT frequency in the final
+# 134 donors. The allele checks run per SNP, then the kept SNPs are joined back to the
+# eQTL pairs (far less memory than checking every pair)
+snp_tbl <- pvar_tbl |>
   dplyr::mutate(Chr = str_replace(Chr, '^chr', ''), BP = as.integer(BP),
                 A1 = ALT, A2 = REF) |>
   dplyr::left_join(afreq_tbl, by = c("SNP", "A1" = "ALT", "A2" = "REF")) |>
-  dplyr::select(SNP, Chr, BP, A1, A2, af, Gene, b, se, p)
+  dplyr::select(SNP, Chr, BP, A1, A2, af)
+rm(afreq_tbl)
 
 # Set Freq to the 1000G frequency of A1; SNPs absent from 1000G or with other alleles
 # are 'mismatched' and get no Freq. Strand-ambiguous SNPs are kept only if MAF <
 # ambig_maf_max and the ALT frequency in the final 134 donors agrees with 1000G
 message('Setting Freq to the 1000G frequency of A1 ...')
-snp_mrg_tbl <- align_freq_to_ref(snp_mrg_tbl, frq_tbl, by = "SNP", freq_col = "Freq",
-                                 data_frq_col = "af", maf_max = ambig_maf_max,
-                                 keep_unmatched = FALSE, label = "eQTL")
+snp_tbl <- align_freq_to_ref(snp_tbl, frq_tbl, by = "SNP", freq_col = "Freq",
+                             data_frq_col = "af", maf_max = ambig_maf_max,
+                             keep_unmatched = FALSE, label = "eQTL")
 
-snp_status <- snp_mrg_tbl |>
-  dplyr::distinct(SNP, allele_status) |>
+snp_status <- snp_tbl |>
   dplyr::mutate(allele_status = if_else(allele_status == "mismatched" &
                                           !SNP %in% frq_tbl$SNP,
                                         "absent from 1000G", allele_status)) |>
@@ -165,9 +168,16 @@ snp_status <- snp_mrg_tbl |>
 message('SNPs by allele status against 1000G:')
 snp_status |> knitr::kable(format = "simple") |> cat(sep = "\n")
 
-snp_mrg_tbl <- snp_mrg_tbl |>
+snp_keep_tbl <- snp_tbl |>
   dplyr::filter(allele_status %in% c("aligned", "flipped")) |>
+  dplyr::select(SNP, Chr, BP, A1, A2, Freq)
+rm(snp_tbl)
+
+snp_mrg_tbl <- eqtl_filt_tbl |>
+  dplyr::inner_join(snp_keep_tbl, by = "SNP") |>
   dplyr::select(SNP, Chr, BP, A1, A2, Freq, Gene, b, se, p)
+rm(eqtl_filt_tbl)
+invisible(gc())
 message('\nPairs kept after the 1000G allele check: ', nrow(snp_mrg_tbl))
 
 # Merge with gene meta data
