@@ -1,8 +1,9 @@
 #--------------------------------------------------------------------------------------
 #
-#    test-smr_align_freq_to_ref.R
+#    test-smr_qc_snps_against_ref.R
 #      - Used in smr_format_gwas.R and smr_create_query.R (function in smr_functions.R;
-#        needs check_snp_frq() and report_snp_qc() from gwas_functions.R)
+#        needs check_snp_frq(), report_snp_qc() and is_strand_ambiguous() from
+#        gwas_functions.R)
 #
 #--------------------------------------------------------------------------------------
 
@@ -13,9 +14,9 @@ suppressMessages({
 })
 
 # Run without the function's log output (messages and the printed QC table)
-align_quiet <- function(...) {
+qc_quiet <- function(...) {
   out <- NULL
-  invisible(capture.output(out <- suppressMessages(align_freq_to_ref(...))))
+  invisible(capture.output(out <- suppressMessages(qc_snps_against_ref(...))))
   out
 }
 
@@ -30,8 +31,8 @@ frq <- tribble(
 )
 
 # rs1 same alleles, rs2 swapped, rs3 different alleles, rs4 on another chromosome in
-# the GWAS (no CHR + SNP match), rs5 absent from the reference, rs6 frequency 0.3
-# away from 1000G. FRQ is the GWAS's own frequency of its A1
+# the GWAS (matched by rsID), rs5 absent from the reference, rs6 frequency 0.3 away
+# from 1000G. FRQ is the GWAS's own frequency of its A1
 gwas <- tribble(
   ~SNP,  ~CHR, ~A1, ~A2, ~FRQ, ~b,
   "rs1", "1",  "A", "G", 0.12, 0.1,
@@ -42,44 +43,50 @@ gwas <- tribble(
   "rs6", "1",  "A", "G", 0.4,  0.6
 )
 
-test_that("QC status and frequency follow the A1 of the input table", {
-  out <- align_quiet(gwas, frq, by = c("CHR", "SNP"), freq_col = "freq", data_frq_col = "FRQ")
-  expect_equal(out$qc_status, c("pass", "pass", "allele_mismatch", "not_in_ref",
+test_that("QC status follows the A1 and frequency of the input table", {
+  out <- qc_quiet(gwas, frq, frq_col = "FRQ")
+  expect_equal(out$qc_status, c("pass", "pass", "allele_mismatch", "pass",
                                 "not_in_ref", "frq_diff"))
-  expect_equal(out$freq, c(0.1, 0.8, NA, NA, NA, NA))
 })
 
-test_that("max_frq_diff is passed to the check", {
-  out <- align_quiet(gwas, frq, by = c("CHR", "SNP"), freq_col = "freq", data_frq_col = "FRQ",
-                     max_frq_diff = 1)
-  expect_equal(out$qc_status[6], "pass")
-  expect_equal(out$freq[6], 0.1)
-})
-
-test_that("alleles and effects are not changed", {
-  out <- align_quiet(gwas, frq, by = c("CHR", "SNP"), freq_col = "freq", data_frq_col = "FRQ")
+test_that("alleles, effects and the own frequency are not changed", {
+  out <- qc_quiet(gwas, frq, frq_col = "FRQ")
   expect_equal(out$A1, gwas$A1)
   expect_equal(out$A2, gwas$A2)
   expect_equal(out$b, gwas$b)
+  expect_equal(out$FRQ, gwas$FRQ)
 })
 
-test_that("reference columns are dropped and row order is kept", {
-  out <- align_quiet(gwas, frq, by = c("CHR", "SNP"), freq_col = "freq", data_frq_col = "FRQ")
-  expect_equal(names(out), c(names(gwas), "qc_status", "freq"))
+test_that("only qc_status is added and row order is kept", {
+  out <- qc_quiet(gwas, frq, frq_col = "FRQ")
+  expect_equal(names(out), c(names(gwas), "qc_status"))
   expect_equal(out$SNP, gwas$SNP)
 })
 
-test_that("joining by SNP alone matches across chromosomes (eQTL mode)", {
-  eqtl <- gwas |> select(SNP, A1, A2, b, af = FRQ)
-  out <- align_quiet(eqtl, frq, by = "SNP", freq_col = "Freq", data_frq_col = "af")
-  # rs4 matches on SNP alone; T/C at 0.4 vs 1000G T at 0.4
-  expect_equal(out$qc_status[4], "pass")
+test_that("max_frq_diff is passed to the check", {
+  out <- qc_quiet(gwas, frq, frq_col = "FRQ", max_frq_diff = 1)
+  expect_equal(out$qc_status[6], "pass")
+})
+
+test_that("works on an eQTL table without CHR and another frequency column", {
+  eqtl <- gwas |> select(SNP, A1, A2, b, Freq = FRQ)
+  out <- qc_quiet(eqtl, frq, frq_col = "Freq")
+  expect_equal(out$qc_status, c("pass", "pass", "allele_mismatch", "pass",
+                                "not_in_ref", "frq_diff"))
+})
+
+test_that("rsIDs duplicated in the reference are not used", {
+  frq_dup <- bind_rows(frq, tibble(CHR = "3", SNP = "rs1", A1 = "A", A2 = "G",
+                                   MAF = 0.1, NCHROBS = 1006L))
+  out <- qc_quiet(gwas, frq_dup, frq_col = "FRQ")
+  expect_equal(nrow(out), nrow(gwas))
+  expect_equal(out$qc_status[1], "not_in_ref")
+  expect_equal(out$qc_status[2], "pass")
 })
 
 test_that("the log reports the QC table under the label", {
   invisible(capture.output(
-    expect_message(align_freq_to_ref(gwas, frq, by = c("CHR", "SNP"), freq_col = "freq",
-                                     data_frq_col = "FRQ", label = "GWAS"),
+    expect_message(qc_snps_against_ref(gwas, frq, frq_col = "FRQ", label = "GWAS"),
                    "=== GWAS SNP QC against 1000G \\(6 SNPs in\\) ===")
   ))
 })
@@ -101,16 +108,13 @@ gwas_amb <- tribble(
   "rs13", "1",  "G", "C", NA,   0.4
 )
 
-test_that("strand-ambiguous SNPs failing a step get no frequency", {
-  out <- align_quiet(gwas_amb, frq_amb, by = c("CHR", "SNP"), freq_col = "freq",
-                     data_frq_col = "FRQ")
+test_that("strand-ambiguous SNPs are classified by step", {
+  out <- qc_quiet(gwas_amb, frq_amb, frq_col = "FRQ")
   expect_equal(out$qc_status, c("pass", "ambiguous_strand_clash",
                                 "ambiguous_high_maf", "no_frq"))
-  expect_equal(out$freq, c(0.9, NA, NA, NA))
 })
 
 test_that("maf_max is passed to the check", {
-  out <- align_quiet(gwas_amb, frq_amb, by = c("CHR", "SNP"), freq_col = "freq",
-                     data_frq_col = "FRQ", maf_max = 0.5)
+  out <- qc_quiet(gwas_amb, frq_amb, frq_col = "FRQ", maf_max = 0.5)
   expect_equal(out$qc_status[3], "pass")
 })

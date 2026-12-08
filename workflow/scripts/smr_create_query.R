@@ -15,11 +15,12 @@
 #            - Optionally drop extended MHC genes (remove_mhc in config)
 #            - Add SNP position and alleles from the genotype .pvar: A1 = ALT (the allele
 #              the tensorQTL slope refers to), A2 = REF
-#            - QC each SNP against 1000G (align_freq_to_ref(); counts per step in the
-#              log): drop SNPs not in 1000G, with other alleles, A/T or C/G SNPs with
-#              MAF >= ambig_maf_max or on the opposite strand, and SNPs whose ALT
-#              frequency in the final 134 donors (calc_geno_freq) differs from 1000G by
-#              > max_frq_diff; set Freq to the 1000G frequency of A1
+#            - Set Freq to the ALT (A1) frequency in the final 134 donors
+#              (calc_geno_freq)
+#            - QC each SNP against 1000G by rsID (qc_snps_against_ref(); counts per
+#              step in the log): drop SNPs not in 1000G, with other alleles, A/T or C/G
+#              SNPs with MAF >= ambig_maf_max or on the opposite strand, and SNPs whose
+#              Freq differs from 1000G by > max_frq_diff
 #            - Add gene position and strand; drop rows with any missing value
 #
 # Inputs:    eqtl         Concatenated nominal pairs for the cell type (.tsv.gz)
@@ -152,17 +153,17 @@ snp_tbl <- pvar_tbl |>
   dplyr::mutate(Chr = str_replace(Chr, '^chr', ''), BP = as.integer(BP),
                 A1 = ALT, A2 = REF) |>
   dplyr::left_join(afreq_tbl, by = c("SNP", "A1" = "ALT", "A2" = "REF")) |>
-  dplyr::select(SNP, Chr, BP, A1, A2, af)
+  dplyr::select(SNP, Chr, BP, A1, A2, Freq = af)
 rm(afreq_tbl)
 
-# QC each SNP against 1000G (counts per step in the log) and set Freq to the 1000G
-# frequency of A1 for SNPs that pass: drops SNPs not in 1000G, with other alleles, A/T
-# or C/G SNPs with MAF >= ambig_maf_max or on the opposite strand, and SNPs whose ALT
-# frequency in the final 134 donors differs from 1000G by > max_frq_diff
-message('Setting Freq to the 1000G frequency of A1 ...')
-snp_tbl <- align_freq_to_ref(snp_tbl, frq_tbl, by = "SNP", freq_col = "Freq",
-                             data_frq_col = "af", maf_max = ambig_maf_max,
-                             max_frq_diff = max_frq_diff, label = "eQTL")
+# QC each SNP against 1000G (counts per step in the log): drops SNPs not in 1000G,
+# with other alleles, A/T or C/G SNPs with MAF >= ambig_maf_max or on the opposite
+# strand, and SNPs whose Freq differs from 1000G by > max_frq_diff. Freq stays the
+# frequency in the final 134 donors
+message('QC SNPs against 1000G ...')
+snp_tbl <- qc_snps_against_ref(snp_tbl, frq_tbl, frq_col = "Freq",
+                               maf_max = ambig_maf_max, max_frq_diff = max_frq_diff,
+                               label = "eQTL")
 
 snp_keep_tbl <- snp_tbl |>
   dplyr::filter(qc_status == "pass") |>

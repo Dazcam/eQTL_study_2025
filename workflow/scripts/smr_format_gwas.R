@@ -11,9 +11,10 @@
 # Purpose:   Convert one GWAS to SMR .ma format (SNP A1 A2 freq b se p N):
 #            - Take b from BETA, or log(OR) when only OR is given
 #            - Drop non-rsIDs, duplicate rsIDs and alt contigs (clean_gwas())
-#            - Set freq to the 1000G frequency of the GWAS A1; alleles and b are
-#              unchanged (align_freq_to_ref())
-#            - QC each SNP against 1000G (check_snp_frq(); counts per step in the log):
+#            - Set freq to the GWAS's own frequency of A1 (FRQ); alleles and b are
+#              unchanged
+#            - QC each SNP against 1000G by rsID (qc_snps_against_ref(); counts per
+#              step in the log):
 #              drop SNPs not in 1000G, with other alleles, A/T or C/G SNPs with MAF >=
 #              ambig_maf_max or on the opposite strand, and SNPs whose GWAS FRQ differs
 #              from 1000G by > max_frq_diff
@@ -98,20 +99,19 @@ frq_tbl <- read_table(frq_in, col_types = cols(.default = "c", MAF = "d", NCHROB
 ## GWAS checks  -----------------------------------------------------------------------
 gwas_tbl <- clean_gwas(gwas_tbl)
 
-# Join GWAS with reference frequencies by CHR and SNP
-# GWAS alleles and b are kept as they are (most GWAS list the 1000G A2 first); only
-# the frequency is set so that it refers to the GWAS A1
-message("\nAppending freq info to GWAS ...\n")
-mrg_tbl <- align_freq_to_ref(gwas_tbl, frq_tbl, by = c("CHR", "SNP"), freq_col = "freq",
-                             data_frq_col = "FRQ", maf_max = ambig_maf_max,
-                             max_frq_diff = max_frq_diff, label = "GWAS")
+# QC the GWAS SNPs against 1000G by rsID. GWAS alleles, b and FRQ are kept as they
+# are; SMR checks alleles and frequencies across the GWAS, eQTL and LD reference itself
+message("\nQC GWAS SNPs against 1000G ...\n")
+mrg_tbl <- qc_snps_against_ref(gwas_tbl, frq_tbl, frq_col = "FRQ",
+                               maf_max = ambig_maf_max, max_frq_diff = max_frq_diff,
+                               label = "GWAS")
 
 ## Write outputs  ---------------------------------------------------------------------
 # Keep SNPs that passed every QC step (counts in the table above)
 message("Keeping SNPs that passed the 1000G QC ...\n")
 result <- mrg_tbl |>
   dplyr::filter(qc_status == "pass") |>
-  dplyr::select(SNP, A1, A2, freq, b, se, p, N)
+  dplyr::select(SNP, A1, A2, freq = FRQ, b, se, p, N)
 
 message(str_glue("Writing GWAS in .ma format to {gwas_out} ..."))
 write_tsv(result, gwas_out, na = "NA")
