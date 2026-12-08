@@ -21,7 +21,7 @@ jobs:
 
       - name: Install R package dependencies
         run: |
-          install.packages(c("testthat", "BiocManager", "dplyr", "tibble", "stringr", "tidyr", "purrr", "readr"))
+          install.packages(c("testthat", "BiocManager", "dplyr", "tibble", "stringr", "tidyr", "purrr", "readr", "knitr"))
           BiocManager::install(c("limma", "qvalue", "GenomicRanges"), update = FALSE, ask = FALSE)
         shell: Rscript {0}
 
