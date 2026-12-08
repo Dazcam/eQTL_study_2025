@@ -7,10 +7,12 @@
 # Functions: clean_gwas()              Drop non-rsIDs, duplicate rsIDs (keeps first) and
 #                                      SNPs on 'alt' contigs
 #            is_strand_ambiguous()     TRUE for A/T and C/G SNPs
-#            check_ambiguous_strand()  Keep or drop each strand-ambiguous SNP by
-#                                      comparing its frequency with the reference
+#            check_snp_frq()           QC status per SNP against a reference: alleles,
+#                                      strand-ambiguous SNPs and frequency difference
+#            report_snp_qc()           Log how many SNPs each QC step removes
 #
-# Packages:  dplyr and stringr must be loaded by the calling script
+# Packages:  dplyr and stringr must be loaded by the calling script; knitr (installed)
+#            for report_snp_qc()
 #
 # Used in:   smr_format_gwas.R, smr_functions.R (12SMR), ctwas_run.R (14CTWAS),
 #            twas_weights_make_snplist.R (13TWAS-WEIGHTS),
@@ -80,40 +82,80 @@ is_strand_ambiguous <- function(a1, a2) {
   paste0(a1, a2) %in% c("AT", "TA", "CG", "GC")
 }
 
-# For strand-ambiguous SNPs only, compares a dataset's allele frequency with the
-# reference's to decide whether both are on the same strand. All arguments are
-# vectors of the same length:
-#   a1, a2   the dataset's alleles
-#   frq      the dataset's frequency of a1
-#   ref_a1   the reference's A1 (e.g. the .frq A1)
-#   ref_frq  the reference's frequency of ref_a1 (e.g. the .frq MAF column)
-# Returns one status per SNP:
-#   not_ambiguous           not A/T or C/G; keep (labels are checked elsewhere)
-#   ambiguous_kept          MAF < maf_max in both datasets, and the dataset's frequency
-#                           of ref_a1 is closer to the reference's than to its
-#                           complement: same strand; keep
-#   ambiguous_high_maf      MAF >= maf_max in either dataset: frequency can't show the
-#                           strand; drop
-#   ambiguous_strand_clash  frequency matches the complement: opposite strand; drop
-#   ambiguous_no_frq        a frequency is missing; drop
-check_ambiguous_strand <- function(a1, a2, frq, ref_a1, ref_frq, maf_max = 0.4) {
+# SNP QC against a reference (e.g. 1000G .frq), one status per SNP. Each SNP gets the
+# first step it fails, in this order (snp_qc_steps):
+#   not_in_ref              no reference row
+#   allele_mismatch         alleles are neither identical to nor swapped from the
+#                           reference's
+#   no_frq                  a frequency is missing (all SNPs if max_diff < 1, otherwise
+#                           strand-ambiguous SNPs only)
+#   ambiguous_high_maf      A/T or C/G with MAF >= maf_max in either dataset: frequency
+#                           can't show the strand
+#   ambiguous_strand_clash  A/T or C/G whose frequency of the reference A1 is closer to
+#                           the reference's complement: opposite strand
+#   frq_diff                |dataset - reference frequency of the reference A1| > max_diff
+#   pass                    keep
+# Arguments are vectors of the same length:
+#   a1, a2          the dataset's alleles
+#   frq             the dataset's frequency of a1
+#   ref_a1, ref_a2  the reference's alleles
+#   ref_frq         the reference's frequency of ref_a1 (e.g. the .frq MAF column)
+#   maf_max         MAF cut-off for A/T and C/G SNPs (0 drops them all)
+#   max_diff        frequency-difference cut-off (1 switches the check off)
+snp_qc_steps <- c("not_in_ref", "allele_mismatch", "no_frq", "ambiguous_high_maf",
+                  "ambiguous_strand_clash", "frq_diff", "pass")
 
-  ambiguous <- is_strand_ambiguous(a1, a2)
+check_snp_frq <- function(a1, a2, frq, ref_a1, ref_a2, ref_frq,
+                          maf_max = 0.4, max_diff = 0.2) {
 
-  # Dataset frequency of the reference A1, assuming the same strand. For an A/T or C/G
-  # SNP, a1 is either ref_a1 or its complement (= the reference A2)
-  frq_of_ref_a1 <- if_else(a1 == ref_a1, frq, 1 - frq)
+  ambiguous     <- is_strand_ambiguous(a1, a2)
+  swapped       <- a1 == ref_a2 & a2 == ref_a1
+  matched       <- (a1 == ref_a1 & a2 == ref_a2) | swapped
+  frq_of_ref_a1 <- if_else(swapped, 1 - frq, frq)
   maf_data      <- pmin(frq, 1 - frq)
   maf_ref       <- pmin(ref_frq, 1 - ref_frq)
-  strand_clash  <- abs(frq_of_ref_a1 - ref_frq) > abs(frq_of_ref_a1 - (1 - ref_frq))
+  frq_diff      <- abs(frq_of_ref_a1 - ref_frq)
+  strand_clash  <- frq_diff > abs(frq_of_ref_a1 - (1 - ref_frq))
+  missing_frq   <- is.na(frq) | is.na(ref_frq)
 
   case_when(
-    !ambiguous                               ~ "not_ambiguous",
-    is.na(frq) | is.na(ref_frq) | is.na(ref_a1) ~ "ambiguous_no_frq",
-    maf_data >= maf_max | maf_ref >= maf_max ~ "ambiguous_high_maf",
-    strand_clash                             ~ "ambiguous_strand_clash",
-    TRUE                                     ~ "ambiguous_kept"
+    is.na(ref_a1)                                       ~ "not_in_ref",
+    !matched                                            ~ "allele_mismatch",
+    missing_frq & (ambiguous | max_diff < 1)            ~ "no_frq",
+    ambiguous & (maf_data >= maf_max | maf_ref >= maf_max) ~ "ambiguous_high_maf",
+    ambiguous & strand_clash                            ~ "ambiguous_strand_clash",
+    !missing_frq & frq_diff > max_diff                  ~ "frq_diff",
+    TRUE                                                ~ "pass"
   )
+}
+
+# Prints how many SNPs each QC step removes, in step order, with the number left after
+# each step, and how many A/T and C/G SNPs pass. `status` is check_snp_frq() output;
+# `ambiguous` is is_strand_ambiguous() for the same SNPs.
+report_snp_qc <- function(status, ambiguous, label = "", maf_max, max_diff) {
+
+  step_desc <- c(
+    not_in_ref             = "Not in the 1000G reference",
+    allele_mismatch        = "Alleles differ from 1000G",
+    no_frq                 = "Frequency missing",
+    ambiguous_high_maf     = paste0("A/T or C/G with MAF >= ", maf_max),
+    ambiguous_strand_clash = "A/T or C/G on the opposite strand to 1000G",
+    frq_diff               = paste0("Frequency differs from 1000G by > ", max_diff)
+  )
+
+  qc_tbl <- tibble::tibble(step = names(step_desc), description = unname(step_desc),
+                           removed = vapply(names(step_desc),
+                                            function(x) sum(status == x), integer(1),
+                                            USE.NAMES = FALSE)) |>
+    mutate(remaining = length(status) - cumsum(removed))
+
+  message("\n=== ", label, " SNP QC against 1000G (", length(status), " SNPs in) ===")
+  qc_tbl |> knitr::kable(format = "simple") |> paste(collapse = "\n") |> message()
+  message("SNPs passing: ", sum(status == "pass"), " (A/T or C/G: ",
+          sum(status == "pass" & ambiguous), ")")
+  message("========================================\n")
+
+  invisible(qc_tbl)
 }
 
 #--------------------------------------------------------------------------------------

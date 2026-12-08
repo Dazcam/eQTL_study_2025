@@ -96,11 +96,12 @@ rule create_query:
             gene_lst = SMR["create_query"]["gene_lst"]
     params: remove_mhc = SMR["create_query"]["remove_mhc"],
             ambig_maf_max = config["ambig_maf_max"],
+            max_frq_diff = config["max_frq_diff"],
             mhc_chr = config["mhc_region"]["chr"],
             mhc_start = config["mhc_region"]["start"],
             mhc_end = config["mhc_region"]["end"]
     singularity: config["containers"]["r_eqtl"]
-    resources: mem_mb = 20000
+    resources: mem_mb = 60000
     message: "Create query file for SMR"
     benchmark: SMR["create_query"]["benchmark"]
     log: SMR["create_query"]["log"]
@@ -125,7 +126,8 @@ rule format_gwas:
     input:  gwas = config["prep_gwas"]["add_hg38_coords_to_gwas"]["output"],
             frq  = rules.cat_refs.output.frq
     output: SMR["format_gwas"]["ma"]
-    params: ambig_maf_max = config["ambig_maf_max"]
+    params: ambig_maf_max = config["ambig_maf_max"],
+            max_frq_diff = config["max_frq_diff"]
     resources: mem_mb = 20000
     singularity: config["containers"]["r_eqtl"]
     message: "Prep GWAS into .ma format for SMR"

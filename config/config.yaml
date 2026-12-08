@@ -119,6 +119,7 @@ jang_l1_order: ["Ext", "IN", "MG", "OPC", "End", "Ast", "OD"]
 eqtl_fdr: 0.05
 
 window: 500000  # cis window (bp) either side of the gene, all pipelines
+max_frq_diff: 0.2  # SNPs whose frequency differs from 1000G by more than this are dropped (SMR, TWAS weights, cTWAS); 1 = off
 ambig_maf_max: 0.4  # strand-ambiguous (A/T, C/G) SNPs kept only if MAF < this and frequencies agree with 1000G (SMR, TWAS weights, cTWAS)
 
 # Static resource sheets (no producing rule)

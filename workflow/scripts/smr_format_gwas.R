@@ -13,14 +13,16 @@
 #            - Drop non-rsIDs, duplicate rsIDs and alt contigs (clean_gwas())
 #            - Set freq to the 1000G frequency of the GWAS A1; alleles and b are
 #              unchanged (align_freq_to_ref())
-#            - Keep strand-ambiguous (A/T, C/G) SNPs only if MAF < ambig_maf_max and the
-#              GWAS FRQ agrees with 1000G (check_ambiguous_strand())
-#            - Drop SNPs with no matching 1000G frequency
+#            - QC each SNP against 1000G (check_snp_frq(); counts per step in the log):
+#              drop SNPs not in 1000G, with other alleles, A/T or C/G SNPs with MAF >=
+#              ambig_maf_max or on the opposite strand, and SNPs whose GWAS FRQ differs
+#              from 1000G by > max_frq_diff
 #
 # Inputs:    gwas         {gwas}_hg38.tsv (SNP, CHR, BP, A1, A2, FRQ, BETA or OR, SE, PVAL, N)
 #            frq          1000G.EUR.hg38.frq
 #
 # Params:    ambig_maf_max  MAF threshold for strand-ambiguous SNPs (config: ambig_maf_max)
+#            max_frq_diff   frequency-difference threshold (config: max_frq_diff)
 #
 # Outputs:   ma           {gwas}_hg38.ma
 #
@@ -55,13 +57,14 @@ gwas_in <- snakemake@input[["gwas"]]
 frq_in <- snakemake@input[["frq"]]
 gwas_out <- snakemake@output[[1]]
 ambig_maf_max <- snakemake@params[["ambig_maf_max"]]
+max_frq_diff <- snakemake@params[["max_frq_diff"]]
 
 # Print what each variable is set to
 message("\nVariables")
 message("============================")
 tibble(
-  variable = c("gwas_in", "frq_in", "gwas_out", "ambig_maf_max"),
-  value    = c(gwas_in, frq_in, gwas_out, ambig_maf_max)) |>
+  variable = c("gwas_in", "frq_in", "gwas_out", "ambig_maf_max", "max_frq_diff"),
+  value    = c(gwas_in, frq_in, gwas_out, ambig_maf_max, max_frq_diff)) |>
   knitr::kable(format = "simple") |>
   cat(sep = "\n")
 message("============================\n")
@@ -101,13 +104,13 @@ gwas_tbl <- clean_gwas(gwas_tbl)
 message("\nAppending freq info to GWAS ...\n")
 mrg_tbl <- align_freq_to_ref(gwas_tbl, frq_tbl, by = c("CHR", "SNP"), freq_col = "freq",
                              data_frq_col = "FRQ", maf_max = ambig_maf_max,
-                             label = "GWAS")
+                             max_frq_diff = max_frq_diff, label = "GWAS")
 
 ## Write outputs  ---------------------------------------------------------------------
-# Filter out SNPs with missing freq
-message("Filtering SNPs with missing or mismatched frequencies ...\n")
+# Keep SNPs that passed every QC step (counts in the table above)
+message("Keeping SNPs that passed the 1000G QC ...\n")
 result <- mrg_tbl |>
-  dplyr::filter(!is.na(freq)) |>
+  dplyr::filter(qc_status == "pass") |>
   dplyr::select(SNP, A1, A2, freq, b, se, p, N)
 
 message(str_glue("Writing GWAS in .ma format to {gwas_out} ..."))

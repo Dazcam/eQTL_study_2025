@@ -15,10 +15,11 @@
 #            - Optionally drop extended MHC genes (remove_mhc in config)
 #            - Add SNP position and alleles from the genotype .pvar: A1 = ALT (the allele
 #              the tensorQTL slope refers to), A2 = REF
-#            - Set Freq to the 1000G frequency of A1 (align_freq_to_ref()); drop SNPs
-#              absent from 1000G or whose alleles do not match it
-#            - Keep strand-ambiguous (A/T, C/G) SNPs only if MAF < ambig_maf_max and the
-#              ALT frequency in the final 134 donors (calc_geno_freq) agrees with 1000G
+#            - QC each SNP against 1000G (align_freq_to_ref(); counts per step in the
+#              log): drop SNPs not in 1000G, with other alleles, A/T or C/G SNPs with
+#              MAF >= ambig_maf_max or on the opposite strand, and SNPs whose ALT
+#              frequency in the final 134 donors (calc_geno_freq) differs from 1000G by
+#              > max_frq_diff; set Freq to the 1000G frequency of A1
 #            - Add gene position and strand; drop rows with any missing value
 #
 # Inputs:    eqtl         Concatenated nominal pairs for the cell type (.tsv.gz)
@@ -29,6 +30,7 @@
 #            gene_lookup  hg38 gene lookup (positions for the xMHC filter)
 #            remove_mhc   TRUE/FALSE: drop xMHC genes; region from config mhc_region
 #            ambig_maf_max  MAF threshold for strand-ambiguous SNPs (config: ambig_maf_max)
+#            max_frq_diff   frequency-difference threshold (config: max_frq_diff)
 #
 # Outputs:   query        SMR --qfile format
 #            gene_lst     Genes in the query file
@@ -68,6 +70,7 @@ query_out <- snakemake@output[['query']]
 genes_out <- snakemake@output[['gene_lst']]
 remove_mhc <- isTRUE(snakemake@params[['remove_mhc']])
 ambig_maf_max <- snakemake@params[['ambig_maf_max']]
+max_frq_diff <- snakemake@params[['max_frq_diff']]
 mhc_chr <- snakemake@params[['mhc_chr']]
 mhc_start <- snakemake@params[['mhc_start']]
 mhc_end <- snakemake@params[['mhc_end']]
@@ -77,9 +80,9 @@ message("\nVariables")
 message("============================")
 tibble(
   variable = c("eqtl_in", "pvar_in", "genes_in", "frq_in", "afreq_in", "lookup_in", "query_out",
-               "genes_out", "remove_mhc", "ambig_maf_max", "mhc_region"),
+               "genes_out", "remove_mhc", "ambig_maf_max", "max_frq_diff", "mhc_region"),
   value    = c(eqtl_in, pvar_in, genes_in, frq_in, afreq_in, lookup_in, query_out,
-               genes_out, remove_mhc, ambig_maf_max, paste0("chr", mhc_chr, ":", mhc_start, "-", mhc_end))) |>
+               genes_out, remove_mhc, ambig_maf_max, max_frq_diff, paste0("chr", mhc_chr, ":", mhc_start, "-", mhc_end))) |>
   knitr::kable(format = "simple") |>
   cat(sep = "\n")
 message("============================\n")
@@ -152,24 +155,17 @@ snp_tbl <- pvar_tbl |>
   dplyr::select(SNP, Chr, BP, A1, A2, af)
 rm(afreq_tbl)
 
-# Set Freq to the 1000G frequency of A1; SNPs absent from 1000G or with other alleles
-# are 'mismatched' and get no Freq. Strand-ambiguous SNPs are kept only if MAF <
-# ambig_maf_max and the ALT frequency in the final 134 donors agrees with 1000G
+# QC each SNP against 1000G (counts per step in the log) and set Freq to the 1000G
+# frequency of A1 for SNPs that pass: drops SNPs not in 1000G, with other alleles, A/T
+# or C/G SNPs with MAF >= ambig_maf_max or on the opposite strand, and SNPs whose ALT
+# frequency in the final 134 donors differs from 1000G by > max_frq_diff
 message('Setting Freq to the 1000G frequency of A1 ...')
 snp_tbl <- align_freq_to_ref(snp_tbl, frq_tbl, by = "SNP", freq_col = "Freq",
                              data_frq_col = "af", maf_max = ambig_maf_max,
-                             keep_unmatched = FALSE, label = "eQTL")
-
-snp_status <- snp_tbl |>
-  dplyr::mutate(allele_status = if_else(allele_status == "mismatched" &
-                                          !SNP %in% frq_tbl$SNP,
-                                        "absent from 1000G", allele_status)) |>
-  dplyr::count(allele_status, name = "n_snps")
-message('SNPs by allele status against 1000G:')
-snp_status |> knitr::kable(format = "simple") |> cat(sep = "\n")
+                             max_frq_diff = max_frq_diff, label = "eQTL")
 
 snp_keep_tbl <- snp_tbl |>
-  dplyr::filter(allele_status %in% c("aligned", "flipped")) |>
+  dplyr::filter(qc_status == "pass") |>
   dplyr::select(SNP, Chr, BP, A1, A2, Freq)
 rm(snp_tbl)
 
@@ -178,7 +174,7 @@ snp_mrg_tbl <- eqtl_filt_tbl |>
   dplyr::select(SNP, Chr, BP, A1, A2, Freq, Gene, b, se, p)
 rm(eqtl_filt_tbl)
 invisible(gc())
-message('\nPairs kept after the 1000G allele check: ', nrow(snp_mrg_tbl))
+message('\nPairs kept after the 1000G QC: ', nrow(snp_mrg_tbl))
 
 # Merge with gene meta data
 message('Merging Gene data ...')

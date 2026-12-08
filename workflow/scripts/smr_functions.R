@@ -4,32 +4,27 @@
 #
 #--------------------------------------------------------------------------------------
 #
-# Functions: align_freq_to_ref()  Classify alleles against the reference .frq, drop
-#                                 strand-ambiguous SNPs that fail the frequency check
-#                                 and set the allele frequency so it refers to A1
+# Functions: align_freq_to_ref()  QC SNPs against the reference .frq (alleles,
+#                                 strand-ambiguous SNPs, frequency difference) and set
+#                                 the allele frequency so it refers to A1
 #
 # Packages:  dplyr must be loaded by the calling script; needs gwas_functions.R
-#            (check_ambiguous_strand())
+#            (check_snp_frq(), report_snp_qc())
 #
 # Used in:   smr_create_query.R, smr_format_gwas.R
 #
 #--------------------------------------------------------------------------------------
 
 ## Allele frequency alignment  ---------------------------------------------------------
-# Joins the reference .frq (A1, A2, MAF) onto tbl by the `by` columns and classifies
-# each SNP as aligned / flipped / mismatched against the reference alleles. Alleles
-# and effects in tbl are NOT changed; only the frequency column (`freq_col`) is set,
-# so that it is the frequency of tbl's A1:
-#   aligned     MAF
-#   flipped     1 - MAF
-#   mismatched  existing freq_col value if keep_unmatched = TRUE, otherwise NA
-# Strand-ambiguous (A/T, C/G) SNPs are then checked with check_ambiguous_strand()
-# (gwas_functions.R), using tbl's own frequency of its A1 (`data_frq_col`). Those that
-# fail get allele_status "ambiguous_dropped" and no frequency.
-# Prints the status counts under `label`. Returns tbl with freq_col, allele_status and
-# strand_status added or updated.
+# Joins the reference .frq (A1, A2, MAF) onto tbl by the `by` columns and runs
+# check_snp_frq() (gwas_functions.R) with tbl's own frequency of its A1
+# (`data_frq_col`). Alleles and effects in tbl are NOT changed; for SNPs that pass, the
+# frequency column (`freq_col`) is set to the 1000G frequency of tbl's A1 (MAF if the
+# alleles are identical, 1 - MAF if swapped); other SNPs get NA.
+# Logs the SNPs removed at each QC step under `label` (report_snp_qc()). Returns tbl
+# with freq_col and qc_status added.
 align_freq_to_ref <- function(tbl, frq_tbl, by, freq_col, data_frq_col, maf_max = 0.4,
-                              keep_unmatched = FALSE, label = "") {
+                              max_frq_diff = 0.2, label = "") {
 
   ref_tbl <- frq_tbl |>
     dplyr::select(dplyr::all_of(by), A1.ref = A1, A2.ref = A2, MAF)
@@ -37,42 +32,18 @@ align_freq_to_ref <- function(tbl, frq_tbl, by, freq_col, data_frq_col, maf_max 
   out_tbl <- tbl |>
     left_join(ref_tbl, by = by) |>
     mutate(
-      allele_status = case_when(
-        A1 == A1.ref & A2 == A2.ref ~ "aligned",
-        A1 == A2.ref & A2 == A1.ref ~ "flipped",
-        TRUE ~ "mismatched"
-      ),
-      strand_status = check_ambiguous_strand(A1, A2, .data[[data_frq_col]],
-                                             A1.ref, MAF, maf_max = maf_max),
-      allele_status = if_else(
-        allele_status %in% c("aligned", "flipped") &
-          !strand_status %in% c("not_ambiguous", "ambiguous_kept"),
-        "ambiguous_dropped", allele_status),
+      qc_status = check_snp_frq(A1, A2, .data[[data_frq_col]], A1.ref, A2.ref, MAF,
+                                maf_max = maf_max, max_diff = max_frq_diff),
       !!freq_col := case_when(
-        allele_status == "aligned" ~ MAF,
-        allele_status == "flipped" ~ 1 - MAF,
-        allele_status == "mismatched" ~
-          if (keep_unmatched) .data[[freq_col]] else NA_real_,
-        TRUE ~ NA_real_
+        qc_status != "pass" ~ NA_real_,
+        A1 == A1.ref ~ MAF,
+        TRUE ~ 1 - MAF
       )
     ) |>
     dplyr::select(-A1.ref, -A2.ref, -MAF)
 
-  # Report allele flips
-  message("\n=== ", label, " frequency alignment summary ===")
-  out_tbl %>%
-    count(allele_status) %>%
-    mutate(percent = round(100 * n / sum(n), 1)) %>%
-    arrange(desc(n)) %>%
-    print(n = Inf)
-  message("\n=== ", label, " strand-ambiguous (A/T, C/G) SNPs, MAF threshold ", maf_max, " ===")
-  out_tbl %>%
-    dplyr::filter(strand_status != "not_ambiguous") %>%
-    count(strand_status) %>%
-    mutate(percent = round(100 * n / sum(n), 1)) %>%
-    arrange(desc(n)) %>%
-    print(n = Inf)
-  message("========================================\n")
+  report_snp_qc(out_tbl$qc_status, is_strand_ambiguous(out_tbl$A1, out_tbl$A2),
+                label = label, maf_max = maf_max, max_diff = max_frq_diff)
 
   out_tbl
 }
