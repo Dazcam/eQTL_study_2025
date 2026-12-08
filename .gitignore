@@ -17,3 +17,5 @@ workflow/test/__pycache__/
 workflow/reports/
 .local/
 .pyenv/
+workflow/scripts/draft_scripts/
+workflow/test/extra/
