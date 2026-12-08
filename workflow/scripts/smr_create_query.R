@@ -7,7 +7,7 @@
 # Pipeline:  12SMR | Rule: create_query (one job per cell type)
 #            Upstream:   06PSEUDOTIME cat_tensorqtl_nom (tensorQTL nominal pairs);
 #                        05TENSORQTL convert_genotypes (.pvar); cat_refs (1000G EUR
-#                        hg38 .frq); 10SUSIE prep_susie_gene_meta
+#                        hg38 .frq); calc_geno_freq (.afreq); 10SUSIE prep_susie_gene_meta
 #            Downstream: create_besd
 #
 # Purpose:   Build the SMR query file for one cell type:
@@ -17,14 +17,18 @@
 #              the tensorQTL slope refers to), A2 = REF
 #            - Set Freq to the 1000G frequency of A1 (align_freq_to_ref()); drop SNPs
 #              absent from 1000G or whose alleles do not match it
+#            - Keep strand-ambiguous (A/T, C/G) SNPs only if MAF < ambig_maf_max and the
+#              ALT frequency in the final 134 donors (calc_geno_freq) agrees with 1000G
 #            - Add gene position and strand; drop rows with any missing value
 #
 # Inputs:    eqtl         Concatenated nominal pairs for the cell type (.tsv.gz)
 #            pvar         Genotype .pvar used by tensorQTL (VCF ## header lines skipped)
 #            genes        SuSiE gene metadata (chromosome, phenotype_pos, strand)
 #            frq          1000G.EUR.hg38.frq
+#            afreq        ALT allele frequencies in the final 134 donors (plink2 --freq)
 #            gene_lookup  hg38 gene lookup (positions for the xMHC filter)
 #            remove_mhc   TRUE/FALSE: drop xMHC genes; region from config mhc_region
+#            ambig_maf_max  MAF threshold for strand-ambiguous SNPs (config: ambig_maf_max)
 #
 # Outputs:   query        SMR --qfile format
 #            gene_lst     Genes in the query file
@@ -50,6 +54,7 @@ library(tidyverse)
 
 # Load functions
 source(file.path(snakemake@scriptdir, "functions.R"))
+source(file.path(snakemake@scriptdir, "gwas_functions.R"))
 source(file.path(snakemake@scriptdir, "smr_functions.R"))
 
 # Input and output paths
@@ -57,10 +62,12 @@ eqtl_in <- snakemake@input[['eqtl']]
 pvar_in <- snakemake@input[['pvar']]
 genes_in <- snakemake@input[['genes']]
 frq_in <- snakemake@input[['frq']]
+afreq_in <- snakemake@input[['afreq']]
 lookup_in <- snakemake@input[['gene_lookup']]
 query_out <- snakemake@output[['query']]
 genes_out <- snakemake@output[['gene_lst']]
 remove_mhc <- isTRUE(snakemake@params[['remove_mhc']])
+ambig_maf_max <- snakemake@params[['ambig_maf_max']]
 mhc_chr <- snakemake@params[['mhc_chr']]
 mhc_start <- snakemake@params[['mhc_start']]
 mhc_end <- snakemake@params[['mhc_end']]
@@ -69,10 +76,10 @@ mhc_end <- snakemake@params[['mhc_end']]
 message("\nVariables")
 message("============================")
 tibble(
-  variable = c("eqtl_in", "pvar_in", "genes_in", "frq_in", "lookup_in", "query_out",
-               "genes_out", "remove_mhc", "mhc_region"),
-  value    = c(eqtl_in, pvar_in, genes_in, frq_in, lookup_in, query_out,
-               genes_out, remove_mhc, paste0("chr", mhc_chr, ":", mhc_start, "-", mhc_end))) |>
+  variable = c("eqtl_in", "pvar_in", "genes_in", "frq_in", "afreq_in", "lookup_in", "query_out",
+               "genes_out", "remove_mhc", "ambig_maf_max", "mhc_region"),
+  value    = c(eqtl_in, pvar_in, genes_in, frq_in, afreq_in, lookup_in, query_out,
+               genes_out, remove_mhc, ambig_maf_max, paste0("chr", mhc_chr, ":", mhc_start, "-", mhc_end))) |>
   knitr::kable(format = "simple") |>
   cat(sep = "\n")
 message("============================\n")
@@ -88,6 +95,8 @@ genes_tbl <- read_tsv(genes_in, show_col_types = FALSE) |>
                 Gene = gene_id) |>
   dplyr::select(Probe_Chr, Probe_bp, Gene, Orientation)
 frq_tbl <- read_table(frq_in, col_types = cols(.default = "c", MAF = "d", NCHROBS = "i"))
+afreq_tbl <- read_tsv(afreq_in, col_types = cols(.default = "c", ALT_FREQS = "d")) |>
+  dplyr::select(SNP = ID, REF, ALT, af = ALT_FREQS)
 
 # plink2 keeps the VCF ## header lines in the .pvar
 n_skip <- sum(startsWith(readLines(pvar_in, n = 1000), "##"))
@@ -136,12 +145,15 @@ snp_mrg_tbl <- eqtl_filt_tbl |>
   dplyr::inner_join(pvar_tbl, by = "SNP") |>
   dplyr::mutate(Chr = str_replace(Chr, '^chr', ''), BP = as.integer(BP),
                 A1 = ALT, A2 = REF) |>
-  dplyr::select(SNP, Chr, BP, A1, A2, Gene, b, se, p)
+  dplyr::left_join(afreq_tbl, by = c("SNP", "A1" = "ALT", "A2" = "REF")) |>
+  dplyr::select(SNP, Chr, BP, A1, A2, af, Gene, b, se, p)
 
 # Set Freq to the 1000G frequency of A1; SNPs absent from 1000G or with other alleles
-# are 'mismatched' and get no Freq
+# are 'mismatched' and get no Freq. Strand-ambiguous SNPs are kept only if MAF <
+# ambig_maf_max and the ALT frequency in the final 134 donors agrees with 1000G
 message('Setting Freq to the 1000G frequency of A1 ...')
 snp_mrg_tbl <- align_freq_to_ref(snp_mrg_tbl, frq_tbl, by = "SNP", freq_col = "Freq",
+                                 data_frq_col = "af", maf_max = ambig_maf_max,
                                  keep_unmatched = FALSE, label = "eQTL")
 
 snp_status <- snp_mrg_tbl |>
@@ -154,7 +166,7 @@ message('SNPs by allele status against 1000G:')
 snp_status |> knitr::kable(format = "simple") |> cat(sep = "\n")
 
 snp_mrg_tbl <- snp_mrg_tbl |>
-  dplyr::filter(allele_status != "mismatched") |>
+  dplyr::filter(allele_status %in% c("aligned", "flipped")) |>
   dplyr::select(SNP, Chr, BP, A1, A2, Freq, Gene, b, se, p)
 message('\nPairs kept after the 1000G allele check: ', nrow(snp_mrg_tbl))
 

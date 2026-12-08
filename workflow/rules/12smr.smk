@@ -14,6 +14,23 @@ def smr_query(w):
 
 ##  Rules  ---------------------------------------------------------------------------------
 
+rule calc_geno_freq:
+    # ALT allele frequency (hard calls) in the final 134 donors, for the strand-ambiguous
+    # SNP check in SMR, TWAS weights and cTWAS. First needed here; move to 05 tensorQTL
+    # if the project is rerun from 02
+    input:  vcf = config["geno_post_impute"]["exclude_SNPs"]["output"],
+            samples = config["final_samples"]
+    output: SMR["calc_geno_freq"]["afreq"]
+    params: prefix = SMR["calc_geno_freq"]["prefix"]
+    envmodules: config["envmodules"]["plink"]
+    message: "ALT allele frequencies in the final samples"
+    benchmark: SMR["calc_geno_freq"]["benchmark"]
+    log:    SMR["calc_geno_freq"]["log"]
+    shell:  """
+            plink2 --vcf {input.vcf} --keep {input.samples} --autosome \
+                   --freq --out {params.prefix} > {log} 2>&1
+            """
+
 rule cat_refs:
     input:  frq = expand(config["setup"]["get_hg38_refs"]["frq"], chr = range(1, 23)),
             bed = expand(config["setup"]["get_hg38_refs"]["bed"], chr = range(1, 23)),
@@ -73,10 +90,12 @@ rule create_query:
             pvar = config["tensorQTL"]["convert_genotypes"]["pvar"],
             genes = config["susie"]["prep_susie_gene_meta"]["output"],
             frq = rules.cat_refs.output.frq,
+            afreq = rules.calc_geno_freq.output,
             gene_lookup = config["gene_lookup"]
     output: query = SMR["create_query"]["query"],
             gene_lst = SMR["create_query"]["gene_lst"]
     params: remove_mhc = SMR["create_query"]["remove_mhc"],
+            ambig_maf_max = config["ambig_maf_max"],
             mhc_chr = config["mhc_region"]["chr"],
             mhc_start = config["mhc_region"]["start"],
             mhc_end = config["mhc_region"]["end"]
@@ -106,6 +125,7 @@ rule format_gwas:
     input:  gwas = config["prep_gwas"]["add_hg38_coords_to_gwas"]["output"],
             frq  = rules.cat_refs.output.frq
     output: SMR["format_gwas"]["ma"]
+    params: ambig_maf_max = config["ambig_maf_max"]
     resources: mem_mb = 20000
     singularity: config["containers"]["r_eqtl"]
     message: "Prep GWAS into .ma format for SMR"

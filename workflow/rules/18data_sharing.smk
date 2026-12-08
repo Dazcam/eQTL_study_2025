@@ -91,7 +91,7 @@ rule data_weights:
 
 rule final_genotypes:
     input:  vcf     = config['geno_post_impute']['exclude_SNPs']['output'],
-            samples = DSH['final_genotypes']['samples']
+            samples = config['final_samples']
     output: DSH['final_genotypes']['out_file']
     envmodules: config["envmodules"]["bcftools"]
     resources: time = "30:00"

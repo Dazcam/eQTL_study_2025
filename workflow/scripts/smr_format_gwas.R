@@ -13,10 +13,14 @@
 #            - Drop non-rsIDs, duplicate rsIDs and alt contigs (clean_gwas())
 #            - Set freq to the 1000G frequency of the GWAS A1; alleles and b are
 #              unchanged (align_freq_to_ref())
+#            - Keep strand-ambiguous (A/T, C/G) SNPs only if MAF < ambig_maf_max and the
+#              GWAS FRQ agrees with 1000G (check_ambiguous_strand())
 #            - Drop SNPs with no matching 1000G frequency
 #
-# Inputs:    gwas         {gwas}_hg38.tsv (SNP, CHR, BP, A1, A2, BETA or OR, SE, PVAL, N)
+# Inputs:    gwas         {gwas}_hg38.tsv (SNP, CHR, BP, A1, A2, FRQ, BETA or OR, SE, PVAL, N)
 #            frq          1000G.EUR.hg38.frq
+#
+# Params:    ambig_maf_max  MAF threshold for strand-ambiguous SNPs (config: ambig_maf_max)
 #
 # Outputs:   ma           {gwas}_hg38.ma
 #
@@ -50,13 +54,14 @@ source(file.path(snakemake@scriptdir, "smr_functions.R"))
 gwas_in <- snakemake@input[["gwas"]]
 frq_in <- snakemake@input[["frq"]]
 gwas_out <- snakemake@output[[1]]
+ambig_maf_max <- snakemake@params[["ambig_maf_max"]]
 
 # Print what each variable is set to
 message("\nVariables")
 message("============================")
 tibble(
-  variable = c("gwas_in", "frq_in", "gwas_out"),
-  value    = c(gwas_in, frq_in, gwas_out)) |>
+  variable = c("gwas_in", "frq_in", "gwas_out", "ambig_maf_max"),
+  value    = c(gwas_in, frq_in, gwas_out, ambig_maf_max)) |>
   knitr::kable(format = "simple") |>
   cat(sep = "\n")
 message("============================\n")
@@ -77,12 +82,13 @@ gwas_tbl <- gwas_tbl |>
     PVAL = as.numeric(PVAL),
     SE   = as.numeric(SE),
     N    = as.integer(N),
+    FRQ  = as.numeric(FRQ),
     BETA = if ("BETA" %in% names(gwas_tbl)) as.numeric(BETA) else log(as.numeric(OR))
   )
 
 gwas_tbl <- gwas_tbl |>
   dplyr::rename(b = BETA, se = SE, p = PVAL) |>
-  dplyr::select(SNP, CHR, BP, A1, A2, b, se, p, N)
+  dplyr::select(SNP, CHR, BP, A1, A2, FRQ, b, se, p, N)
 
 frq_tbl <- read_table(frq_in, col_types = cols(.default = "c", MAF = "d", NCHROBS = "i"))
 
@@ -94,6 +100,7 @@ gwas_tbl <- clean_gwas(gwas_tbl)
 # the frequency is set so that it refers to the GWAS A1
 message("\nAppending freq info to GWAS ...\n")
 mrg_tbl <- align_freq_to_ref(gwas_tbl, frq_tbl, by = c("CHR", "SNP"), freq_col = "freq",
+                             data_frq_col = "FRQ", maf_max = ambig_maf_max,
                              label = "GWAS")
 
 ## Write outputs  ---------------------------------------------------------------------

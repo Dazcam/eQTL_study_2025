@@ -119,6 +119,7 @@ jang_l1_order: ["Ext", "IN", "MG", "OPC", "End", "Ast", "OD"]
 eqtl_fdr: 0.05
 
 window: 500000  # cis window (bp) either side of the gene, all pipelines
+ambig_maf_max: 0.4  # strand-ambiguous (A/T, C/G) SNPs kept only if MAF < this and frequencies agree with 1000G (SMR, TWAS weights, cTWAS)
 
 # Static resource sheets (no producing rule)
 gene_lookup: ../resources/sheets/gene_lookup_hg38.tsv
@@ -133,6 +134,7 @@ p_smr: 0.05
 p_heidi: 0.01
 peqtl_smr: 5.0e-8      
 smr_n_samples: 134    
+final_samples: ../resources/sheets/final_134_sample_ids.txt  # the 134 donors in the final analyses
 
 twas_run_test: FALSE
 
@@ -1149,6 +1151,12 @@ sldsr:
 # ------------  Pipeline 12: SMR  ------------
 
 smr:
+  calc_geno_freq:  # move to 05 tensorQTL if the project is rerun from 02
+    afreq:  ../results/12SMR/smr_input/genotypes_final_samples.afreq
+    prefix: ../results/12SMR/smr_input/genotypes_final_samples
+    log:    ../results/00LOG/12SMR/calc_geno_freq.log
+    benchmark: reports/benchmarks/12smr.calc_geno_freq.benchmark.txt
+
   create_query:
     query:      ../results/12SMR/smr_input/{cell_type}/{cell_type}_expPC_{exp_pc}_query.tsv
     gene_lst:   ../results/12SMR/smr_input/{cell_type}/{cell_type}_expPC_{exp_pc}_gene_list.tsv
@@ -1620,7 +1628,6 @@ data_sharing:
     log:          ../results/00LOG/18DATA-SHARING/data_weights.log
 
   final_genotypes:
-    samples:   ../resources/sheets/final_134_sample_ids.txt
     out_file:  ../results/18DATA-SHARING/eqtl_atlas_genotypes.vcf.gz
     benchmark: reports/benchmarks/18data_sharing.final_genotypes.benchmark.txt
     log:       ../results/00LOG/18DATA-SHARING/final_genotypes.log
