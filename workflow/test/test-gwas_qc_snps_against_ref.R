@@ -1,9 +1,8 @@
 #--------------------------------------------------------------------------------------
 #
-#    test-smr_qc_snps_against_ref.R
-#      - Used in smr_format_gwas.R and smr_create_query.R (function in smr_functions.R;
-#        needs check_snp_frq(), report_snp_qc() and is_strand_ambiguous() from
-#        gwas_functions.R)
+#    test-gwas_qc_snps_against_ref.R
+#      - Used in smr_format_gwas.R, smr_create_query.R, twas_weights_make_snplist.R
+#        and ctwas_run.R (function in gwas_functions.R)
 #
 #--------------------------------------------------------------------------------------
 

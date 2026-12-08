@@ -14,6 +14,8 @@ params:
   hsq_p: null
   crossval: null
   models: null
+  ambig_maf_max: null
+  max_frq_diff: null
 ---
 
 ```{r set_up, include = FALSE}
@@ -35,6 +37,8 @@ cis_window <- as.numeric(params$cis_window)
 coord_mode <- params$coord_mode
 hsq_p <- as.numeric(params$hsq_p)
 crossval <- as.numeric(params$crossval)
+ambig_maf_max <- as.numeric(params$ambig_maf_max)
+max_frq_diff <- as.numeric(params$max_frq_diff)
 
 ct_path <- function(pattern, ct) str_replace_all(pattern, fixed("{cell_type}"), ct)
 
@@ -110,14 +114,18 @@ prediction weights for each cell type. The weights are used by cTWAS (pipeline
    and write gene coordinates (gene body or TSS) from the gene lookup.
 2. `convert_vcf`: convert the filtered genotype VCF to PLINK binary format
    (bed/bim/fam).
-3. `get_ldref_snplist`: list the SNP IDs in the 1000G EUR hg38 LD reference.
+3. `make_snplist`: list the genotype SNPs that pass the same QC against 1000G EUR
+   hg38 as SMR and cTWAS: SNPs not in 1000G or with other alleles, A/T or C/G SNPs
+   with MAF ≥ `r ambig_maf_max` or on the opposite strand, and SNPs whose frequency in
+   the final 134 donors differs from 1000G by more than `r max_frq_diff` are dropped.
+   The counts for each step are in the rule log.
 4. `prepare_covar`: transpose the tensorQTL covariate file to PLINK covariate format.
 5. `compute_weights`: for each gene, extract the cis SNPs (gene coordinates ± the cis
-   window, LD reference SNPs only) and run `FUSION.compute_weights.R`. Genes with no
+   window, `make_snplist` SNPs only) and run `FUSION.compute_weights.R`. Genes with no
    cis SNPs, non-significant heritability or a FUSION failure get an empty
    placeholder `.wgt.RDat` file.
 6. `make_pos_file`: list the genes with weights in a FUSION `.pos` file. 14CTWAS
-   `copy_fusion_weights` uses it to copy only genuine weights for cTWAS.
+   `copy_fusion_weights` uses it to copy genuine weights with lasso CV p-value below its threshold for cTWAS.
 7. `twas_weights_report`: this report.
 
 **Settings**
@@ -126,11 +134,13 @@ prediction weights for each cell type. The weights are used by cTWAS (pipeline
 tibble(
   Setting = c("Cis window", "Cis window anchor", "Heritability p-value threshold (<code>hsq_p</code>)",
               "Cross-validation folds (<code>crossval</code>)",
-              "Models (<code>models</code>)", "Model used by cTWAS"),
+              "Models (<code>models</code>)", "Model used by cTWAS",
+              "A/T or C/G SNPs kept if MAF <", "Maximum frequency difference from 1000G"),
   Value = c(paste0("±", format(cis_window / 1000, big.mark = ","), " kb"),
             if (coord_mode == "tss") "TSS" else "Gene body (start to end)",
             as.character(hsq_p), as.character(crossval),
-            paste(models, collapse = ", "), "lasso")
+            paste(models, collapse = ", "), "lasso",
+            as.character(ambig_maf_max), as.character(max_frq_diff))
 ) |>
   show_tbl(escape = FALSE)
 ```
@@ -308,7 +318,7 @@ wgt_tbl |>
 #### Table
 
 ```{r bmark_load}
-rule_names <- c("prep_exp_data", "convert_vcf", "get_ldref_snplist",
+rule_names <- c("prep_exp_data", "convert_vcf", "make_snplist",
                 "prepare_covar", "compute_weights", "make_pos_file", "twas_weights_report")
 
 bmark_files <- list.files(params$bmark_dir, pattern = "^13twas_weights\\..*\\.benchmark\\.txt$")

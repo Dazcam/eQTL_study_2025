@@ -58,7 +58,6 @@ library(tidyverse)
 # Load functions
 source(file.path(snakemake@scriptdir, "functions.R"))
 source(file.path(snakemake@scriptdir, "gwas_functions.R"))
-source(file.path(snakemake@scriptdir, "smr_functions.R"))
 
 # Input and output paths
 eqtl_in <- snakemake@input[['eqtl']]

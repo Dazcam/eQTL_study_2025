@@ -1,8 +1,8 @@
 #--------------------------------------------------------------------------------------
 #
 #    test-gwas_check_snp_frq.R
-#      - Used in smr_functions.R (qc_snps_against_ref()); TWAS weights and cTWAS
-#        (functions in gwas_functions.R)
+#      - Used by qc_snps_against_ref() (SMR, TWAS weights, cTWAS; functions in
+#        gwas_functions.R)
 #
 #--------------------------------------------------------------------------------------
 

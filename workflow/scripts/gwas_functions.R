@@ -10,12 +10,14 @@
 #            check_snp_frq()           QC status per SNP against a reference: alleles,
 #                                      strand-ambiguous SNPs and frequency difference
 #            report_snp_qc()           Log how many SNPs each QC step removes
+#            qc_snps_against_ref()     Join a reference .frq by rsID, run check_snp_frq()
+#                                      and log the counts; adds qc_status only
 #
 # Packages:  dplyr and stringr must be loaded by the calling script; knitr (installed)
 #            for report_snp_qc()
 #
-# Used in:   smr_format_gwas.R, smr_functions.R (12SMR), ctwas_run.R (14CTWAS),
-#            twas_weights_make_snplist.R (13TWAS-WEIGHTS),
+# Used in:   smr_format_gwas.R, smr_create_query.R (12SMR),
+#            twas_weights_make_snplist.R (13TWAS-WEIGHTS), ctwas_run.R (14CTWAS),
 #            check_gwas_mismatched_snps.R (one-off check)
 #
 #--------------------------------------------------------------------------------------
@@ -156,6 +158,37 @@ report_snp_qc <- function(status, ambiguous, label = "", maf_max, max_diff) {
   message("========================================\n")
 
   invisible(qc_tbl)
+}
+
+## SNP QC against the reference  ------------------------------------------------------
+# Joins the reference .frq (A1, A2, MAF = frequency of the reference A1) onto tbl by
+# rsID (SNP) and runs check_snp_frq() with tbl's own frequency of its A1 (`frq_col`).
+# rsIDs that appear more than once in the reference are not used (those SNPs become
+# not_in_ref; the number is logged).
+# Alleles, effects and frequencies in tbl are NOT changed.
+# Logs the SNPs removed at each QC step under `label` (report_snp_qc()). Returns tbl
+# with qc_status added; keep rows with qc_status == "pass".
+qc_snps_against_ref <- function(tbl, frq_tbl, frq_col, maf_max = 0.4, max_frq_diff = 0.2,
+                                label = "") {
+
+  dup_ids <- frq_tbl$SNP[duplicated(frq_tbl$SNP)]
+  message(label, ": rsIDs appearing more than once in the reference (not used): ",
+          length(unique(dup_ids)))
+
+  ref_tbl <- frq_tbl |>
+    dplyr::filter(!SNP %in% dup_ids) |>
+    dplyr::select(SNP, A1.ref = A1, A2.ref = A2, MAF.ref = MAF)
+
+  out_tbl <- tbl |>
+    left_join(ref_tbl, by = "SNP") |>
+    mutate(qc_status = check_snp_frq(A1, A2, .data[[frq_col]], A1.ref, A2.ref, MAF.ref,
+                                     maf_max = maf_max, max_diff = max_frq_diff)) |>
+    dplyr::select(-A1.ref, -A2.ref, -MAF.ref)
+
+  report_snp_qc(out_tbl$qc_status, is_strand_ambiguous(out_tbl$A1, out_tbl$A2),
+                label = label, maf_max = maf_max, max_diff = max_frq_diff)
+
+  out_tbl
 }
 
 #--------------------------------------------------------------------------------------

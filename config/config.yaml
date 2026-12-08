@@ -1208,7 +1208,7 @@ twas_weights:
   prep_exp_data:
     exp:   ../results/13TWAS-WEIGHTS/fusion_input/{cell_type}_plink.txt
     coord: ../results/13TWAS-WEIGHTS/fusion_input/{cell_type}_gene_coord_{coord_mode}.txt
-    coord_mode: gene_body  # gene_body or tss (cis window anchor)
+    coord_mode: tss  # gene_body or tss (cis window anchor); tss matches tensorQTL and SuSiE
     log:   ../results/00LOG/13TWAS-WEIGHTS/prep_exp_data_{cell_type}.log
     benchmark: reports/benchmarks/13twas_weights.prep_exp_data_{cell_type}.benchmark.txt
     script: ../scripts/twas_weights_prep_expr_for_FUSION.R
@@ -1221,10 +1221,11 @@ twas_weights:
     log:    ../results/00LOG/13TWAS-WEIGHTS/convert_vcf.log
     benchmark: reports/benchmarks/13twas_weights.convert_vcf.benchmark.txt
 
-  get_ldref_snplist:
-    snp_lst: ../results/13TWAS-WEIGHTS/fusion_input/ldref_snps.txt
-    log:     ../results/00LOG/13TWAS-WEIGHTS/get_ldref_snplist.log
-    benchmark: reports/benchmarks/13twas_weights.get_ldref_snplist.benchmark.txt
+  make_snplist:
+    snp_lst: ../results/13TWAS-WEIGHTS/fusion_input/qc_snps.txt
+    log:     ../results/00LOG/13TWAS-WEIGHTS/make_snplist.log
+    benchmark: reports/benchmarks/13twas_weights.make_snplist.benchmark.txt
+    script:  ../scripts/twas_weights_make_snplist.R
 
   prepare_covar:
     output: ../results/13TWAS-WEIGHTS/fusion_input/{cell_type}_expPC_{exp_pc}_covariates.txt
@@ -1272,8 +1273,11 @@ ctwas:
     log:        ../results/00LOG/14CTWAS/create_ld_matrices.log
  
   copy_fusion_weights:
+    script:   ../scripts/ctwas_copy_weights.R
     output:   ../results/14CTWAS/weights/stubs/{cell_type}_copy_weights.done
+    qc:       ../results/14CTWAS/weights/stubs/{cell_type}_lasso_cv_qc.tsv
     dest_dir: ../results/14CTWAS/weights/{cell_type}
+    lasso_cv_p: 0.05  # keep genes with FUSION lasso CV p-value below this (cTWAS uses lasso only)
     benchmark:     reports/benchmarks/14ctwas.copy_fusion_weights_{cell_type}.benchmark.txt
     log:      ../results/00LOG/14CTWAS/copy_weights_{cell_type}.log 
 

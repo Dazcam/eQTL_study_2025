@@ -53,16 +53,20 @@ rule convert_vcf:
     log:    TW["convert_vcf"]["log"]
     shell:  """plink2 --vcf {input} --autosome --make-bed --out {params.prefix} > {log} 2>&1"""
 
-rule get_ldref_snplist:
-    input:       expand(config["setup"]["get_hg38_refs"]["bim"], chr = range(1, 23))
-    output:      TW["get_ldref_snplist"]["snp_lst"]
-    message:    "Extract SNP IDs from LD reference .bim files"
-    benchmark:  TW["get_ldref_snplist"]["benchmark"]
-    log:        TW["get_ldref_snplist"]["log"]
-    shell:      """
-                # Extract SNP IDs from LD reference .bim files
-                cat {input} | cut -f 2 > {output} 2> {log}
-                """
+rule make_snplist:
+    # Same 1000G QC as SMR and cTWAS. The frequencies come from 12SMR calc_geno_freq and
+    # cat_refs (read by path, so 13 runs without 12 included once those files exist)
+    input:  afreq = config["smr"]["calc_geno_freq"]["afreq"],
+            frq = config["smr"]["cat_refs"]["cat_frq"]
+    output: TW["make_snplist"]["snp_lst"]
+    params: ambig_maf_max = config["ambig_maf_max"],
+            max_frq_diff = config["max_frq_diff"]
+    resources: mem_mb = 30000
+    singularity: config["containers"]["r_eqtl"]
+    message: "List the genotype SNPs that pass the 1000G QC, for FUSION"
+    benchmark: TW["make_snplist"]["benchmark"]
+    log:    TW["make_snplist"]["log"]
+    script: TW["make_snplist"]["script"]
 
 rule prepare_covar:
     input:  tw_covar("tensorqtl")
@@ -79,7 +83,7 @@ rule compute_weights:
             fam = rules.convert_vcf.output.fam,
             expr_file = rules.prep_exp_data.output.exp,
             coord_file = rules.prep_exp_data.output.coord,
-            ldref_snps = rules.get_ldref_snplist.output,
+            snp_lst = rules.make_snplist.output,
             covar = tw_covar("fusion")
     output: touch(TW["compute_weights"]["output"])
     params: prefix_in = TW["convert_vcf"]["prefix"],
@@ -110,7 +114,7 @@ rule compute_weights:
 
         export COORD={input.coord_file}
         export EXPR={input.expr_file}
-        export LDREF={input.ldref_snps}
+        export SNPLIST={input.snp_lst}
         export COVAR={input.covar}
         export GENOPREFIX={params.prefix_in}
         export OUTDIR={params.outdir}
@@ -139,7 +143,7 @@ rule compute_weights:
                    --chr $CHR \
                    --from-bp $CIS_START \
                    --to-bp $CIS_END \
-                   --extract $LDREF \
+                   --extract $SNPLIST \
                    --force-intersect \
                    --make-bed \
                    --out $WORKDIR/cis || true
@@ -225,7 +229,9 @@ rule twas_weights_report:
             cis_window = config["window"],
             hsq_p = TW["compute_weights"]["hsq_p"],
             crossval = TW["compute_weights"]["crossval"],
-            models = TW["compute_weights"]["models"]
+            models = TW["compute_weights"]["models"],
+            ambig_maf_max = config["ambig_maf_max"],
+            max_frq_diff = config["max_frq_diff"]
     singularity: config["containers"]["r_eqtl"]
     message:  "Generate TWAS weights report"
     benchmark: TW["twas_weights_report"]["benchmark"]
@@ -245,7 +251,9 @@ rule twas_weights_report:
                           coord_mode = '{params.coord_mode}', \
                           hsq_p = '{params.hsq_p}', \
                           crossval = '{params.crossval}', \
-                          models = '{params.models}'))" > {log} 2>&1
+                          models = '{params.models}', \
+                          ambig_maf_max = '{params.ambig_maf_max}', \
+                          max_frq_diff = '{params.max_frq_diff}'))" > {log} 2>&1
         """
 
 

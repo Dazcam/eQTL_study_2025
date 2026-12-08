@@ -46,7 +46,7 @@ We used [cTWAS](https://xinhe-lab.github.io/multigroup_ctwas/index.html) to inte
 ***
 
 1. `create_ld_matrices`: Create (1000G hg38 build) LD matrices and variant info files for cTWAS
-2. `copy_fusion_weights`: Copy genuine FUSION weight files (cTWAS chokes if any empty files are in weight dir)
+2. `copy_fusion_weights`: Copy the FUSION weight files listed in the .pos file whose lasso CV p-value is below the config threshold (`lasso_cv_p`); cTWAS chokes if any empty files are in the weight dir. Counts per step are in the rule log and the per-gene `*_lasso_cv_qc.tsv`
 3. `run_ctwas`: Run cTWAS on sc-eQTL and GWAS data
 4. `ctwas_report`: Generate cTWAS report
 
