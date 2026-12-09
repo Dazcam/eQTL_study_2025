@@ -20,7 +20,8 @@
 #              write NA dummy outputs so Snakemake can track them
 #            - Jang: reference is a Jang et al. 2026 adult L1 cell type
 #
-# Inputs:    public_all   reference nominal associations
+# Inputs:    pvar         our genotype pvar (REF/ALT per rsID; Jang rule only)
+#            public_all   reference nominal associations
 #            public_top   reference top associations (sig. eQTL)
 #            qtl_all      our nominal associations for the cell type (cat_tensorqtl_nom)
 #            qtl_top      our tensorQTL permutation output for the cell type
@@ -32,8 +33,11 @@
 # Notes:     Jang reference:
 #            - Forward p-value is Random_P (qvalue() needs raw p-values to estimate
 #              pi0; random-effects side used for significance throughout)
-#            - Beta is relative to `Allele`, not always alt; sign-normalised at read
-#              time (align_jang_beta()), which prop_same_direction depends on
+#            - Beta is relative to `Allele`, not always alt; put on our ALT at read
+#              time (harmonise_jang_to_pvar()), which prop_same_direction depends on.
+#              A/T or C/G, mismatched and missing pairs keep their rows (so pi1 is
+#              unchanged) but get slope NA, so they are left out of
+#              prop_same_direction (counts logged)
 #            - Placeholder-cohort rows (beta = 0, sd = 0 in a cohort, giving
 #              Fixed_P == Random_P == 1 exactly) are removed before qvalue(), as the
 #              spike at p = 1 would bias pi0 towards 1 (filter_jang_artifacts())
@@ -67,6 +71,7 @@ public_all_qtl <- snakemake@input[['public_all']]
 public_top_qtl <- snakemake@input[['public_top']]
 qtl_all <- snakemake@input[['qtl_all']]
 qtl_top <- snakemake@input[['qtl_top']]
+pvar_file <- if ("pvar" %in% names(snakemake@input)) snakemake@input[['pvar']] else NA_character_
 output_enrich <- snakemake@output[["enrich"]]
 output_pi1 <- snakemake@output[["pi1"]]
 cell_type <- snakemake@wildcards[["cell_type"]]
@@ -90,10 +95,10 @@ message("============================")
 tibble(
   variable = c("public_all_qtl", "public_top_qtl", "qtl_all", "qtl_top", "output_enrich",
                "output_pi1", "cell_type", "ref_cell_type", "exp_pc", "geno_pc", "norm_method",
-               "ref_name"),
+               "ref_name", "pvar_file"),
   value    = c(public_all_qtl, public_top_qtl, qtl_all, qtl_top, output_enrich,
                output_pi1, cell_type, ref_cell_type, exp_pc, geno_pc, norm_method,
-               ref_name)) |>
+               ref_name, pvar_file)) |>
   knitr::kable(format = "simple") |>
   cat(sep = "\n")
 message("============================\n")
@@ -141,14 +146,22 @@ run_pi1_enrichment <- function(cell_type, public_all_qtl, public_top_qtl,
     # Drop placeholder-cohort rows (Fixed_P == Random_P == 1); see Notes
     public_full_raw <- filter_jang_artifacts(public_full_raw, "Jang full-association")
 
-    # Jang beta is relative to Allele; align to alt (needed for prop_same_direction)
+    message("Loading our REF/ALT from the pvar ...")
+    pvar_dt <- read_pvar_alleles(pvar_file)
+
+    # Jang beta on our ALT (needed for prop_same_direction); NA if unresolved
+    harm_full <- harmonise_jang_to_pvar(public_full_raw$variant_id, public_full_raw$fixed_beta,
+                                        public_full_raw$Allele, public_full_raw$ref,
+                                        public_full_raw$alt, pvar_dt)
     public_full <- public_full_raw %>%
       mutate(
         phenotype_id = str_extract(feature, "ENSG[0-9]+"),
-        slope_ref = align_jang_beta(fixed_beta, Allele, alt),
+        slope_ref = harm_full$beta,
+        allele_status = harm_full$allele_status,
         pval = suppressWarnings(as.numeric(Random_P))
       ) %>%
-      select(variant_id, phenotype_id, pval, slope_ref)
+      select(variant_id, phenotype_id, pval, slope_ref, allele_status)
+    rm(harm_full)
 
     message("Loading Jang top-association (lead SNP) eQTL...")
     public_top_raw <- read_tsv(
@@ -163,12 +176,18 @@ run_pi1_enrichment <- function(cell_type, public_all_qtl, public_top_qtl,
     # top table = gene's lead SNP with qval<0.05 (FDR across variants within
     # gene, then Storey's q across genes -- Jang's own two-stage correction)
     public_top <- public_top_raw %>%
-      filter(!is.na(qval) & qval < 0.05) %>%
+      filter(!is.na(qval) & qval < 0.05)
+    harm_top <- harmonise_jang_to_pvar(public_top$variant_id, public_top$fixed_beta,
+                                       public_top$Allele, public_top$ref, public_top$alt,
+                                       pvar_dt)
+    public_top <- public_top %>%
       mutate(
         phenotype_id = str_extract(feature, "ENSG[0-9]+"),
-        slope_my = align_jang_beta(fixed_beta, Allele, alt)
+        slope_my = harm_top$beta
       ) %>%
       select(variant_id, phenotype_id, slope_my)
+    log_allele_status(harm_top$allele_status, "Jang sig. (reverse query)")
+    rm(harm_top)
 
     message("Jang: number of top (qval<0.05) eQTL retained: ", nrow(public_top))
     message("Jang: number of nominal (full) rows retained: ", nrow(public_full))
@@ -212,6 +231,11 @@ run_pi1_enrichment <- function(cell_type, public_all_qtl, public_top_qtl,
   # Forward: query sig -> reference full
   if (nrow(query_eqtl) > 0) {
     message("\n--- Forward enrichment: ", cell_type, " sig → ", ifelse(is.na(ref_cell_type), ref_name, paste0("(", ref_name, ":", ref_cell_type, ")")), " full ---")
+    if ("allele_status" %in% names(public_full)) {
+      overlap_status <- semi_join(public_full, query_eqtl,
+                                  by = c("variant_id", "phenotype_id"))$allele_status
+      log_allele_status(overlap_status, "Jang rows matching our sig. eQTL (forward)")
+    }
     pi1_result <- compute_pi1(query_eqtl, public_full, ref_name)
     pi1_results$forward <-  pi1_result
     enrichment_results <- enrichment_results %>%

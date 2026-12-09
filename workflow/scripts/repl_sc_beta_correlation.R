@@ -15,9 +15,11 @@
 #              config (qtl_rep.jang_comparisons; NPC is tested against Ext and IN)
 #            - Flag a pair as sig. in Jang only if it is the gene's lead SNP in the
 #              top-association file AND qval < 0.05 (two-check design)
+#            - Harmonise each Jang beta to our ALT (harmonise_jang_to_pvar()): keep
+#              aligned, negate flipped, drop A/T or C/G, mismatched and missing
+#              (counts per comparison logged)
 #            - Report opposite-effect pairs (sign(beta_my) != sign(beta_jang)) among
-#              pairs sig. in both datasets, annotated with an allele-coding check
-#              against Jang's ref/alt
+#              harmonised pairs sig. in both datasets
 #
 # Inputs:    fetal_perm          tensorQTL perm output per unique fetal cell type
 #            jang_l1_files       Jang full-association files per unique adult type
@@ -30,13 +32,13 @@
 #
 # Notes:     - Jang placeholder-cohort rows (Fixed_P == Random_P == 1) are removed
 #              before use (filter_jang_artifacts()).
-#            - Jang beta is relative to `Allele`, not always alt; it is
-#              sign-normalised to alt at read time (align_jang_beta()).
+#            - Jang beta is relative to `Allele`, not always alt; it is put on
+#              Jang's alt, then on our ALT (harmonise_jang_to_pvar()).
 #            - Effect sizes use fixed_beta/fixed_sd; Random_Z has no matching
 #              beta/se on the natural scale.
-#            - No allele-frequency checks: Jang has no AF column and 1000G is not
-#              used as a substitute, so palindromic pairs are unresolved and get
-#              beta_jang_harmonized = NA.
+#            - No allele-frequency checks: Jang has no AF column, so A/T and C/G
+#              pairs can't be strand-checked and are dropped, as in SMR, TWAS
+#              weights, cTWAS and the 15 eQTL sharing Jang comparisons.
 #            - Each Jang adult cell type is read once and reused across comparisons.
 #
 #--------------------------------------------------------------------------------------
@@ -102,14 +104,7 @@ print(celltype_map)
 
 ##  Load our REF/ALT from the pvar file (rsID-keyed lookup)  --------------------------
 message("\nLoading REF/ALT lookup from pvar file ...")
-pvar_dt <- fread(
-  pvar_file,
-  select = c("ID", "REF", "ALT"),
-  col.names = c("snp", "ref_my", "alt_my"),
-  showProgress = FALSE
-)
-message("  Variants in pvar: ", nrow(pvar_dt))
-setkey(pvar_dt, snp)
+pvar_dt <- read_pvar_alleles(pvar_file)
 
 ##  Preload each Jang adult cell type once (full + top files)  ------------------------
 message("\n--- Preloading Jang adult cell types (", length(unique_jang_cts), " unique) ---\n")
@@ -137,11 +132,14 @@ for (jct in unique_jang_cts) {
   full_dt[, gene := sub("\\..*", "", feature)]
   full_dt <- full_dt[grepl("^rs", variant_id) & grepl("^ENSG", gene)]
 
-  # Sign-normalize against Allele (see Notes in header)
-  full_dt[, beta_jang := align_jang_beta(fixed_beta, Allele, alt)]
+  # Jang beta relative to our ALT; NA if unresolved (see Notes in header)
+  harm <- harmonise_jang_to_pvar(full_dt$variant_id, full_dt$fixed_beta, full_dt$Allele,
+                                 full_dt$ref, full_dt$alt, pvar_dt)
+  full_dt[, `:=`(beta_jang = harm$beta, allele_status = harm$allele_status)]
+  rm(harm)
   full_dt[, se_jang := fixed_sd]
   full_dt <- full_dt[, .(snp = variant_id, gene, beta_jang, se_jang,
-                          ref_jang = ref, alt_jang = alt)]
+                          ref_jang = ref, alt_jang = alt, allele_status)]
   full_dt <- unique(full_dt, by = c("snp", "gene"))
   setkey(full_dt, snp, gene)
   message("  Full-association rows retained: ", nrow(full_dt))
@@ -197,6 +195,11 @@ for (i in seq_len(nrow(celltype_map))) {
 
   paired_betas <- jang_full_tables[[jang_ct]][pooled_my_dt, nomatch = 0L]
   message("  Overlapping SNP-gene pairs: ", nrow(paired_betas))
+  log_allele_status(paired_betas$allele_status, "Overlapping pairs:")
+
+  # Keep pairs whose Jang beta could be put on our ALT
+  paired_betas <- paired_betas[!is.na(beta_jang)]
+  message("  Harmonised pairs kept: ", nrow(paired_betas))
 
   # --- Two-check significance: is this pair the gene's Jang lead SNP, with
   # qval < 0.05? (see Notes in header) ---
@@ -208,40 +211,23 @@ for (i in seq_len(nrow(celltype_map))) {
   paired_betas <- as_tibble(paired_betas) %>%
     mutate(my_cell_type = my_ct, jang_cell_type = jang_ct) %>%
     select(snp, gene, beta_my, beta_jang, af_my, se_jang, ref_jang, alt_jang,
-           significant_jang, my_cell_type, jang_cell_type)
+           allele_status, significant_jang, my_cell_type, jang_cell_type)
 
   message("  Pairs significant in Jang (lead SNP, qval<0.05): ", sum(paired_betas$significant_jang))
 
   paired_results[[paste(my_ct, jang_ct, sep = "_vs_")]] <- paired_betas
 
-  # --- Flag opposite effects, restricted to pairs significant in BOTH datasets ---
+  # --- Flag opposite effects (harmonised betas), pairs significant in BOTH ---
   opp <- paired_betas %>%
-    filter(sign(beta_my) != sign(beta_jang), significant_jang)
+    filter(sign(beta_my) != sign(beta_jang), significant_jang) %>%
+    left_join(as_tibble(pvar_dt), by = "snp") %>%
+    select(my_cell_type, jang_cell_type, gene, snp, beta_my, beta_jang, af_my,
+           ref_my, alt_my, ref_jang, alt_jang, allele_status)
 
   message("  Opposite-effect pairs (fetal AND Jang significant): ", nrow(opp))
 
   if (nrow(opp) > 0) {
-    opp_dt <- as.data.table(opp)
-    setkey(opp_dt, snp)
-    opp_dt <- pvar_dt[opp_dt, on = "snp"]
-
-    opp_annotated <- as_tibble(opp_dt) %>%
-      mutate(
-        allele_status        = get_allele_status(ref_my, alt_my, ref_jang, alt_jang),
-        beta_jang_harmonized = harmonise_beta(beta_jang, allele_status)
-      ) %>%
-      select(my_cell_type, jang_cell_type, gene, snp,
-             beta_my, beta_jang, beta_jang_harmonized,
-             af_my, ref_my, alt_my, ref_jang, alt_jang,
-             allele_status)
-
-    aligned_or_flipped_n <- sum(opp_annotated$allele_status %in% c("aligned", "flipped"))
-    message("  Allele status: ",
-            paste(names(table(opp_annotated$allele_status)), table(opp_annotated$allele_status),
-                  sep = "=", collapse = ", "))
-    message("  Usable (harmonized) opposite-effect pairs: ", aligned_or_flipped_n, " / ", nrow(opp_annotated))
-
-    opposite_results[[paste(my_ct, jang_ct, sep = "_vs_")]] <- opp_annotated
+    opposite_results[[paste(my_ct, jang_ct, sep = "_vs_")]] <- opp
   }
 }
 

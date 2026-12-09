@@ -581,9 +581,10 @@ ggplot(plot_df, aes(x = beta_my, y = beta_jang)) +
 
 - Sig. eQTL pairs in both fetal and Jang datasets with discordant effect
 sign (the red points in the scatter grid).
-- Fetal/Jang columns show `REF/ALT` for each dataset. No
-AF column in Jang, so  `Allele_Status` is REF/ALT string comparison only.
-Palindromic pairs (A/T, C/G) cannot be resolved so were excluded upstream (see repl_sc_beta_correlation.R).
+- Fetal/Jang columns show `REF/ALT` for each dataset. Jang betas are put on our
+ALT before any comparison (scatter, correlation and this table). No AF column in
+Jang, so `Allele_Status` is a REF/ALT string comparison only, and A/T or C/G pairs
+(strand can't be checked) are dropped upstream (see repl_sc_beta_correlation.R).
 
 ```{r opposite-effects-table, echo = FALSE, message = FALSE, warning = FALSE}
 opposite_effects |>

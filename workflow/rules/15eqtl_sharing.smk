@@ -52,7 +52,8 @@ rule extract_eqtl_universe:
 rule classify_eqtl_specificity:
     input:  eqtl_universe   = rules.extract_eqtl_universe.output[0],
             jang_full_files = expand(JANG_FULL, jang_cell_type=config["jang_cell_types"]),
-            jang_top_files  = expand(JANG_TOP, jang_cell_type=config["jang_cell_types"])
+            jang_top_files  = expand(JANG_TOP, jang_cell_type=config["jang_cell_types"]),
+            pvar_file       = config["tensorQTL"]["convert_genotypes"]["pvar"]
     output: ES["classify_specificity"]["out_file"]
     params: jang_cell_types = config["jang_cell_types"]
     singularity: config["containers"]["r_eqtl"]
@@ -198,7 +199,8 @@ rule eqtl_effect_sizes:
     input:  eqtl_universe = rules.extract_eqtl_universe.output[0],
             nom_files     = nom_files(EQTL_SHARING_CELL_TYPES),
             jang_l1_files = expand(JANG_FULL, jang_cell_type=config["jang_l1_types"]),
-            gene_lookup   = config["gene_lookup"]
+            gene_lookup   = config["gene_lookup"],
+            pvar_file     = config["tensorQTL"]["convert_genotypes"]["pvar"]
     output: ES["eqtl_effects"]["out_file"]
     params: cell_types    = EQTL_SHARING_CELL_TYPES,
             cell_types_L1 = EQTL_SHARING_FETAL_L1,

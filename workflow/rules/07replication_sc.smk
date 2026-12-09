@@ -141,7 +141,8 @@ rule pi1_enrich_jang:
     input:  public_all = JANG_FULL,
             public_top = JANG_TOP,
             qtl_all    = lambda wc: nom_file(wc.cell_type),
-            qtl_top    = lambda wc: perm_file(wc.cell_type)
+            qtl_top    = lambda wc: perm_file(wc.cell_type),
+            pvar       = config["tensorQTL"]["convert_genotypes"]["pvar"]
     output: enrich = RSC["pi1_enrich_jang"]["enrich"],
             pi1    = RSC["pi1_enrich_jang"]["pi1"]
     resources: threads = 4, mem_mb = 60000, time="1:00:00"

@@ -22,6 +22,7 @@
 # Inputs:    eqtl_universe_file  fetal eGene-eSNP universe (extract_eqtl_universe)
 #            jang_full_files     Jang full-association files, one per cell type
 #            jang_top_files      Jang top-association files (lead-SNP identity only)
+#            pvar_file           our genotype pvar (REF/ALT per rsID)
 #            jang_cell_types     Jang cell types, same order as the files (params)
 #
 # Outputs:   output_file  rds list: any_table, any_summary, pairs_all,
@@ -29,8 +30,11 @@
 #                         n_testable_pairs (plus untracked .tsv copies)
 #
 # Notes:     - Jang cell types exclude MiGA3 (separate microglia meta-analysis).
-#            - Jang betas are sign-normalised to alt (align_jang_beta()) and
-#              placeholder-cohort rows removed (filter_jang_artifacts()).
+#            - Placeholder-cohort rows removed (filter_jang_artifacts()).
+#            - pairs_all beta is relative to Jang's alt (heterogeneity_test
+#              harmonises it); any_table beta_adult is relative to our ALT, NA for
+#              A/T or C/G (no Jang frequencies), mismatched or missing pairs
+#              (adult_allele_status). Shared/specific calls use p-values only.
 #            - n testable pairs is computed each run (3,479 for the paper run,
 #              P < 4.106e-7); the Methods text gives 2,989 (P < 4.8e-7).
 #
@@ -60,6 +64,7 @@ source(file.path(snakemake@scriptdir, "repl_sc_functions.R"))
 
 # Input and output paths
 eqtl_universe_file <- snakemake@input[["eqtl_universe"]]
+pvar_file          <- snakemake@input[["pvar_file"]]
 jang_full_files    <- snakemake@input[["jang_full_files"]]
 jang_top_files     <- snakemake@input[["jang_top_files"]]
 output_file        <- snakemake@output[[1]]
@@ -72,8 +77,10 @@ names(jang_top_files)  <- jang_cell_types
 message("\nVariables")
 message("============================")
 tibble(
-  variable = c("eqtl_universe_file", "n_jang_full_files", "n_jang_top_files", "output_file"),
-  value    = c(eqtl_universe_file, length(jang_full_files), length(jang_top_files), output_file)) |>
+  variable = c("eqtl_universe_file", "n_jang_full_files", "n_jang_top_files", "pvar_file",
+               "output_file"),
+  value    = c(eqtl_universe_file, length(jang_full_files), length(jang_top_files), pvar_file,
+               output_file)) |>
   knitr::kable(format = "simple") |>
   cat(sep = "\n")
 message("============================\n")
@@ -111,8 +118,10 @@ read_jang_full <- function(file_path, jang_ct, universe_genes, universe_snps) {
     filter(gene_id %in% universe_genes, variant_id %in% universe_snps) %>%
     distinct(gene_id, variant_id, .keep_all = TRUE) %>%
     mutate(
-      # Sign-normalize: Jang's beta is relative to Allele, not always alt
-      beta = align_jang_beta(fixed_beta, Allele, alt),
+      # Jang's beta is relative to Allele: put on Jang's alt (NA if Allele is
+      # neither ref nor alt). pairs_all keeps this; beta_adult is put on our ALT
+      # below, and heterogeneity_test harmonises pairs_all itself
+      beta = align_jang_beta(fixed_beta, Allele, alt, ref = ref),
       se   = fixed_sd,
       random_p = Random_P,
       jang_cell_type = jang_ct
@@ -255,7 +264,22 @@ pairs_any_provenance <- pairs_all %>%
   ungroup() %>%
   select(gene_id, variant_id, best_jang_ct = jang_cell_type,
          random_p_adult = random_p, beta_adult = beta,
+         ref_adult = ref, alt_adult = alt,
          best_ct_is_jang_lead_snp = is_jang_lead_snp)
+
+# beta_adult on our ALT: kept if aligned, negated if flipped, NA if A/T or C/G (no
+# Jang frequencies to check the strand), mismatched or missing. Only beta_adult
+# changes; significance and the shared/specific calls use p-values only
+message("\nPutting beta_adult on our ALT (pvar REF/ALT) ...")
+pvar_dt <- read_pvar_alleles(pvar_file)
+idx <- match(pairs_any_provenance$variant_id, pvar_dt$snp)
+pairs_any_provenance <- pairs_any_provenance %>%
+  mutate(adult_allele_status = get_allele_status(pvar_dt$ref_my[idx], pvar_dt$alt_my[idx],
+                                                 ref_adult, alt_adult, beta_adult),
+         beta_adult = harmonise_beta(beta_adult, adult_allele_status)) %>%
+  select(-ref_adult, -alt_adult)
+log_allele_status(pairs_any_provenance$adult_allele_status, "beta_adult (all pairs tested):")
+rm(pvar_dt, idx)
 
 pairs_any <- left_join(pairs_any_sig, pairs_any_provenance, by = c("gene_id", "variant_id"))
 

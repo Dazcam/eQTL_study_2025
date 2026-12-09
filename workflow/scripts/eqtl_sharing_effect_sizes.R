@@ -23,6 +23,7 @@
 #            nom_files           fetal nominal pairs, one per cell type (L1 + L2)
 #            jang_l1_files       Jang L1 full-association files
 #            gene_lookup_file    hg38 gene lookup (gene symbols)
+#            pvar_file           our genotype pvar (REF/ALT per rsID)
 #            cell_types          fetal cell types, same order as nom_files (params)
 #            cell_types_L1       fetal L1 cell types (params)
 #            jang_l1_types       Jang L1 types, same order as jang_l1_files (params)
@@ -30,8 +31,10 @@
 # Outputs:   output_file  rds list: effect_size_matrix, effect_size_long,
 #                         subcluster_specific, supercluster_specific
 #
-# Notes:     Jang effect sizes are fixed_beta, sign-normalised to alt
-#            (align_jang_beta()); Jang nominal P is Random_P.
+# Notes:     Jang effect sizes are fixed_beta, put on our ALT
+#            (harmonise_jang_to_pvar()); A/T or C/G (no Jang frequencies),
+#            mismatched and missing pairs keep their row with slope NA (counts
+#            logged). Jang nominal P is Random_P.
 #
 #--------------------------------------------------------------------------------------
 
@@ -63,6 +66,7 @@ source(file.path(snakemake@scriptdir, "eqtl_sharing_functions.R"))
 eqtl_universe_file <- snakemake@input[["eqtl_universe"]]
 nom_files          <- snakemake@input[["nom_files"]]        # all 19 fetal cell types
 jang_l1_files      <- snakemake@input[["jang_l1_files"]]    # Jang's 7 L1-pooled types only
+pvar_file          <- snakemake@input[["pvar_file"]]
 output_file        <- snakemake@output[[1]]
 cell_types         <- snakemake@params[["cell_types"]]       # all 19 fetal (L1+L2)
 jang_l1_types      <- snakemake@params[["jang_l1_types"]]    # 7: Ast, End, Ext, IN, MG, OD, OPC
@@ -78,9 +82,9 @@ message("\nVariables")
 message("============================")
 tibble(
   variable = c("eqtl_universe_file", "n_nom_files", "n_jang_l1_files",
-               "gene_lookup_file", "output_file"),
+               "gene_lookup_file", "pvar_file", "output_file"),
   value    = c(eqtl_universe_file, length(nom_files), length(jang_l1_files),
-               gene_lookup_file, output_file)) |>
+               gene_lookup_file, pvar_file, output_file)) |>
   knitr::kable(format = "simple") |>
   cat(sep = "\n")
 message("============================\n")
@@ -144,6 +148,9 @@ message("\nTotal fetal effect rows: ", nrow(fetal_effects_long))
 
 message("\n--- Extracting Jang adult (L1-pooled) nominal effect sizes ---\n")
 
+message("Loading our REF/ALT from the pvar ...")
+pvar_dt <- read_pvar_alleles(pvar_file)
+
 jang_effects <- list()
 
 for (jct in jang_l1_types) {
@@ -163,9 +170,6 @@ for (jct in jang_l1_types) {
   jang_dt[, gene_id := sub("\\..*", "", feature)]
   jang_dt <- jang_dt[grepl("^rs", variant_id) & grepl("^ENSG", gene_id)]
 
-  # Jang beta is relative to Allele; align to alt
-  jang_dt[, beta := align_jang_beta(fixed_beta, Allele, alt)]
-
   setkey(jang_dt, gene_id, variant_id)
 
   pairs_jang <- copy(pairs_dt)
@@ -174,6 +178,13 @@ for (jct in jang_l1_types) {
 
   matched <- jang_dt[pairs_jang, nomatch = 0L]
   message("  Matched pairs: ", nrow(matched))
+
+  # Jang beta on our ALT; NA if unresolved (see Notes in header)
+  harm <- harmonise_jang_to_pvar(matched$variant_id, matched$fixed_beta, matched$Allele,
+                                 matched$ref, matched$alt, pvar_dt)
+  matched[, beta := harm$beta]
+  log_allele_status(harm$allele_status, "Matched pairs:")
+  rm(harm)
 
   jang_effects[[jct]] <- matched[, .(phenotype_id = gene_id, variant_id,
                                       slope = beta, slope_se = fixed_sd,

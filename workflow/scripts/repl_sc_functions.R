@@ -9,6 +9,10 @@
 #            align_jang_beta()          Jang beta relative to Jang's alt allele
 #            get_allele_status()        compare our REF/ALT with a reference's
 #            harmonise_beta()           reference beta relative to our ALT
+#            read_pvar_alleles()        our REF/ALT per rsID from the genotype pvar
+#            harmonise_jang_to_pvar()   Jang beta relative to our ALT (NA if
+#                                       unresolved), with the allele status
+#            log_allele_status()        log allele status counts
 #            make_snp_gr()              SNP coordinates -> GRanges
 #            perform_permutation_test() block-bootstrap peak overlap enrichment
 #
@@ -17,12 +21,16 @@
 #            installed; the other functions use base R only.
 #
 # Used in:   repl_sc_pi1_enrichment.R    compute_pi1, filter_jang_artifacts,
-#                                        align_jang_beta
-#            repl_sc_beta_correlation.R  filter_jang_artifacts, align_jang_beta,
-#                                        get_allele_status, harmonise_beta
+#                                        read_pvar_alleles, harmonise_jang_to_pvar,
+#                                        log_allele_status
+#            repl_sc_beta_correlation.R  filter_jang_artifacts, read_pvar_alleles,
+#                                        harmonise_jang_to_pvar, log_allele_status
 #            repl_sc_atac_enrichment.R   make_snp_gr, perform_permutation_test
-#            eqtl_sharing_classify.R  filter_jang_artifacts, align_jang_beta
-#            eqtl_sharing_effect_sizes.R     filter_jang_artifacts, align_jang_beta
+#            eqtl_sharing_classify.R  filter_jang_artifacts, align_jang_beta,
+#                                        read_pvar_alleles, harmonise_jang_to_pvar,
+#                                        log_allele_status
+#            eqtl_sharing_effect_sizes.R filter_jang_artifacts, read_pvar_alleles,
+#                                        harmonise_jang_to_pvar, log_allele_status
 #            eqtl_sharing_effect_replication.R    filter_jang_artifacts, align_jang_beta,
 #                                            get_allele_status, harmonise_beta
 #            eqtl_sharing_heterogeneity.R    get_allele_status, harmonise_beta
@@ -140,6 +148,45 @@ get_allele_status <- function(ref_my, alt_my, ref_ref, alt_ref, beta_ref = NULL)
 harmonise_beta <- function(beta_ref, allele_status) {
   ifelse(allele_status == "aligned", beta_ref,
          ifelse(allele_status == "flipped", -beta_ref, NA_real_))
+}
+
+# Our REF/ALT per rsID from the genotype pvar (## header lines skipped). rsIDs that
+# appear more than once are dropped (count logged), so joins can't duplicate rows.
+# Returns a data.table keyed by snp: snp, ref_my, alt_my.
+read_pvar_alleles <- function(pvar_file) {
+  pvar <- data.table::fread(pvar_file, skip = "#CHROM", select = c("ID", "REF", "ALT"),
+                            col.names = c("snp", "ref_my", "alt_my"),
+                            showProgress = FALSE)
+  dup_ids <- unique(pvar$snp[duplicated(pvar$snp)])
+  pvar <- pvar[!pvar$snp %in% dup_ids]
+  message("  pvar SNPs: ", nrow(pvar), " (", length(dup_ids),
+          " rsIDs appearing more than once dropped)")
+  data.table::setkey(pvar, snp)
+  pvar
+}
+
+# Jang beta relative to our ALT, for vectors of the same length:
+# 1. align_jang_beta() with ref: beta relative to Jang's alt; NA if Allele is
+#    neither Jang's ref nor alt
+# 2. get_allele_status() against our pvar REF/ALT, then harmonise_beta(): kept if
+#    aligned, negated if flipped, NA if A/T or C/G (Jang has no frequencies, so the
+#    strand can't be checked), mismatched or missing
+# Returns a list: beta (relative to our ALT, NA if unresolved) and allele_status.
+harmonise_jang_to_pvar <- function(snp, fixed_beta, allele, ref_jang, alt_jang, pvar) {
+  beta_alt <- align_jang_beta(fixed_beta, allele, alt_jang, ref = ref_jang)
+  idx <- match(snp, pvar$snp)
+  status <- get_allele_status(pvar$ref_my[idx], pvar$alt_my[idx], ref_jang, alt_jang,
+                              beta_alt)
+  list(beta = harmonise_beta(beta_alt, status), allele_status = status)
+}
+
+# Log allele status counts and the number usable (aligned or flipped)
+log_allele_status <- function(allele_status, label = "") {
+  tbl <- table(allele_status)
+  message("  ", label, " allele status vs our REF/ALT: ",
+          paste(names(tbl), as.integer(tbl), sep = "=", collapse = ", "))
+  message("  ", label, " usable (aligned or flipped): ",
+          sum(allele_status %in% c("aligned", "flipped")), " / ", length(allele_status))
 }
 
 # SNP coordinates (snp_lookup: refsnp_id, chr_name, chrom_start, chrom_end)
