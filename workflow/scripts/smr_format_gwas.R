@@ -72,7 +72,8 @@ message("============================\n")
 ## Load data  -------------------------------------------------------------------------
 message("Loading data ...\n")
 
-gwas_tbl <- read_tsv(gwas_in, col_types = cols(.default = "c"))
+# CHR read as text so clean_gwas() finds alt contigs (same reader as cTWAS)
+gwas_tbl <- read_gwas_hg38(gwas_in)
 
 # Effect size: BETA if present, otherwise log(OR)
 if (!any(c("BETA", "OR") %in% names(gwas_tbl))) {

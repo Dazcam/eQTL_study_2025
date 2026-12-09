@@ -2,7 +2,7 @@
 #
 #    test-gwas_clean_gwas.R
 #      - Used in smr_format_gwas.R and ctwas_run.R (clean_gwas() and read_gwas_hg38()
-#        in gwas_functions.R)
+#        in gwas_functions.R; both scripts read the GWAS with read_gwas_hg38())
 #
 #--------------------------------------------------------------------------------------
 
@@ -108,6 +108,7 @@ test_that("read_gwas_hg38() keeps CHR as text, so alt contigs are removed", {
   expect_false("rs9999" %in% out$SNP)
   expect_equal(nrow(out), 1500)
   expect_type(out$Z, "double")
+  expect_type(out$A1, "character")
   unlink(gwas_file)
 })
 
@@ -121,5 +122,26 @@ test_that("a GWAS read with CHR guessed as numeric is caught (the original bug)"
                                                                    .default = readr::col_guess())))
   expect_type(gwas$CHR, "double")
   expect_error(clean_quiet(gwas), "CHR must be read as character")
+  unlink(gwas_file)
+})
+
+test_that("read_gwas_hg38() keeps alleles as text when they could read as logical", {
+  gwas_file <- tempfile(fileext = ".tsv")
+  tibble(SNP = c("rs1", "rs2"), CHR = "1", A1 = "T", A2 = "T", Z = 1) |>
+    readr::write_tsv(gwas_file)
+  gwas <- read_gwas_hg38(gwas_file)
+  expect_type(gwas$A1, "character")
+  expect_equal(gwas$A1, c("T", "T"))
+  unlink(gwas_file)
+})
+
+test_that("read_gwas_hg38() converts numbers with as.numeric(), as SMR did", {
+  gwas_file <- tempfile(fileext = ".tsv")
+  writeLines(c("SNP\tCHR\tBP\tPVAL\tA1\tA2\tFRQ\tZ\tN\tDIRECTION",
+               "rs1\t1\t100\t0.00586529\tA\tG\t0.12\t-1.5\t1000\t+-?"), gwas_file)
+  gwas <- read_gwas_hg38(gwas_file)
+  expect_identical(gwas$PVAL, as.numeric("0.00586529"))
+  expect_type(gwas$BP, "double")
+  expect_type(gwas$DIRECTION, "character")
   unlink(gwas_file)
 })

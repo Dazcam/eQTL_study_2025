@@ -4,7 +4,8 @@
 #
 #--------------------------------------------------------------------------------------
 #
-# Functions: read_gwas_hg38()          Read a 09PREP-GWAS {gwas}_hg38.tsv with CHR as text
+# Functions: read_gwas_hg38()          Read a 09PREP-GWAS {gwas}_hg38.tsv (CHR and
+#                                      alleles as text, known numeric columns numeric)
 #            clean_gwas()              Drop non-rsIDs, duplicate rsIDs (keeps first),
 #                                      SNPs with no CHR and SNPs on 'alt' contigs
 #            is_strand_ambiguous()     TRUE for A/T and C/G SNPs
@@ -24,11 +25,20 @@
 #--------------------------------------------------------------------------------------
 
 ## Read the hg38 GWAS  -----------------------------------------------------------------
-# Reads a 09PREP-GWAS {gwas}_hg38.tsv with CHR as text, so clean_gwas() can find alt
-# contigs even when the file starts with numeric chromosomes; other columns are guessed.
+# Reads a 09PREP-GWAS {gwas}_hg38.tsv. Every column is read as text, then the numeric
+# columns used downstream are converted with as.numeric():
+# - CHR stays text, so clean_gwas() finds alt contigs even when the file starts with
+#   numeric chromosomes (readr's type guessing had turned them into NA)
+# - Alleles stay text (readr's guessing can read T or F as logical)
+# - as.numeric() gives the same values as before in SMR (readr's own number parser can
+#   differ in the last binary digit)
+# Other columns (e.g. DIRECTION) stay text. Used by smr_format_gwas.R and ctwas_run.R.
+gwas_numeric_cols <- c("BP", "PVAL", "P", "FRQ", "Z", "N", "OR", "BETA", "SE", "INFO",
+                       "NCA", "NCO", "NCAS", "NCON")
+
 read_gwas_hg38 <- function(path) {
-  readr::read_tsv(path, col_types = readr::cols(CHR = "c", .default = readr::col_guess()),
-                  progress = FALSE)
+  readr::read_tsv(path, col_types = readr::cols(.default = "c"), progress = FALSE) |>
+    dplyr::mutate(dplyr::across(dplyr::any_of(gwas_numeric_cols), as.numeric))
 }
 
 ## GWAS cleaning  -----------------------------------------------------------------------
