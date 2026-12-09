@@ -16,3 +16,8 @@ test_that("p_max is used", {
   expect_equal(classify_lasso_cv(c(0.01, 0.05), p_max = 0.01),
                c("lasso_cv_p", "lasso_cv_p"))
 })
+
+test_that("p_max NULL or NA switches the filter off", {
+  expect_equal(classify_lasso_cv(c(0.01, 0.5, NA), p_max = NULL), rep("pass", 3))
+  expect_equal(classify_lasso_cv(c(0.01, 0.5, NA), p_max = NA), rep("pass", 3))
+})

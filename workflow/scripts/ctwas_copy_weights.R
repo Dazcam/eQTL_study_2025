@@ -12,7 +12,8 @@
 #            file in it):
 #            - Take the .wgt.RDat files listed in the .pos file (no empty placeholders)
 #            - Keep genes whose lasso CV p-value is < lasso_cv_p (cTWAS uses the lasso
-#              weights only); genes without a lasso CV p-value are dropped
+#              weights only); genes without a lasso CV p-value are dropped. lasso_cv_p
+#              null in the config switches the filter off (all genes copied)
 #            - Log how many genes each step drops
 #
 # Inputs:    pos          FUSION .pos file for the cell type
@@ -51,7 +52,8 @@ source(file.path(snakemake@scriptdir, "ctwas_functions.R"))
 pos_in <- snakemake@input[["pos"]]
 src_dir <- snakemake@params[["src_dir"]]
 dest_dir <- snakemake@params[["dest_dir"]]
-lasso_cv_p <- as.numeric(snakemake@params[["lasso_cv_p"]])
+lasso_cv_p <- snakemake@params[["lasso_cv_p"]]
+lasso_cv_p <- if (is.null(lasso_cv_p)) NA_real_ else as.numeric(lasso_cv_p)
 qc_out <- snakemake@output[["qc"]]
 done_out <- snakemake@output[["done"]]
 
@@ -74,6 +76,7 @@ qc_tbl <- map_dfr(file.path(src_dir, pos_tbl$WGT), read_fusion_wgt, models = "la
          status = classify_lasso_cv(pval_lasso, p_max = lasso_cv_p)) |>
   dplyr::select(gene, file, n_snps_cis, n_snps_lasso, rsq_lasso, pval_lasso, status)
 
+if (is.na(lasso_cv_p)) message("\nLasso CV filter off (lasso_cv_p: null): all genes copied")
 message("\n=== Lasso CV filter (", nrow(qc_tbl), " genes in) ===")
 tibble(step = c("no_lasso_cv", "lasso_cv_p"),
        description = c("No lasso CV p-value",

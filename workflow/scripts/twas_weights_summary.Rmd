@@ -258,8 +258,9 @@ wgt_tbl |>
 
 Cross-validated prediction accuracy from FUSION's `r crossval`-fold cross-validation:
 adjusted R² between predicted and observed expression in held-out samples (can be
-slightly negative). cTWAS uses the lasso model and does not filter genes on
-prediction accuracy, so the last column shows how many lasso models would pass a
+slightly negative). cTWAS uses the lasso model; 14CTWAS `copy_fusion_weights` can
+drop genes with lasso CV p-value above `lasso_cv_p` (off when null), and the last
+column shows how many lasso models would pass a
 conventional CV p < 0.05. The best model is the one with the smallest CV p-value.
 
 ```{r r2_plot, fig.height = fig_h, fig.width = 8}

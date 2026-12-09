@@ -12,8 +12,11 @@
 #
 # Purpose:   For one cell type x GWAS:
 #            - Skip known-failing combinations, writing a flagged placeholder .rds
-#            - Clean the GWAS (non-rsIDs, duplicates, alt contigs) and align its
-#              alleles to the reference .bim (see gwas_functions.R, ctwas_functions.R)
+#            - Clean the GWAS (non-rsIDs, duplicates, alt contigs), QC its SNPs against
+#              1000G as in SMR and the TWAS weights, and orient them to the reference
+#              .bim (see gwas_functions.R, ctwas_functions.R)
+#            - Keep A/T and C/G SNPs in the weights (drop_strand_ambig = FALSE): they
+#              passed the same frequency QC in the GWAS and the weights
 #            - Build the SNP / LD maps from the LD matrices
 #            - Preprocess the FUSION lasso weights
 #            - Optionally QC the weights gene by gene (run_weight_qc in config)
@@ -23,10 +26,12 @@
 # Inputs:    gwas         {gwas}_hg38.tsv (needs alleles, so not LDSR-munged)
 #            weights_dir  FUSION .wgt.RDat files for the cell type
 #            ld_dir       LD matrices (.RDS) and SNP info (.Rvar) per LD region
-#            bim_file     1000G EUR hg38 .bim used for allele alignment
+#            bim_file     1000G EUR hg38 .bim used for allele orientation
+#            frq_file     1000G EUR hg38 .frq used for the SNP QC
 #            gene_lookup  hg38 gene lookup (positions for the xMHC filter)
 #            run_weight_qc  TRUE/FALSE: gene-by-gene weight QC before cTWAS
 #            remove_mhc   TRUE/FALSE: drop xMHC gene weights before cTWAS
+#            ambig_maf_max, max_frq_diff  SNP QC thresholds (top level of the config)
 #
 # Outputs:   output       ctwas_{cell_type}_{gwas}_ctwas.rds (cTWAS results)
 #            Also written to dirname(output):
@@ -63,6 +68,7 @@ gwas <- snakemake@input[['gwas']] # From 09prep_gwas.smk
 weights_dir <- snakemake@params[['weights_dir']] # Folder containing .wgt.RDat files
 ld_dir <- snakemake@params[['ld_dir']]
 bim_file <- snakemake@input[['bim_file']]
+frq_file <- snakemake@input[['frq_file']]
 gene_lookup <- snakemake@input[['gene_lookup']]
 cell_type <- snakemake@wildcards[['cell_type']]
 gwas_trait <- snakemake@wildcards[['gwas']]
@@ -75,17 +81,21 @@ remove_mhc <- isTRUE(snakemake@params[['remove_mhc']])
 mhc_chr <- snakemake@params[['mhc_chr']]
 mhc_start <- snakemake@params[['mhc_start']]
 mhc_end <- snakemake@params[['mhc_end']]
+ambig_maf_max <- snakemake@params[['ambig_maf_max']]
+max_frq_diff <- snakemake@params[['max_frq_diff']]
 
 # Print what each variable is set to
 message("\nVariables")
 message("============================")
 print(data.frame(
-  variable = c("gwas", "weights_dir", "ld_dir", "bim_file", "gene_lookup", "cell_type",
-               "gwas_trait", "output", "processed_weights_dir", "threads",
-               "run_weight_qc", "remove_mhc", "mhc_region"),
-  value    = c(gwas, weights_dir, ld_dir, bim_file, gene_lookup, cell_type,
-               gwas_trait, output, processed_weights_dir, threads,
-               run_weight_qc, remove_mhc, paste0("chr", mhc_chr, ":", mhc_start, "-", mhc_end))),
+  variable = c("gwas", "weights_dir", "ld_dir", "bim_file", "frq_file", "gene_lookup",
+               "cell_type", "gwas_trait", "output", "processed_weights_dir", "threads",
+               "run_weight_qc", "remove_mhc", "mhc_region", "ambig_maf_max",
+               "max_frq_diff"),
+  value    = c(gwas, weights_dir, ld_dir, bim_file, frq_file, gene_lookup,
+               cell_type, gwas_trait, output, processed_weights_dir, threads,
+               run_weight_qc, remove_mhc, paste0("chr", mhc_chr, ":", mhc_start, "-", mhc_end),
+               ambig_maf_max, max_frq_diff)),
            right = FALSE, row.names = FALSE)
 message("============================\n")
 
@@ -145,11 +155,13 @@ message('\nLoading GWAS ...')
 gwas_tbl <- read_tsv(gwas, show_col_types = FALSE)
 snp_tbl <- read_tsv(bim_file, col_names = c('Chr', 'SNP', 'CM', 'BP', 'A1', 'A2'),
                    show_col_types = FALSE)
+frq_tbl <- read_table(frq_file, col_types = cols(.default = "c", MAF = "d", NCHROBS = "i"))
 
 ## GWAS checks  -----------------------------------------------------------------------
 gwas_tbl <- clean_gwas(gwas_tbl)
 
-z_snp <- align_gwas_to_ref(gwas_tbl, snp_tbl)
+z_snp <- align_gwas_to_ref(gwas_tbl, frq_tbl, snp_tbl, maf_max = ambig_maf_max,
+                           max_frq_diff = max_frq_diff)
 
 ## LD regions and SNP / LD maps  -------------------------------------------------------
 # Region info: included with package as of v0.5.34
@@ -180,7 +192,9 @@ weights <- preprocess_weights(weights_dir,
                               fusion_method = "lasso", # Run Lasso for now
                               fusion_genome_version = "b38",
                               top_n_snps = NULL,
-                              drop_strand_ambig = TRUE,
+                              # A/T and C/G SNPs in the weights and GWAS passed the
+                              # same 1000G frequency QC (strand checked), so keep them
+                              drop_strand_ambig = FALSE,
                               filter_protein_coding_genes = FALSE,
                               scale_predictdb_weights = FALSE,
                               load_predictdb_LD = FALSE,

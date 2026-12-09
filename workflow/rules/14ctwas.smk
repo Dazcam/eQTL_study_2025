@@ -35,7 +35,7 @@ rule copy_fusion_weights:
              dest_dir   = CTW["copy_fusion_weights"]["dest_dir"],
              lasso_cv_p = CTW["copy_fusion_weights"]["lasso_cv_p"]
     singularity: config["containers"]["r_eqtl"]
-    message:  "Copying FUSION weights with lasso CV p < {params.lasso_cv_p} for {wildcards.cell_type} to {params.dest_dir}"
+    message:  "Copying FUSION weights (lasso CV p < {params.lasso_cv_p}; None = no filter) for {wildcards.cell_type} to {params.dest_dir}"
     log:       CTW["copy_fusion_weights"]["log"]
     benchmark: CTW["copy_fusion_weights"]["benchmark"]
     script:    CTW["copy_fusion_weights"]["script"]
@@ -45,6 +45,7 @@ rule run_ctwas:
             gwas        = config["prep_gwas"]["add_hg38_coords_to_gwas"]["output"],
             weights     = rules.copy_fusion_weights.output,
             bim_file    = config["smr"]["cat_refs"]["cat_bim"],
+            frq_file    = config["smr"]["cat_refs"]["cat_frq"],
             gene_lookup = config["gene_lookup"]
     output: CTW["run_ctwas"]["output"]
     params: ld_dir        = CTW["create_ld_matrices"]["out_dir"],
@@ -53,7 +54,9 @@ rule run_ctwas:
             remove_mhc    = CTW["run_ctwas"]["remove_mhc"],
             mhc_chr       = config["mhc_region"]["chr"],
             mhc_start     = config["mhc_region"]["start"],
-            mhc_end       = config["mhc_region"]["end"]            
+            mhc_end       = config["mhc_region"]["end"],
+            ambig_maf_max = config["ambig_maf_max"],
+            max_frq_diff  = config["max_frq_diff"]
     resources: threads = 6, mem_mb = 96000, time="1:00:00" # mem_mb can vary 
     threads: 6
     singularity: config["containers"]["twas"]

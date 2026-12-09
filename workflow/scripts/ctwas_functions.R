@@ -8,8 +8,9 @@
 #
 # Purpose:   Helper functions for preparing cTWAS inputs and checking weights
 #            (GWAS cleaning, clean_gwas(), is in gwas_functions.R):
-#            - align_gwas_to_ref()     Align GWAS alleles to the reference .bim and
-#                                      return the cTWAS z_snp table
+#            - align_gwas_to_ref()     QC GWAS SNPs against 1000G (qc_snps_against_ref())
+#                                      and orient them to the reference .bim; returns
+#                                      the cTWAS z_snp table
 #            - make_ld_metatable()     LD matrix / SNP info file paths per LD region
 #            - qc_ctwas_weights()      Gene-by-gene weight QC; used to identify the
 #                                      failing cell type / GWAS combinations
@@ -17,79 +18,59 @@
 #                                      lasso cross-validation p-value
 #
 # Notes:     Requires dplyr, tibble and stringr to be loaded by the calling script
-#            (ctwas_run.R loads them via tidyverse).
+#            (ctwas_run.R loads them via tidyverse), and gwas_functions.R sourced.
 #
 #--------------------------------------------------------------------------------------
 
 ## GWAS allele alignment  ---------------------------------------------------------------
-# Joins the reference .bim alleles onto the GWAS, classifies each SNP as aligned /
-# flipped / not_in_ref / mismatched, and flips Z (and alleles) for flipped SNPs.
-# Removes, and reports counts for:
-#   - SNPs not in the reference or with different alleles (only aligned / flipped kept)
-#   - strand-ambiguous SNPs (A/T, C/G), whose orientation can't be checked from alleles
+# 1. QC the GWAS SNPs against the 1000G .frq by rsID with the same checks as SMR and the
+#    TWAS weights (qc_snps_against_ref(), gwas_functions.R; counts per step logged):
+#    not in 1000G, other alleles, A/T or C/G with MAF >= maf_max or on the opposite
+#    strand, GWAS FRQ differing from 1000G by > max_frq_diff
+# 2. Orient the SNPs that pass to the reference .bim alleles (A1 = ALT, as in the LD
+#    matrices): where the GWAS A1 is the .bim A2, flip the sign of Z and swap A1/A2.
+#    A/T and C/G SNPs are flipped the same way; step 1 has checked their strand
 # Returns the cTWAS z_snp table (id, A1, A2, z) with incomplete rows removed.
-align_gwas_to_ref <- function(gwas_tbl, snp_tbl) {
+align_gwas_to_ref <- function(gwas_tbl, frq_tbl, bim_tbl, maf_max = 0.4,
+                              max_frq_diff = 0.2) {
 
-  message("\nAppending bim ref allele info to GWAS for alignment check...\n")
-  mrg_tbl <- gwas_tbl |>
-    left_join(snp_tbl, by = c("SNP"), suffix = c("", ".ref"))
+  qc_tbl <- qc_snps_against_ref(gwas_tbl, frq_tbl, frq_col = "FRQ", maf_max = maf_max,
+                                max_frq_diff = max_frq_diff, label = "GWAS") |>
+    dplyr::filter(qc_status == "pass")
 
-  mrg_tbl <- mrg_tbl |>
-    mutate(
-    # classify allele relationships
-    allele_status = case_when(
-      is.na(A1.ref) | is.na(A2.ref) ~ "not_in_ref",
+  mrg_tbl <- qc_tbl |>
+    left_join(dplyr::select(bim_tbl, SNP, A1.ref = A1, A2.ref = A2), by = "SNP") |>
+    mutate(allele_status = case_when(
+      is.na(A1.ref)                 ~ "not_in_bim",
       A1 == A1.ref & A2 == A2.ref   ~ "aligned",
       A1 == A2.ref & A2 == A1.ref   ~ "flipped",
       TRUE                          ~ "mismatched"
-    ),
+    ))
 
-    # A/T and C/G SNPs look identical on either strand
-    strand_ambiguous = paste0(A1, A2) %in% c("AT", "TA", "CG", "GC"),
-
-    Z = case_when(
-      allele_status == "flipped" ~ -Z,
-      TRUE                       ~ Z
-    ),
-
-    # Swap alleles via new columns: mutate() evaluates in order, so assigning A1
-    # first and then A2 = A1 would copy the already-swapped A1 into A2
-    A1_new = if_else(allele_status == "flipped", A2, A1),
-    A2_new = if_else(allele_status == "flipped", A1, A2)
-  ) |>
-    dplyr::select(-A1, -A2) |>
-    dplyr::rename(A1 = A1_new, A2 = A2_new)
-
-  # Report allele status
-  message("\n=== GWAS allele alignment summary ===")
+  message("\n=== Orientation to the reference .bim (SNPs passing the 1000G QC) ===")
   mrg_tbl |>
-    count(allele_status, strand_ambiguous) |>
+    count(allele_status) |>
     mutate(percent = round(100 * n / sum(n), 1)) |>
-    arrange(desc(n)) |>
-    print(n = Inf)
+    knitr::kable(format = "simple") |>
+    paste(collapse = "\n") |>
+    message()
   message("========================================\n")
 
-  # Keep only SNPs that align to the reference and aren't strand-ambiguous
-  n_not_ref    <- sum(mrg_tbl$allele_status %in% c("not_in_ref", "mismatched"))
-  n_ambiguous  <- sum(mrg_tbl$allele_status %in% c("aligned", "flipped") & mrg_tbl$strand_ambiguous)
-  message("Removing ", n_not_ref, " SNPs not in the reference or with different alleles ...")
-  message("Removing ", n_ambiguous, " strand-ambiguous SNPs (A/T, C/G) ...")
-
-  mrg_tbl <- mrg_tbl |>
-    filter(allele_status %in% c("aligned", "flipped"), !strand_ambiguous)
+  n_drop <- sum(!mrg_tbl$allele_status %in% c("aligned", "flipped"))
+  message("Removing ", n_drop, " SNPs not in the .bim or with other alleles than the .frq")
 
   z_snp <- mrg_tbl |>
-    select(id = SNP, A1, A2, z = Z) |>
-    filter(if_all(everything(), ~ !is.na(.) & . != ""))
+    dplyr::filter(allele_status %in% c("aligned", "flipped")) |>
+    mutate(z  = if_else(allele_status == "flipped", -Z, Z),
+           id = SNP,
+           # Swap alleles via new columns: mutate() evaluates in order
+           A1_new = if_else(allele_status == "flipped", A2, A1),
+           A2_new = if_else(allele_status == "flipped", A1, A2)) |>
+    dplyr::select(id, A1 = A1_new, A2 = A2_new, z) |>
+    dplyr::filter(if_all(everything(), ~ !is.na(.) & . != ""))
 
-  # Check for any remaining missing or blank values
-  if (anyNA(z_snp) || any(z_snp == "", na.rm = TRUE)) {
-    stop("Missing values found in GWAS data.")
-  } else {
-    message("No missing values in GWAS data ...")
-  }
-
-  message("Final number of SNPs in GWAS: ", nrow(z_snp))
+  message("Final number of SNPs in GWAS: ", nrow(z_snp),
+          " (A/T or C/G: ", sum(is_strand_ambiguous(z_snp$A1, z_snp$A2)), ")")
 
   z_snp
 }
@@ -223,11 +204,13 @@ qc_ctwas_weights <- function(weights, z_snp, ld_threshold = 0.9999) {
 
 ## Lasso cross-validation filter  ------------------------------------------------------
 # cTWAS uses the FUSION lasso weights only, so a gene is kept if its lasso CV p-value
-# (cv.performance["pval", "lasso"] in the .wgt.RDat) is below p_max. Returns per gene:
+# (cv.performance["pval", "lasso"] in the .wgt.RDat) is below p_max. p_max NULL or NA
+# switches the filter off (every gene passes). Returns per gene:
 #   no_lasso_cv   no lasso CV p-value (lasso not run or failed)
 #   lasso_cv_p    lasso CV p-value >= p_max
 #   pass          keep
 classify_lasso_cv <- function(pval, p_max = 0.05) {
+  if (length(p_max) == 0 || is.na(p_max)) return(rep("pass", length(pval)))
   dplyr::case_when(
     is.na(pval)   ~ "no_lasso_cv",
     pval >= p_max ~ "lasso_cv_p",
