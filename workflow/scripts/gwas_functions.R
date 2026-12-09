@@ -4,8 +4,9 @@
 #
 #--------------------------------------------------------------------------------------
 #
-# Functions: clean_gwas()              Drop non-rsIDs, duplicate rsIDs (keeps first) and
-#                                      SNPs on 'alt' contigs
+# Functions: read_gwas_hg38()          Read a 09PREP-GWAS {gwas}_hg38.tsv with CHR as text
+#            clean_gwas()              Drop non-rsIDs, duplicate rsIDs (keeps first),
+#                                      SNPs with no CHR and SNPs on 'alt' contigs
 #            is_strand_ambiguous()     TRUE for A/T and C/G SNPs
 #            check_snp_frq()           QC status per SNP against a reference: alleles,
 #                                      strand-ambiguous SNPs and frequency difference
@@ -22,10 +23,26 @@
 #
 #--------------------------------------------------------------------------------------
 
+## Read the hg38 GWAS  -----------------------------------------------------------------
+# Reads a 09PREP-GWAS {gwas}_hg38.tsv with CHR as text, so clean_gwas() can find alt
+# contigs even when the file starts with numeric chromosomes; other columns are guessed.
+read_gwas_hg38 <- function(path) {
+  readr::read_tsv(path, col_types = readr::cols(CHR = "c", .default = readr::col_guess()),
+                  progress = FALSE)
+}
+
 ## GWAS cleaning  -----------------------------------------------------------------------
-# Removes non-rsID SNPs, duplicate rsIDs (keeps first) and SNPs on 'alt' contigs.
-# Expects SNP and CHR columns. Returns the cleaned GWAS table.
+# Removes non-rsID SNPs, duplicate rsIDs (keeps first), SNPs with no CHR and SNPs on
+# 'alt' contigs. Expects SNP and CHR columns, with CHR as text (stops otherwise).
+# Returns the cleaned GWAS table.
 clean_gwas <- function(gwas_tbl) {
+
+  # Alt contigs are found by name, so CHR must be text. A numeric guess by readr turns
+  # names like 7_KI270803v1_alt into NA, and the alt check would find none
+  if (!is.character(gwas_tbl$CHR)) {
+    stop("CHR must be read as character so alt contigs can be detected ",
+         "(read the GWAS with read_gwas_hg38() or col_types CHR = \"c\")")
+  }
 
   # non-rsIDs
   non_rsids <- gwas_tbl |>
@@ -50,6 +67,15 @@ clean_gwas <- function(gwas_tbl) {
     gwas_tbl <- gwas_tbl |> distinct(SNP, .keep_all = TRUE)
   } else {
     message("No duplicate rsIDs found.")
+  }
+
+  # Missing CHR (can't be checked for alt contigs)
+  n_no_chr <- sum(is.na(gwas_tbl$CHR) | gwas_tbl$CHR == "")
+  if (n_no_chr > 0) {
+    message(str_glue("Found {n_no_chr} SNPs with no CHR. Removing them ..."))
+    gwas_tbl <- gwas_tbl |> filter(!is.na(CHR), CHR != "")
+  } else {
+    message("No SNPs with missing CHR found.")
   }
 
   # Alt Chrs

@@ -152,7 +152,8 @@ if (nrow(this_pair) > 0) {
 # In most GWAS, REF is A1 so will check and likely flip SNPs
 # Note we need to use ../results/09PREP-GWAS/scz_hg38.tsv not LDSR munged sumsats as we need the alleles
 message('\nLoading GWAS ...')
-gwas_tbl <- read_tsv(gwas, show_col_types = FALSE)
+# CHR read as text so clean_gwas() finds alt contigs (gwas_functions.R)
+gwas_tbl <- read_gwas_hg38(gwas)
 snp_tbl <- read_tsv(bim_file, col_names = c('Chr', 'SNP', 'CM', 'BP', 'A1', 'A2'),
                    show_col_types = FALSE)
 frq_tbl <- read_table(frq_file, col_types = cols(.default = "c", MAF = "d", NCHROBS = "i"))

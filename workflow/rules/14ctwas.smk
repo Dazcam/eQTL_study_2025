@@ -6,6 +6,10 @@ localrules: ctwas_report
 ##  Settings  ------------------------------------------------------------------------------
 CTW = config["ctwas"]
 
+# Job message for copy_fusion_weights (lasso_cv_p null switches the filter off)
+LASSO_CV_P = CTW["copy_fusion_weights"]["lasso_cv_p"]
+LASSO_CV_LABEL = "off" if LASSO_CV_P is None else f"lasso CV p < {LASSO_CV_P}"
+
 
 ##  Rules  ---------------------------------------------------------------------------------
 
@@ -35,7 +39,7 @@ rule copy_fusion_weights:
              dest_dir   = CTW["copy_fusion_weights"]["dest_dir"],
              lasso_cv_p = CTW["copy_fusion_weights"]["lasso_cv_p"]
     singularity: config["containers"]["r_eqtl"]
-    message:  "Copying FUSION weights (lasso CV p < {params.lasso_cv_p}; None = no filter) for {wildcards.cell_type} to {params.dest_dir}"
+    message:  "Copying FUSION weights (lasso CV filter: " + LASSO_CV_LABEL + ") for {wildcards.cell_type} to {params.dest_dir}"
     log:       CTW["copy_fusion_weights"]["log"]
     benchmark: CTW["copy_fusion_weights"]["benchmark"]
     script:    CTW["copy_fusion_weights"]["script"]
@@ -57,7 +61,7 @@ rule run_ctwas:
             mhc_end       = config["mhc_region"]["end"],
             ambig_maf_max = config["ambig_maf_max"],
             max_frq_diff  = config["max_frq_diff"]
-    resources: threads = 6, mem_mb = 96000, time="1:00:00" # mem_mb can vary 
+    resources: threads = 6, mem_mb = 80000, time="1:00:00" # max PSS ~68 GB (Glu-UL x BPD)
     threads: 6
     singularity: config["containers"]["twas"]
     message:     "Running cTWAS"
