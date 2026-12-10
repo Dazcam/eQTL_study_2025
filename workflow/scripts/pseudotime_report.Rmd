@@ -20,6 +20,7 @@ params:
   window: null
   orig_cell_types: null
   orig_exp_pcs: null
+  q4_exp_pcs: null
   n_neighbors: null
   n_pcs: null
   n_dcs: null
@@ -61,6 +62,11 @@ terminal_markers <- setNames(terminal_markers[, 2], terminal_markers[, 1])
 # Original (non-pseudotime) cell types and their selected expression PCs
 orig_exppc_map <- setNames(as.integer(split_param(params$orig_exp_pcs)),
                            split_param(params$orig_cell_types))
+
+# Expression PCs of the Q4 bins (config exp_pc_map), e.g. "NPC-to-Glu-UL-Q4-Bin1=30"
+q4_exppc_map <- split_param(params$q4_exp_pcs) |>
+  str_split_fixed("=", 2)
+q4_exppc_map <- setNames(as.integer(q4_exppc_map[, 2]), q4_exppc_map[, 1])
 
 bin_palette <- setNames(
   colorRampPalette(c("#FDE725", "#21908C", "#440154"))(6),
@@ -479,10 +485,7 @@ sensitivity_tbl <- build_sensitivity_tbl(in_dir, trajectories, q_values, exp_pcs
 if (nrow(sensitivity_tbl) == 0) stop("No tensorQTL log files found. Check in_dir: ", in_dir)
 message("Loaded sensitivity data: ", nrow(sensitivity_tbl), " rows")
 
-# ── Single source of truth for "best" expPC per (trajectory, quantile_n, bin) ──
-# Selected by maximum eGene count at FDR < 0.05, same criterion as the
-# "Best expPC per bin" table below. Every section from here on reads from
-# this lookup rather than a separately hardcoded value.
+# Best expPC per (trajectory, quantile_n, bin): maximum eGene count at FDR < 0.05
 
 best_exp_pc_tbl <- sensitivity_tbl |>
   group_by(trajectory, quantile_n, bin) |>
@@ -490,7 +493,14 @@ best_exp_pc_tbl <- sensitivity_tbl |>
   ungroup() |>
   select(trajectory, quantile_n, bin, exp_pc)
 
-get_best_exp_pc <- function(traj, n, b) {
+# expPC used from Section 3 on: Q4 bins use config exp_pc_map, the setting every
+# downstream pipeline reads; Q5 and Q6 bins (this report only) use the best expPC
+get_exp_pc <- function(traj, n, b) {
+  if (n == 4) {
+    pc <- unname(q4_exppc_map[sprintf("%s-Q4-Bin%d", traj, b)])
+    if (is.na(pc)) stop("No exp_pc_map entry for ", traj, " Q4 bin ", b)
+    return(pc)
+  }
   best_exp_pc_tbl |>
     filter(trajectory == traj, quantile_n == n, bin == b) |>
     pull(exp_pc)
@@ -526,13 +536,14 @@ for (traj in trajectories) {
     group_by(quantile_n, bin) |>
     slice_max(egenes_fdr05, n = 1, with_ties = FALSE) |>
     ungroup() |>
-    select(quantile_n, bin, exp_pc, genes_tested, samples,
+    mutate(used_exp_pc = map2_int(quantile_n, bin, function(n, b) get_exp_pc(traj, n, b))) |>
+    select(quantile_n, bin, exp_pc, used_exp_pc, genes_tested, samples,
            covariates, egenes_fdr05, beta_cor, prop_sig) |>
     arrange(quantile_n, bin) |>
     gt() |>
     tab_header(title = sprintf("Best expression PC — %s", traj),
-               subtitle = "Selected by maximum eGene count at FDR < 0.05") |>
-    cols_label(quantile_n = "Q", bin = "Bin", exp_pc = "Best expPC",
+               subtitle = "Best: maximum eGene count at FDR < 0.05. Used: config exp_pc_map for Q4, best for Q5 and Q6") |>
+    cols_label(quantile_n = "Q", bin = "Bin", exp_pc = "Best expPC", used_exp_pc = "expPC used",
                genes_tested = "Genes tested", samples = "Samples",
                covariates = "Covariates", egenes_fdr05 = "eGenes (FDR<0.05)",
                beta_cor = "Beta correlation", prop_sig = "Prop. significant") |>
@@ -565,8 +576,9 @@ for (traj in trajectories) {
 
 ***
 
-eGene counts at FDR < 0.05 across pseudotime bins, using each bin's best
-expression PC (selected by maximum eGene count; see Section 3).
+eGene counts at FDR < 0.05 across pseudotime bins at each bin's expression PC
+setting: config `exp_pc_map` for the Q4 bins (the setting used by every downstream
+pipeline) and the maximum eGene count for Q5 and Q6 (see Section 3).
 
 ***
 
@@ -587,7 +599,7 @@ read_perm_egenes <- function(in_dir, trajectory, quantile_n, bin, exp_pc, geno_p
 egene_list <- list()
 for (traj in trajectories) {
   for (n in q_values) for (b in seq_len(n)) {
-    pc <- get_best_exp_pc(traj, n, b)
+    pc <- get_exp_pc(traj, n, b)
     key <- sprintf("%s_Q%d_bin%d", traj, n, b)
     egene_list[[key]] <- read_perm_egenes(in_dir, traj, n, b, pc, geno_pc)
   }
@@ -612,7 +624,7 @@ for (traj in trajectories) {
     scale_x_continuous(breaks = seq_len(max(traj_counts$bin))) +
     facet_wrap(~ paste0("Q", quantile_n), scales = "free_x") +
     labs(title    = sprintf("%s — eGenes across pseudotime bins", traj),
-         subtitle = "FDR < 0.05, permutation-based q-value (bin-specific best expPC)",
+         subtitle = "FDR < 0.05, permutation-based q-value (bin-specific expPC)",
          x = "Pseudotime bin", y = "eGene count (FDR < 0.05)") +
     theme_minimal(base_size = 12) +
     theme(plot.title = element_text(hjust = 0.5, face = "bold"),
@@ -627,7 +639,7 @@ for (traj in trajectories) {
     arrange(quantile_n, bin) |>
     gt() |>
     tab_header(title = sprintf("eGene counts — %s", traj),
-               subtitle = "FDR < 0.05 (bin-specific best expPC)") |>
+               subtitle = "FDR < 0.05 (bin-specific expPC)") |>
     cols_label(trajectory = "Trajectory", quantile_n = "Q",
                bin = "Bin", egenes = "eGenes (FDR<0.05)") |>
     tab_style(style = cell_text(weight = "bold"),
@@ -742,7 +754,7 @@ read_perm_novel <- function(in_dir, trajectory, quantile_n, bin, exp_pc,
 novel_all <- map_dfr(trajectories, function(traj) {
   map_dfr(q_values, function(n) {
     map_dfr(seq_len(n), function(b) {
-      pc <- get_best_exp_pc(traj, n, b)
+      pc <- get_exp_pc(traj, n, b)
       read_perm_novel(in_dir, traj, n, b, pc, paper_egene_set, geno_pc)
     })
   })
@@ -846,7 +858,7 @@ for (traj in trajectories) {
     gt() |>
     tab_header(
       title    = sprintf("eGene overlap — %s vs full paper eGene set", traj),
-      subtitle = sprintf("Pseudotime: bin-specific best expPC | Paper reference: %d eGenes (L1 + L2)",
+      subtitle = sprintf("Pseudotime: bin-specific expPC | Paper reference: %d eGenes (L1 + L2)",
                          length(paper_egene_set))
     ) |>
     cols_label(quantile_n   = "Q",
@@ -1007,7 +1019,7 @@ cat("\n\n")
 ***
 
 UpSet plots showing intersections of eGene sets across Q4 pseudotime bins,
-using each bin's best expression PC. Each set represents eGenes detected at
+using each bin's expression PC from config `exp_pc_map`. Each set represents eGenes detected at
 FDR < 0.05 in that bin.
 
 ***
@@ -1029,7 +1041,7 @@ read_perm_full <- function(in_dir, trajectory, quantile_n, bin, exp_pc, geno_pc 
 
 q4_slope <- map_dfr(trajectories, function(traj) {
   map_dfr(seq_len(4), function(b) {
-    pc <- get_best_exp_pc(traj, 4, b)
+    pc <- get_exp_pc(traj, 4, b)
     read_perm_full(in_dir, traj, 4, b, pc, geno_pc)
   })
 })

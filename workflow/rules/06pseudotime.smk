@@ -277,6 +277,8 @@ rule pseudotime_report:
             window              = config["window"],
             orig_cell_types     = ",".join(PT_ORIG_CELL_TYPES),
             orig_exp_pcs        = ",".join(str(config["exp_pc_map"][ct]) for ct in PT_ORIG_CELL_TYPES),
+            q4_exp_pcs          = ",".join(f"{t}-Q4-Bin{b}={config['exp_pc_map'][f'{t}-Q4-Bin{b}']}"
+                                           for t in config["trajectories"] for b in range(1, 5)),
             n_neighbors         = PT["palantir"]["n_neighbors"],
             n_pcs               = PT["palantir"]["n_pcs"],
             n_dcs               = PT["palantir"]["n_dcs"],
@@ -305,6 +307,7 @@ rule pseudotime_report:
                 window             = '{params.window}',
                 orig_cell_types    = '{params.orig_cell_types}',
                 orig_exp_pcs       = '{params.orig_exp_pcs}',
+                q4_exp_pcs         = '{params.q4_exp_pcs}',
                 n_neighbors        = '{params.n_neighbors}',
                 n_pcs              = '{params.n_pcs}',
                 n_dcs              = '{params.n_dcs}',
