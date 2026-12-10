@@ -61,7 +61,7 @@ rule run_ctwas:
             mhc_end       = config["mhc_region"]["end"],
             ambig_maf_max = config["ambig_maf_max"],
             max_frq_diff  = config["max_frq_diff"]
-    resources: threads = 6, mem_mb = 80000, time="1:00:00" # max PSS ~68 GB (Glu-UL x BPD)
+    resources: threads = 6, mem_mb = 100000, time="1:00:00" # max PSS ~73 GB (Glu-DL x BPD); 80 GB was too low
     threads: 6
     singularity: config["containers"]["twas"]
     message:     "Running cTWAS"
