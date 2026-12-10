@@ -131,6 +131,7 @@ rule pi1_enrich_internal:
     output: enrich = RSC["pi1_enrich_internal"]["enrich"],
             pi1    = RSC["pi1_enrich_internal"]["pi1"]
     resources: threads = 4, mem_mb = 20000, time="1:00:00"
+    threads: 4
     message: "Calc internal pi1 enrichments between {wildcards.cell_type} and sn-eQTL {wildcards.ref_cell_type}"
     singularity: config["containers"]["r_eqtl"]
     benchmark: RSC["pi1_enrich_internal"]["benchmark"]
@@ -145,7 +146,8 @@ rule pi1_enrich_jang:
             pvar       = config["tensorQTL"]["convert_genotypes"]["pvar"]
     output: enrich = RSC["pi1_enrich_jang"]["enrich"],
             pi1    = RSC["pi1_enrich_jang"]["pi1"]
-    resources: threads = 4, mem_mb = 60000, time="1:00:00"
+    resources: threads = 4, mem_mb = 60000, time="15:00"
+    threads: 4
     message: "Calc pi1 enrichments between fetal L1 sn-eQTL and Jang et al. 2026 L1 eQTL"
     singularity: config["containers"]["r_eqtl"]
     benchmark: RSC["pi1_enrich_jang"]["benchmark"]

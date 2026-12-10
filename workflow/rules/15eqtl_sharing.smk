@@ -57,7 +57,7 @@ rule classify_eqtl_specificity:
     output: ES["classify_specificity"]["out_file"]
     params: jang_cell_types = config["jang_cell_types"]
     singularity: config["containers"]["r_eqtl"]
-    resources: threads = 4, mem_mb = 128000, time = "04:00:00"
+    resources: threads = 4, mem_mb = 80000, time = "02:00:00"
     threads: 4
     message: "Classify fetal eGene-eSNP pairs as testable/untestable and shared/fetal-specific vs Jang et al. 2026 adult eQTL (all L1+L2 types)"
     benchmark: ES["classify_specificity"]["benchmark"]
@@ -85,6 +85,7 @@ rule prep_ld_clump_input:
             singleton_snps = ES["prep_ld_clump_input"]["singleton_snps"],
             snp_list       = ES["prep_ld_clump_input"]["snp_list"]
     singularity: config["containers"]["r_eqtl"]
+    resources: time = "15:00"
     message: "Prepare per-gene plink association files for LD-independence clumping"
     benchmark: ES["prep_ld_clump_input"]["benchmark"]
     log:    ES["prep_ld_clump_input"]["log"]
@@ -100,6 +101,7 @@ rule run_ld_clump:
             clump_kb = ES["run_ld_clump"]["clump_kb"],
             clump_r2 = ES["run_ld_clump"]["clump_r2"]
     envmodules: config["envmodules"]["plink"]
+    resources: time = "15:00"
     message: "LD-clump multi-SNP genes' eSNPs against cohort genotypes (independence check)"
     benchmark: ES["run_ld_clump"]["benchmark"]
     log:    ES["run_ld_clump"]["log"]
@@ -158,6 +160,7 @@ rule parse_ld_clump:
             singleton_snps        = rules.prep_ld_clump_input.output.singleton_snps
     output: ES["parse_ld_clump"]["out_file"]
     singularity: config["containers"]["r_eqtl"]
+    resources: time = "15:00"
     message: "Parse LD clump results into final pruned, LD-independent eGene-eSNP universe"
     benchmark: ES["parse_ld_clump"]["benchmark"]
     log:    ES["parse_ld_clump"]["log"]
@@ -206,7 +209,7 @@ rule eqtl_effect_sizes:
             cell_types_L1 = EQTL_SHARING_FETAL_L1,
             jang_l1_types = config["jang_l1_types"]
     singularity: config["containers"]["r_eqtl"]
-    resources: threads = 4, mem_mb = 64000, time = "02:00:00"
+    resources: threads = 4, mem_mb = 32000, time = "01:00:00"
     threads: 4
     message: "Extract effect sizes for unique eGene-eSNP pairs across fetal and adult cell types"
     benchmark: ES["eqtl_effects"]["benchmark"]
@@ -224,7 +227,7 @@ rule eqtl_effect_replication:
             jang_order = config["jang_l1_order"],
             fdr_thresh = config["eqtl_fdr"]
     singularity: config["containers"]["r_eqtl"]
-    resources: threads = 4, mem_mb = 64000, time = "02:00:00"
+    resources: threads = 4, mem_mb = 40000, time = "01:00:00"
     threads: 4
     message: "Discovery -> replication eQTL effect-size correlations (fetal-fetal and fetal L1-adult), no significance cutoff on the replication side"
     benchmark: ES["eqtl_effect_replication"]["benchmark"]
@@ -260,7 +263,7 @@ rule eqtl_sharing_report:
             benchmarks  = ",".join(f"{rule}=../{path}" for rule, path in EQTL_SHARING_BENCHMARKS),
             output_file = ES["report"]["output_file"]
     singularity: config["containers"]["r_eqtl"]
-    resources: threads = 4, mem_mb = 64000, time = "01:00:00"
+    resources: threads = 1, mem_mb = 8000, time = "20:00"
     message: "Generate eQTL sharing report"
     benchmark: ES["report"]["benchmark"]
     log:    ES["report"]["log"]
