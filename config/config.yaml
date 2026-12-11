@@ -1275,9 +1275,7 @@ ctwas:
   copy_fusion_weights:
     script:   ../scripts/ctwas_copy_weights.R
     output:   ../results/14CTWAS/weights/stubs/{cell_type}_copy_weights.done
-    qc:       ../results/14CTWAS/weights/stubs/{cell_type}_lasso_cv_qc.tsv
     dest_dir: ../results/14CTWAS/weights/{cell_type}
-    lasso_cv_p: null  # e.g. 0.05: keep genes with FUSION lasso CV p-value below this (cTWAS uses lasso only); null = no filter
     benchmark:     reports/benchmarks/14ctwas.copy_fusion_weights_{cell_type}.benchmark.txt
     log:      ../results/00LOG/14CTWAS/copy_weights_{cell_type}.log 
 

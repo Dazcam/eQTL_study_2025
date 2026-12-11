@@ -125,7 +125,7 @@ prediction weights for each cell type. The weights are used by cTWAS (pipeline
    cis SNPs, non-significant heritability or a FUSION failure get an empty
    placeholder `.wgt.RDat` file.
 6. `make_pos_file`: list the genes with weights in a FUSION `.pos` file. 14CTWAS
-   `copy_fusion_weights` uses it to copy genuine weights with lasso CV p-value below its threshold for cTWAS.
+   `copy_fusion_weights` uses it to copy only genuine weights for cTWAS.
 7. `twas_weights_report`: this report.
 
 **Settings**
@@ -258,10 +258,8 @@ wgt_tbl |>
 
 Cross-validated prediction accuracy from FUSION's `r crossval`-fold cross-validation:
 adjusted R² between predicted and observed expression in held-out samples (can be
-slightly negative). cTWAS uses the lasso model; 14CTWAS `copy_fusion_weights` can
-drop genes with lasso CV p-value above `lasso_cv_p` (off when null), and the last
-column shows how many lasso models would pass a
-conventional CV p < 0.05. The best model is the one with the smallest CV p-value.
+slightly negative). cTWAS uses the lasso model for every gene with weights (no CV
+filter); the last column shows how many lasso models pass a conventional CV p < 0.05. The best model is the one with the smallest CV p-value.
 
 ```{r r2_plot, fig.height = fig_h, fig.width = 8}
 wgt_tbl |>

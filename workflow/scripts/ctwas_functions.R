@@ -4,7 +4,7 @@
 #
 #--------------------------------------------------------------------------------------
 #
-# Pipeline:  14CTWAS | Sourced by: ctwas_run.R, ctwas_copy_weights.R
+# Pipeline:  14CTWAS | Sourced by: ctwas_run.R
 #
 # Purpose:   Helper functions for preparing cTWAS inputs and checking weights
 #            (GWAS cleaning, clean_gwas(), is in gwas_functions.R):
@@ -14,8 +14,6 @@
 #            - make_ld_metatable()     LD matrix / SNP info file paths per LD region
 #            - qc_ctwas_weights()      Gene-by-gene weight QC; used to identify the
 #                                      failing cell type / GWAS combinations
-#            - classify_lasso_cv()     Keep or drop a gene's weights by its FUSION
-#                                      lasso cross-validation p-value
 #
 # Notes:     Requires dplyr, tibble and stringr to be loaded by the calling script
 #            (ctwas_run.R loads them via tidyverse), and gwas_functions.R sourced.
@@ -200,22 +198,6 @@ qc_ctwas_weights <- function(weights, z_snp, ld_threshold = 0.9999) {
   )
 
   return(qc_tbl)
-}
-
-## Lasso cross-validation filter  ------------------------------------------------------
-# cTWAS uses the FUSION lasso weights only, so a gene is kept if its lasso CV p-value
-# (cv.performance["pval", "lasso"] in the .wgt.RDat) is below p_max. p_max NULL or NA
-# switches the filter off (every gene passes). Returns per gene:
-#   no_lasso_cv   no lasso CV p-value (lasso not run or failed)
-#   lasso_cv_p    lasso CV p-value >= p_max
-#   pass          keep
-classify_lasso_cv <- function(pval, p_max = 0.05) {
-  if (length(p_max) == 0 || is.na(p_max)) return(rep("pass", length(pval)))
-  dplyr::case_when(
-    is.na(pval)   ~ "no_lasso_cv",
-    pval >= p_max ~ "lasso_cv_p",
-    TRUE          ~ "pass"
-  )
 }
 
 #--------------------------------------------------------------------------------------

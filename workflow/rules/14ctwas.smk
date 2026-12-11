@@ -6,10 +6,6 @@ localrules: ctwas_report
 ##  Settings  ------------------------------------------------------------------------------
 CTW = config["ctwas"]
 
-# Job message for copy_fusion_weights (lasso_cv_p null switches the filter off)
-LASSO_CV_P = CTW["copy_fusion_weights"]["lasso_cv_p"]
-LASSO_CV_LABEL = "off" if LASSO_CV_P is None else f"lasso CV p < {LASSO_CV_P}"
-
 
 ##  Rules  ---------------------------------------------------------------------------------
 
@@ -27,19 +23,16 @@ rule create_ld_matrices:
 
 rule copy_fusion_weights:
     """
-    Copy the real .wgt.RDat files (listed in the .pos file) whose lasso CV p-value is
-    below lasso_cv_p into a clean directory for cTWAS. The directory is emptied first,
-    because cTWAS loads every file in it.
+    Copy the real .wgt.RDat files (listed in the .pos file) into a clean directory for
+    cTWAS. The directory is emptied first, because cTWAS loads every file in it.
     Note: Keep stub files in separate directory from weights or cTWAS chokes
     """
     input:   pos = config["twas_weights"]["make_pos_file"]["output"]
-    output:  done = touch(CTW["copy_fusion_weights"]["output"]),
-             qc = CTW["copy_fusion_weights"]["qc"]
-    params:  src_dir    = config["twas_weights"]["compute_weights"]["outdir"],
-             dest_dir   = CTW["copy_fusion_weights"]["dest_dir"],
-             lasso_cv_p = CTW["copy_fusion_weights"]["lasso_cv_p"]
+    output:  done = touch(CTW["copy_fusion_weights"]["output"])
+    params:  src_dir  = config["twas_weights"]["compute_weights"]["outdir"],
+             dest_dir = CTW["copy_fusion_weights"]["dest_dir"]
     singularity: config["containers"]["r_eqtl"]
-    message:  "Copying FUSION weights (lasso CV filter: " + LASSO_CV_LABEL + ") for {wildcards.cell_type} to {params.dest_dir}"
+    message:  "Copying FUSION weights listed in the .pos file for {wildcards.cell_type} to {params.dest_dir}"
     log:       CTW["copy_fusion_weights"]["log"]
     benchmark: CTW["copy_fusion_weights"]["benchmark"]
     script:    CTW["copy_fusion_weights"]["script"]
