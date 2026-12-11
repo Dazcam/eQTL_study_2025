@@ -33,7 +33,7 @@ resources:
 default-resources:
   - ntasks=1
   - mem_mb=5000
-  - time="3-00:00:00"
+  - time="2:00:00"
   - threads=1
   - partition="htc_genoa"
   - qos="normal"

@@ -95,6 +95,7 @@ rule run_susie:
             fdr         = config["eqtl_fdr"],
             script      = SUS["run_susie"]["script"]
     singularity: config["containers"]["susie"]
+    resources:   time = "0:30:00" 
     message:     "Run SuSiE fine-mapping for {wildcards.cell_type}, batch {wildcards.batch_index}"
     benchmark:   SUS["run_susie"]["benchmark"]
     log:         SUS["run_susie"]["log"]
