@@ -55,7 +55,7 @@ rule data_nominal:
     params: cell_types = config['cell_types'],
             labels     = config['manuscript_labels']
     singularity: config['containers']['r_eqtl']
-    resources: time = "4:00:00", mem_mb = 80000
+    resources: time = "5:00:00", mem_mb = 80000
     message:   "eQTL nominal files for data sharing"
     benchmark: DSH['data_nominal']['benchmark']
     log:       DSH['data_nominal']['log']

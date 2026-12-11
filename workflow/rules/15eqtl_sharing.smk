@@ -57,7 +57,7 @@ rule classify_eqtl_specificity:
     output: ES["classify_specificity"]["out_file"]
     params: jang_cell_types = config["jang_cell_types"]
     singularity: config["containers"]["r_eqtl"]
-    resources: threads = 4, mem_mb = 80000, time = "02:00:00"
+    resources: threads = 4, mem_mb = 80000, time = "03:00:00"
     threads: 4
     message: "Classify fetal eGene-eSNP pairs as testable/untestable and shared/fetal-specific vs Jang et al. 2026 adult eQTL (all L1+L2 types)"
     benchmark: ES["classify_specificity"]["benchmark"]
@@ -176,7 +176,7 @@ rule ocr_enrich:
     output: ES["ocr_enrich"]["out_file"]
     params: seed = ES["ocr_enrich"]["seed"]
     singularity: config["containers"]["r_eqtl"]
-    resources: threads = 4, mem_mb = 16000, time = "01:00:00"
+    resources: threads = 4, mem_mb = 16000, time = "02:00:00"
     threads: 4
     message: "Test fetal-specific/shared/heterogeneous eQTL enrichment in adult cortical union OCRs"
     benchmark: ES["ocr_enrich"]["benchmark"]
@@ -227,7 +227,7 @@ rule eqtl_effect_replication:
             jang_order = config["jang_l1_order"],
             fdr_thresh = config["eqtl_fdr"]
     singularity: config["containers"]["r_eqtl"]
-    resources: threads = 4, mem_mb = 40000, time = "01:00:00"
+    resources: threads = 4, mem_mb = 40000, time = "02:00:00"
     threads: 4
     message: "Discovery -> replication eQTL effect-size correlations (fetal-fetal and fetal L1-adult), no significance cutoff on the replication side"
     benchmark: ES["eqtl_effect_replication"]["benchmark"]
