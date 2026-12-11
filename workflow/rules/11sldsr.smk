@@ -61,6 +61,7 @@ rule ldsr_ld_scores_hg38:
                                     ".l2.ldscore.gz"),
             script = config["tools"]["ldsc"]
     conda:  conda_env(config["tools"]["ldsr_env"])
+    resources: mem_mb = 2000, time = "0:15:00"
     benchmark: LDS["ldsr_ld_scores_hg38"]["benchmark"]
     message: "Generating LD scores on hg38 for {wildcards.cell_type}, {wildcards.annot_type}, chr {wildcards.chr}"
     log:    LDS["ldsr_ld_scores_hg38"]["log"]
@@ -87,6 +88,7 @@ rule ldsr_strat_hg38_bl_v12:
                                       ".results"),
             script = config["tools"]["ldsc"]
     conda:  conda_env(config["tools"]["ldsr_env"])
+    resources: time = "0:10:00"
     message: "Running stratified LDSR with {wildcards.cell_type} using hg38 refs, baseline 1.2, {wildcards.annot_type} and {wildcards.gwas} GWAS"
     benchmark: LDS["ldsr_strat_hg38_bl_v12"]["benchmark"]
     log:    LDS["ldsr_strat_hg38_bl_v12"]["log"]
