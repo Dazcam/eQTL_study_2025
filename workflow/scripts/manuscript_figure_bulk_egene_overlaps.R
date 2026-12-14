@@ -248,8 +248,8 @@ plot_overlap_bar <- function(dat, overlap_col, tested_col) {
     geom_col(aes(y = n_egenes), fill = not_tested_fill, width = bar_width, colour = "black") +
     geom_col(aes(y = tested_n, fill = main_type), width = bar_width, colour = "black") +
     geom_col(aes(y = overlap_n), fill = light_fill, width = bar_width, colour = "black") +
-    geom_text(aes(y = tested_n, label = tested_n), vjust = -0.6, size = 3) +
-    geom_text(aes(y = overlap_n, label = overlap_n), vjust = -0.6, size = 2.8, colour = "grey20") +
+    geom_text(aes(y = tested_n, label = tested_n), vjust = -0.6, size = 2.3) +
+    geom_text(aes(y = overlap_n, label = overlap_n), vjust = -0.6, size = 2.3, colour = "grey20") +
     scale_x_continuous(breaks = block_order$x_pos, labels = block_order$cell_type) +
     scale_y_continuous(expand = expansion(mult = c(0, 0.08))) +
     scale_fill_manual(values = custom_palette, name = "Cell Type") +
