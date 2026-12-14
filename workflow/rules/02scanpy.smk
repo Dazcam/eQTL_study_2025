@@ -12,8 +12,7 @@ rule scanpy_qc:
              mito = SCP["qc"]["mito_xls"],
              nb = SCP["qc"]["script"]
     output:  html = SCP["qc"]["output"],
-             h5ad = SCP["qc"]["h5ad"],
-             sample_counts = SCP["qc"]["sample_counts"]
+             h5ad = SCP["qc"]["h5ad"]
     conda:   conda_env(SCP["env"])
     resources: threads = 16, mem_mb = 160000, time = "3:00:00"
     params:  input_dir = lambda w: os.path.dirname(SCP["qc"]["input"].format(plate = w.plate)),
@@ -24,7 +23,7 @@ rule scanpy_qc:
     log:     SCP["qc"]["log"]
     shell:
         """
-        papermill {input.nb} {params.nb_out} --log-output -p plate {wildcards.plate} -p input_dir {params.input_dir} -p mito_xls {input.mito} -p out_h5ad {output.h5ad} -p sample_counts {output.sample_counts} > {log} 2>&1 &&
+        papermill {input.nb} {params.nb_out} --log-output -p plate {wildcards.plate} -p input_dir {params.input_dir} -p mito_xls {input.mito} -p out_h5ad {output.h5ad} > {log} 2>&1 &&
         jupyter nbconvert --to html {params.nb_out} --output {params.html_out} >> {log} 2>&1
         """
 
