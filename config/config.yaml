@@ -361,6 +361,13 @@ setup:
     log: ../results/00LOG/00SETUP/get_dbsnp_ref.log
     benchmark: reports/benchmarks/00setup.get_dbsnp_ref.benchmark.txt
 
+  get_mitocarta:
+    output: ../resources/sheets/Human.MitoCarta3.0.xls
+    web_link: https://personal.broadinstitute.org/scalvo/MitoCarta3.0/Human.MitoCarta3.0.xls
+    md5: f113d5020ab277fb8869954aab773464
+    log: ../results/00LOG/00SETUP/get_mitocarta.log
+    benchmark: reports/benchmarks/00setup.get_mitocarta.benchmark.txt
+
   get_hg38_refs:
     baseline: ../resources/ldsr/ldsr_hg38_refs/baseline_v1.2/baseline.{chr}.l2.ldscore.gz
     weights: ../resources/ldsr/ldsr_hg38_refs/weights/weights.hm3_noMHC.{chr}.l2.ldscore.gz
@@ -476,7 +483,6 @@ parse:
 scanpy:
   qc:
     input: ../results/01PARSE/combine_{plate}/all-sample/DGE_filtered/anndata.h5ad
-    mito_xls: ../resources/sheets/Human.MitoCarta3.0.xls
     script: scripts/scanpy_qc.ipynb
     output: ../results/02SCANPY/scanpy_qc_{plate}.html
     h5ad: ../results/02SCANPY/adata_qc_{plate}.h5ad

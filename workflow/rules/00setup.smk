@@ -4,7 +4,8 @@ import re
 localrules: create_parse_json, get_container, build_env, get_liftover, get_ldsc,
             get_fusion, get_python_convert, get_genotypeqc2hrc, get_smr_binary, get_gemma,
             get_refs, get_dbsnp_ref, get_hg38_refs, get_hg19_refs, get_gwas_sumstats,
-            get_jang_singlebrain, get_obrien_supp, get_obrien_eqtl, get_ziffra, get_li_2023
+            get_mitocarta, get_jang_singlebrain, get_obrien_supp, get_obrien_eqtl, get_ziffra,
+            get_li_2023
 
 
 ##  Settings  ------------------------------------------------------------------------------
@@ -342,6 +343,21 @@ rule get_dbsnp_ref:
              echo "{params.tbi_md5}  {output}.tbi" | md5sum -c -
              """
 
+rule get_mitocarta:
+    output:  SET["get_mitocarta"]["output"]
+    params:  web_link = SET["get_mitocarta"]["web_link"],
+             md5 = SET["get_mitocarta"]["md5"]
+    resources: net = 1
+    message: "Download the MitoCarta 3.0 human gene list"
+    benchmark: SET["get_mitocarta"]["benchmark"]
+    log:     SET["get_mitocarta"]["log"]
+    shell:
+             """
+             exec > {log} 2>&1
+             wget -O {output} {params.web_link}
+             echo "{params.md5}  {output}" | md5sum -c -
+             """
+
 rule get_hg38_refs:
     output:  baseline = expand(SET["get_hg38_refs"]["baseline"], chr=range(1, 23)),
              weights = expand(SET["get_hg38_refs"]["weights"], chr=range(1, 23)),
@@ -535,6 +551,7 @@ TARGETS["00setup"] = [expand(rules.create_parse_json.output, plate = PLATES),
                       rules.get_gemma.output,
                       rules.get_refs.output,
                       rules.get_dbsnp_ref.output,
+                      rules.get_mitocarta.output,
                       rules.get_hg38_refs.output,
                       rules.get_hg19_refs.output,
                       rules.make_hm3_snplist.output,

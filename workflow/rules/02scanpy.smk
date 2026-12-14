@@ -9,7 +9,7 @@ SCP = config["scanpy"]
 
 rule scanpy_qc:
     input:   plate = SCP["qc"]["input"],
-             mito = SCP["qc"]["mito_xls"],
+             mito = config["setup"]["get_mitocarta"]["output"],
              nb = SCP["qc"]["script"]
     output:  html = SCP["qc"]["output"],
              h5ad = SCP["qc"]["h5ad"]
