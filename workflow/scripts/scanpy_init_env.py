@@ -20,6 +20,45 @@ import logging  # Import the logging module
 from pathlib import Path
 import math
 
+def setup_scanpy_env():
+    """
+    Settings shared by the 02 notebooks: logging to stderr (papermill --log-output
+    passes it to the rule log), warnings off, interactive tables, Scanpy figure
+    defaults and verbosity, and OMP_NUM_THREADS on the cluster. Returns the logger.
+    """
+    logging.basicConfig(
+        level=logging.INFO,
+        format='%(asctime)s - %(levelname)s - %(message)s',
+        handlers=[logging.StreamHandler()]
+    )
+    logger = logging.getLogger()
+
+    warnings.simplefilter("ignore", FutureWarning)
+    warnings.simplefilter("ignore", UserWarning)
+    warnings.simplefilter("ignore", RuntimeWarning)
+
+    init_notebook_mode(all_interactive=True)
+
+    sc.settings.set_figure_params(
+        dpi=100, fontsize=10, dpi_save=400,
+        facecolor='white', figsize=(12, 6), format='png'
+    )
+    sc.settings.verbosity = 4
+
+    if os.path.exists('/scratch/'):
+        os.environ['OMP_NUM_THREADS'] = '16'
+
+    return logger
+
+
+def log_variables(logger, variables):
+    """Log a dict of variable names and values as aligned lines."""
+    width = max(map(len, variables))
+    logger.info("Variables\n============================\n" +
+                "\n".join(f"{k:<{width}}  {v}" for k, v in variables.items()) +
+                "\n============================")
+
+
 def initialize_env(plate):
     """
     Initialize the environment for the script, including logging, settings, and paths.

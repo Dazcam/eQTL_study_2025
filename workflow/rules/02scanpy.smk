@@ -1,3 +1,6 @@
+import os
+
+
 ##  Settings  ------------------------------------------------------------------------------
 SCP = config["scanpy"]
 
@@ -6,18 +9,22 @@ SCP = config["scanpy"]
 
 rule scanpy_qc:
     input:   plate = SCP["qc"]["input"],
+             mito = SCP["qc"]["mito_xls"],
              nb = SCP["qc"]["script"]
-    output:  SCP["qc"]["output"]
+    output:  html = SCP["qc"]["output"],
+             h5ad = SCP["qc"]["h5ad"],
+             sample_counts = SCP["qc"]["sample_counts"]
     conda:   conda_env(SCP["env"])
     resources: threads = 16, mem_mb = 160000, time = "3:00:00"
-    params:  nb_out = SCP["qc"]["nb_out"],
+    params:  input_dir = lambda w: os.path.dirname(SCP["qc"]["input"].format(plate = w.plate)),
+             nb_out = SCP["qc"]["nb_out"],
              html_out = SCP["qc"]["html_out"]
     benchmark: SCP["qc"]["benchmark"]
     message: "Running Scanpy QC in Jupyter notebook and producing HTML output"
     log:     SCP["qc"]["log"]
     shell:
         """
-        papermill {input.nb} {params.nb_out} -p plate {wildcards.plate} >> {log} 2>&1 && 
+        papermill {input.nb} {params.nb_out} --log-output -p plate {wildcards.plate} -p input_dir {params.input_dir} -p mito_xls {input.mito} -p out_h5ad {output.h5ad} -p sample_counts {output.sample_counts} > {log} 2>&1 &&
         jupyter nbconvert --to html {params.nb_out} --output {params.html_out} >> {log} 2>&1
         """
 
@@ -149,7 +156,7 @@ rule scanpy_lisi:
 
 ##  Final outputs, collected by rule all in the Snakefile  ---------------------------------
 TARGETS = globals().setdefault("TARGETS", {})
-TARGETS["02scanpy"] = [expand(rules.scanpy_qc.output, plate = config["plate"]),
+TARGETS["02scanpy"] = [expand(rules.scanpy_qc.output.html, plate = config["plate"]),
                        rules.scanpy_annotation.output,
                        rules.scanpy_extra.output,
                        rules.scanpy_pseudobulk.output,

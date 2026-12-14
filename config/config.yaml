@@ -476,8 +476,11 @@ parse:
 scanpy:
   qc:
     input: ../results/01PARSE/combine_{plate}/all-sample/DGE_filtered/anndata.h5ad
+    mito_xls: ../resources/sheets/Human.MitoCarta3.0.xls
     script: scripts/scanpy_qc.ipynb
     output: ../results/02SCANPY/scanpy_qc_{plate}.html
+    h5ad: ../results/02SCANPY/adata_qc_{plate}.h5ad
+    sample_counts: reports/02SCANPY/sample_counts_{plate}.tsv
     nb_out: ../results/02SCANPY/scanpy_qc_{plate}_pm.ipynb
     html_out: scanpy_qc_{plate}.html
     benchmark: reports/benchmarks/02scanpy.scanpy_qc_{plate}.benchmark.txt 

@@ -148,6 +148,38 @@ def load_and_dwnsmpl_data(downsample_cells=None, is_anndata=False, *adata_dirs):
     return adata_mrg
 
 ##########  QC FUNCTIONS  ############  
+def all_integer_values(x, n=1000):
+    """
+    Quick check that a sparse count matrix holds raw counts: True if every stored
+    value in its top-left n x n block is a whole number.
+    """
+    subset = x[:n, :n]
+    return bool(np.all(np.mod(subset.data, 1) == 0))
+
+
+def plot_qc_violins(adata, genes_min, counts_min, genes_title, counts_title):
+    """
+    Per-sample violin plots of genes per cell (obs gene_count) and counts per cell
+    (obs total_counts), each with its minimum threshold as a red line.
+    """
+    for key, title, threshold in [('gene_count', genes_title, genes_min),
+                                  ('total_counts', counts_title, counts_min)]:
+        fig, ax = plt.subplots(figsize=(10, 6))
+        sc.pl.violin(
+            adata,
+            keys=key,
+            jitter=0.4,
+            groupby='sample',
+            rotation=90,
+            size=1.5,
+            ax=ax,
+            show=False,
+            color='Red'
+        )
+        plt.title(title)
+        plt.axhline(y=threshold, color='r', linestyle='-')
+
+
 def create_counts_per_sample_boxplt(ann_obj):
     """
     Create a two-panelled boxplot visualizing total counts and feature counts per sample.
