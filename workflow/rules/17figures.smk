@@ -195,7 +195,8 @@ rule effect_size_heatmaps_fig:
 rule bulk_egene_overlaps_fig:
     # Supp Fig 9
     input:  egenes_per_celltype = config['replication_bulk']['extract_unique_egenes']['out_file'],
-            overlap             = config['replication_bulk']['overlap_obrien']['out_file']
+            overlap             = config['replication_bulk']['overlap_obrien']['out_file'],
+            tested              = config['replication_bulk']['isoform_eqtl']['tested']
     output: FIG['bulk_egene_overlaps_fig']['out_file']
     params: labels     = config['manuscript_labels'],
             cell_types = config['cell_types']

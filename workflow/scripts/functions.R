@@ -175,13 +175,15 @@ cell_type_levels <- function(x, cell_types, labels = NULL, layout = c("family", 
 
 
 #' Single-gradient fill scale (white to red) shared by the pi1 and correlation heatmaps
-#' in reports and figures, so they all read the same way. Values outside the limits are
-#' shown in grey rather than clipped.
+#' in reports and figures, so they all read the same way. By default values outside the
+#' limits are shown in grey rather than clipped.
 #'
 #' @param name   Legend title (string or expression).
 #' @param limits Numeric range of the scale; default 0 to 1.
+#' @param oob    Out-of-bounds handling; scales::squish shows values below the lower
+#'               limit in the lowest colour (white) instead of grey.
 #' @return A ggplot2 fill scale.
-heatmap_fill_scale <- function(name, limits = c(0, 1)) {
+heatmap_fill_scale <- function(name, limits = c(0, 1), oob = scales::censor) {
   ggplot2::scale_fill_gradient(low = "white", high = "#B2182B", limits = limits,
-                               na.value = "grey80", name = name)
+                               oob = oob, na.value = "grey80", name = name)
 }

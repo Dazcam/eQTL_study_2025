@@ -6,13 +6,21 @@
 #
 # Pipeline:  17MANUSCRIPT-FIGURES | Rule: bulk_egene_overlaps_fig
 #            Upstream:   08 extract_unique_egenes (eGenes per cell type);
-#                        08 overlap_obrien (bulk gene and transcript overlap per eGene)
+#                        08 overlap_obrien (bulk gene and transcript overlap per eGene);
+#                        08 isoform_eqtl_comparison (eGenes tested in bulk)
 #            Downstream: Supp Fig 9
 #
-# Purpose:   Per cell type, total eGenes (dark bar) and the number also significant
-#            in O'Brien 2018 bulk fetal brain eQTL (light bar), grouped in three
-#            blocks: L1, L2, pseudotime bins (each in config cell_types order).
-#            eGenes with no overlap record count as not overlapping.
+# Purpose:   Per cell type, eGenes split into three stacked parts: significant in
+#            O'Brien 2018 bulk fetal brain eQTL (light, bottom), tested in bulk but
+#            not significant (dark, middle) and not tested in bulk (grey, top);
+#            bar height = total eGenes. Grouped in three blocks: L1, L2,
+#            pseudotime bins (each in config cell_types order).
+#            - eGenes with no overlap record count as not overlapping
+#            - Tested in bulk = at least one transcript of the gene in the O'Brien
+#              all-transcript eQTL file (any SNP); used for both panels, as no
+#              gene-level list of tested genes is available
+#            - Overlapping eGenes count as tested (logged if the tested flag
+#              disagrees)
 #            A: gene-level bulk eQTL overlap
 #            B: transcript-level bulk eQTL overlap
 #            - Keeps only cell types in config['cell_types']
@@ -21,6 +29,7 @@
 # Inputs:    egenes_per_celltype  One row per (cell_type, eGene), with level
 #            overlap              One row per unique eGene: in_gene_bulk,
 #                                 in_transcript_bulk
+#            tested               One row per unique eGene: gene_id, tested_in_bulk
 #            cell_types           config['cell_types'] (pipeline labels)
 #            labels               config['manuscript_labels']
 #
@@ -52,6 +61,7 @@ source(file.path(snakemake@scriptdir, "functions.R"))
 # Input and output paths
 egenes_per_celltype_file <- snakemake@input[["egenes_per_celltype"]]
 overlap_file             <- snakemake@input[["overlap"]]
+tested_file              <- snakemake@input[["tested"]]
 cell_types               <- unlist(snakemake@params[["cell_types"]])
 manuscript_labels        <- snakemake@params[["labels"]]
 out_file                 <- snakemake@output[[1]]
@@ -60,8 +70,9 @@ out_file                 <- snakemake@output[[1]]
 message("\nVariables")
 message("============================")
 tibble(
-  variable = c("egenes_per_celltype_file", "overlap_file", "cell_types", "labels", "out_file"),
-  value    = c(egenes_per_celltype_file, overlap_file,
+  variable = c("egenes_per_celltype_file", "overlap_file", "tested_file", "cell_types",
+               "labels", "out_file"),
+  value    = c(egenes_per_celltype_file, overlap_file, tested_file,
                paste(cell_types, collapse = ", "), paste(names(manuscript_labels), unlist(manuscript_labels), sep = " -> ", collapse = ", "), out_file)) |>
   knitr::kable(format = "simple") |>
   cat(sep = "\n")
@@ -81,6 +92,9 @@ custom_palette <- c(
   'Trajectory-to-Glu-B' = '#2F4F4F'
 )
 
+# Fill for eGenes not tested in bulk (top of each bar)
+not_tested_fill <- "grey60"
+
 # Dependency-free lighten (base R), avoids needing colorspace for one plot
 lighten_colour <- function(hex, amount = 0.55) {
   rgb_mat   <- col2rgb(hex)
@@ -93,6 +107,12 @@ lighten_colour <- function(hex, amount = 0.55) {
 # overlap: one row per unique eGene across all cell types (no cell_type column)
 egenes_per_celltype <- read_tsv(egenes_per_celltype_file, show_col_types = FALSE)
 overlap             <- read_tsv(overlap_file, show_col_types = FALSE)
+
+# tested_in_bulk is written by pandas as True/False; gene_id has no version suffix
+tested <- read_tsv(tested_file, col_types = cols(.default = "c")) |>
+  transmute(gene_id, tested_in_bulk = tested_in_bulk %in% c("True", "TRUE", "true"))
+message("eGenes with >= 1 transcript tested in bulk: ", sum(tested$tested_in_bulk),
+        " / ", nrow(tested))
 
 # Keep only config cell types (pipeline labels, so filter before relabelling)
 file_cell_types <- unique(egenes_per_celltype$cell_type)
@@ -118,7 +138,9 @@ if (nrow(egenes_per_celltype) == 0) {
 }
 
 joined <- egenes_per_celltype |>
-  left_join(overlap, by = "phenotype_id")
+  left_join(overlap, by = "phenotype_id") |>
+  mutate(gene_id = sub("\\..*$", "", phenotype_id)) |>
+  left_join(tested, by = "gene_id")
 
 n_unmatched <- sum(is.na(joined$in_gene_bulk))
 if (n_unmatched > 0) {
@@ -126,12 +148,30 @@ if (n_unmatched > 0) {
           "record. Check both files came from the same extract_unique_egenes run.")
 }
 
+n_no_tested <- sum(is.na(joined$tested_in_bulk))
+if (n_no_tested > 0) {
+  message("WARNING: ", n_no_tested, " (cell_type, phenotype_id) rows had no tested-in-bulk ",
+          "record (counted as not tested). Check isoform_eqtl_comparison used the same ",
+          "extract_unique_egenes run.")
+}
+
+# An eGene significant in bulk must have been tested there; log any disagreement
+joined <- joined |> mutate(tested_in_bulk = coalesce(tested_in_bulk, FALSE))
+n_sig_not_tested_gene <- joined |> filter(in_gene_bulk %in% TRUE, !tested_in_bulk) |>
+  distinct(phenotype_id) |> nrow()
+n_sig_not_tested_tx   <- joined |> filter(in_transcript_bulk %in% TRUE, !tested_in_bulk) |>
+  distinct(phenotype_id) |> nrow()
+message("Unique eGenes significant in bulk but with no transcript tested (counted as tested): ",
+        "gene-level ", n_sig_not_tested_gene, ", transcript-level ", n_sig_not_tested_tx)
+
 celltype_overlap <- joined |>
   group_by(cell_type, level) |>
   summarise(
     n_egenes                  = n_distinct(phenotype_id),
     n_gene_bulk_overlap       = sum(in_gene_bulk, na.rm = TRUE),
     n_transcript_bulk_overlap = sum(in_transcript_bulk, na.rm = TRUE),
+    n_gene_bulk_tested        = sum(tested_in_bulk | in_gene_bulk %in% TRUE),
+    n_transcript_bulk_tested  = sum(tested_in_bulk | in_transcript_bulk %in% TRUE),
     .groups = "drop"
   ) |>
   mutate(cell_type = relabel_cell_types(cell_type, manuscript_labels))
@@ -195,14 +235,16 @@ base_theme <- theme_minimal(base_size = 12) +
 
 bar_width <- 0.9
 
-# Two solid bar layers: total eGenes (dark) drawn first, bulk overlap (light,
-# shorter) drawn on top, so it reads as the lower portion of one bar
-plot_overlap_bar <- function(dat, overlap_col) {
-  dat <- dat |> rename(overlap_n = all_of(overlap_col))
+# Three solid bar layers, each shorter one drawn over the last so they read as
+# stacked parts of one bar: total eGenes (grey = not tested in bulk), tested in
+# bulk (cell type colour) and significant in bulk (light)
+plot_overlap_bar <- function(dat, overlap_col, tested_col) {
+  dat <- dat |> rename(overlap_n = all_of(overlap_col), tested_n = all_of(tested_col))
   light_fill <- lighten_colour(custom_palette[as.character(dat$main_type)], amount = 0.55)
 
   ggplot(dat, aes(x = x_pos)) +
-    geom_col(aes(y = n_egenes, fill = main_type), width = bar_width, colour = "black") +
+    geom_col(aes(y = n_egenes), fill = not_tested_fill, width = bar_width, colour = "black") +
+    geom_col(aes(y = tested_n, fill = main_type), width = bar_width, colour = "black") +
     geom_col(aes(y = overlap_n), fill = light_fill, width = bar_width, colour = "black") +
     geom_text(aes(y = n_egenes, label = n_egenes), vjust = -0.6, size = 3) +
     geom_text(aes(y = overlap_n, label = overlap_n), vjust = -0.6, size = 2.8, colour = "grey20") +
@@ -213,8 +255,10 @@ plot_overlap_bar <- function(dat, overlap_col) {
     labs(x = NULL, y = "eGenes")
 }
 
-plot_A <- plot_overlap_bar(celltype_overlap, "n_gene_bulk_overlap")         # gene-level
-plot_B <- plot_overlap_bar(celltype_overlap, "n_transcript_bulk_overlap")   # transcript-level
+plot_A <- plot_overlap_bar(celltype_overlap, "n_gene_bulk_overlap",
+                           "n_gene_bulk_tested")                            # gene-level
+plot_B <- plot_overlap_bar(celltype_overlap, "n_transcript_bulk_overlap",
+                           "n_transcript_bulk_tested")                      # transcript-level
 
 # Single column, A above B; labels sit in the top margin reserved by plot.margin
 final_plot <- plot_grid(
