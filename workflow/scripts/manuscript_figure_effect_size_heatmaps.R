@@ -15,8 +15,8 @@
 #            - Supp Fig 8: fetal L1 -> adult L1 (Jang et al.), 7 x 7
 #            Manuscript cell type labels (config manuscript_labels); fetal cell
 #            types in config cell_types order, each L1 type followed by its subclusters
-#            Single white-to-red gradient from r = 0 (heatmap_fill_scale); any
-#            negative r is shown white, with its value printed in the cell
+#            Blue-white-red gradient over r = 0 to 1 (white at 0.5); any negative
+#            r is shown in the lowest colour, with its value printed in the cell
 #
 # Inputs:    eqtl_effect_replication  15 eqtl_effect_replication RDS
 #            cell_types               config['cell_types'] (pipeline labels)
@@ -45,7 +45,7 @@ suppressPackageStartupMessages({
   library(tidyverse)
 })
 
-# Load functions (relabel_cell_types, cell_type_levels, heatmap_fill_scale)
+# Load functions (relabel_cell_types, cell_type_levels)
 source(file.path(snakemake@scriptdir, "functions.R"))
 
 # Inputs, outputs and settings
@@ -71,10 +71,10 @@ message("============================\n")
 ##  Read effect-size correlations  ----------------------------------------------------
 effect_repl <- read_rds(eqtl_effect_replication_file)
 
-# Negative r falls below the scale and is drawn white; log how many cells that affects
+# Negative r falls below the scale and is drawn in the lowest colour; log how many cells
 n_neg_fetal <- sum(effect_repl$fetal_vs_fetal$pearson < 0, na.rm = TRUE)
 n_neg_adult <- sum(effect_repl$fetal_vs_adult$pearson < 0, na.rm = TRUE)
-message("Cells with Pearson r < 0 (drawn white): fetal-fetal ", n_neg_fetal,
+message("Cells with Pearson r < 0 (drawn as r = 0): fetal-fetal ", n_neg_fetal,
         ", fetal-adult ", n_neg_adult)
 
 message("Discovery FDR threshold used upstream: ", effect_repl$settings$fdr_thresh)
@@ -83,6 +83,9 @@ message("Fetal L1 cell types: ", paste(effect_repl$settings$fetal_l1, collapse =
 message("Jang cell types: ", paste(effect_repl$settings$jang_cell_types, collapse = ", "))
 
 ##  Functions  ------------------------------------------------------------------------
+# Blue-white-red scale over r in [0, 1]
+corr_colours <- c("#2166AC", "white", "#B2182B")
+
 # Long-format helper: matrix (rows = discovery, cols = replication) -> tibble
 mat_to_long <- function(mat) {
   as_tibble(mat, rownames = "discovery") |>
@@ -90,14 +93,20 @@ mat_to_long <- function(mat) {
 }
 
 # Heatmap builder, styled as plot_jang_heatmap() / plot_int_heatmap() in
-# manuscript_figure_replication.R, with the shared single-gradient fill scale
+# manuscript_figure_replication.R, with a 0-1 blue-white-red fill scale
 plot_corr_heatmap <- function(df, x_lab, y_lab, cell_text_size, axis_text_size,
                               base_size = 13) {
   ggplot(df, aes(x = replication, y = discovery, fill = r)) +
     geom_tile(color = "black", lwd = 1.1, linetype = 1) +
     geom_text(aes(label = ifelse(is.na(r), "NA", sprintf("%.2f", r))),
               color = "black", size = cell_text_size) +
-    heatmap_fill_scale("Pearson r", limits = c(0, 1), oob = scales::squish) +
+    scale_fill_gradientn(
+      colours = corr_colours,
+      limits = c(0, 1),
+      oob = scales::squish,
+      na.value = "grey80",
+      name = "Pearson r"
+    ) +
     coord_equal() +
     labs(x = x_lab, y = y_lab) +
     theme_minimal(base_size = base_size) +
