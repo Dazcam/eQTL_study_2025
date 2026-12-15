@@ -492,8 +492,11 @@ scanpy:
     log: ../results/00LOG/02SCANPY/scanpy_qc_{plate}.log
 
   clustering:
+    meta_xlsx: ../resources/sheets/Fetal single cell eQTL_genotypes_hg19.xlsx
     script: scripts/scanpy_clustering.ipynb
-    output: ../results/02SCANPY/scanpy_clustering.html 
+    output: ../results/02SCANPY/scanpy_clustering.html
+    h5ad: ../results/02SCANPY/adata_clusters.h5ad
+    sex_csv: reports/02SCANPY/02scanpy_sample_sex_assignments.csv
     nb_out: ../results/02SCANPY/scanpy_clustering_pm.ipynb
     html_out: scanpy_clustering.html
     benchmark: reports/benchmarks/02scanpy.scanpy_clustering.benchmark.txt
@@ -549,7 +552,7 @@ scanpy:
 
   clusters_h5ad: ../results/02SCANPY/adata_clusters_v3.h5ad                             # written by the clustering notebooks
   subclusters_h5ad: ../results/02SCANPY/subclustering/adata_{l1_pop}_subclusters.h5ad   # scanpy_subclustering notebook
-  metadata_per_sample: reports/02SCANPY/02_metadata_per_sample.tsv                      # sex and PCW per sample (notebooks)
+  metadata_per_sample: reports/02SCANPY/02_metadata_per_sample.tsv                      # sex and PCW per sample (scanpy_clustering)
   pseudobulk_csv: ../results/02SCANPY/pseudobulk/{cell_type}_pseudobulk.csv             # scanpy_pseudobulk notebook
   l1_cell_counts: reports/02SCANPY/scanpy_L1_cell_type_counts.tsv                       # nuclei per L1 cell type (annotation notebook)
 

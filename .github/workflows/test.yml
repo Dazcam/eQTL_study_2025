@@ -41,7 +41,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install Python package dependencies
-        run: pip install pytest numpy scipy pandas anndata scanpy seaborn ipywidgets memory_profiler
+        run: pip install pytest numpy scipy pandas anndata scanpy seaborn ipywidgets memory_profiler openpyxl
 
       - name: Run test suite
         working-directory: workflow/test

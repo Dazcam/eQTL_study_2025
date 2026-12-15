@@ -1080,16 +1080,16 @@ def plot_stacked_figure(adata, sample_column, color_column=None, barplot=False, 
     plt.show()
 
 # Obsolete: Need to add excel generation to above function
-def plot_and_save_cluster_percentages(adata, output_dir, clustering_param='leiden'):
+def plot_and_save_cluster_percentages(adata, output_dir=None, clustering_param='leiden'):
     """
     Generate a stacked bar plot showing the percentage of cells in each cluster per sample,
-    and save the pivot table as an Excel file.
+    and optionally save the pivot table as an Excel file.
 
     Parameters:
         adata: AnnData
             The annotated data matrix.
-        output_dir: str
-            Directory where the Excel file will be saved.
+        output_dir: str or None
+            Directory where the Excel file is saved; None to skip the file.
         clustering_param: str
             The clustering parameter to base the clusters on (e.g., 'leiden', 'leiden_0.5').
 
@@ -1097,9 +1097,6 @@ def plot_and_save_cluster_percentages(adata, output_dir, clustering_param='leide
         fig: matplotlib.figure.Figure
             The generated figure.
     """
-    # Ensure the output directory exists
-    os.makedirs(output_dir, exist_ok=True)
-
     # Extract sample and cluster information
     df = adata.obs[['sample', clustering_param]]
 
@@ -1132,8 +1129,10 @@ def plot_and_save_cluster_percentages(adata, output_dir, clustering_param='leide
     plt.tight_layout()
 
     # Save the pivot table as an Excel file
-    excel_file_path = os.path.join(output_dir, "cell_cnts_per_smpl_per_clust.xlsx")
-    pivot_table.to_excel(excel_file_path)
+    if output_dir is not None:
+        os.makedirs(output_dir, exist_ok=True)
+        excel_file_path = os.path.join(output_dir, "cell_cnts_per_smpl_per_clust.xlsx")
+        pivot_table.to_excel(excel_file_path)
 
     # Return the plot and the pivot table
     return fig
@@ -1279,3 +1278,184 @@ def classify_sample_sex(adata, output_csv="sex_assignments.csv"):
     plt.tight_layout()
 
     return output_df, fig
+
+
+##########  SAMPLE METADATA FUNCTIONS  ############
+def build_sex_table(meta_xlsx, sex_csv, sexcheck):
+    """
+    Per-sample sex from three sources and the final call by majority:
+    - meta_sex: sample metadata sheet (Sheet2; first column is the sample ID, with
+      ' (A)' / ' (a)' written as '_A' / '_a')
+    - Sex_exp: expression call written by classify_sample_sex() to sex_csv
+    - sex_geno: genotype .sexcheck F (<= 0.2 F, >= 0.8 M, otherwise missing)
+    sex_final is F or M when at least two sources agree and the third does not add a
+    second vote for the other sex, otherwise A; sex_code is F=2, M=1, A=0.
+    Returns (meta_tbl, sex_assign_final_tbl); meta_tbl holds sample, PCW and Sex.
+    """
+    logger = logging.getLogger()
+
+    # Step 1: Load and preprocess pcw and sex metadata from Excel file
+    meta_tbl = pd.read_excel(
+        meta_xlsx,
+        sheet_name='Sheet2',
+        engine='openpyxl'
+    )
+
+    meta_tbl = (
+        meta_tbl.rename(columns={meta_tbl.columns[0]: 'sample'})  # Rename first column to 'sample'
+        .assign(
+            sample=lambda df: df['sample'].astype(str)  # Ensure string type
+                                 .str.replace(r' \(A\)', '_A', regex=True)
+                                 .str.replace(r' \(a\)', '_a', regex=True)
+        )
+        .loc[:, ['sample', 'PCW', 'Sex']]  # Select specific columns
+    )
+
+    print(meta_tbl.head())
+
+    # Step 2: Load and process expression-based sex assignments
+    sex_assign_exp_tbl = pd.read_csv(sex_csv)
+    sex_assign_exp_tbl = (
+        sex_assign_exp_tbl.rename(columns={'Sample_ID': 'sample'})
+        .assign(
+            Sex_exp=lambda df: np.select(
+                [df['Predicted_Sex'] == 'Female', df['Predicted_Sex'] == 'Male', df['Predicted_Sex'] == 'Ambiguous'],
+                ['F', 'M', 'A'],
+                default='A'
+            )
+        )
+        .loc[:, ['sample', 'Sex_exp']]  # Select relevant columns
+    )
+
+    # Step 3: Load and process genotype-based sex assignments
+    sex_assign_geno_tbl = pd.read_table(
+        sexcheck,
+        sep=r'\s+',
+    )
+    sex_assign_geno_tbl = (
+        sex_assign_geno_tbl
+        .assign(
+            sex_geno=lambda df: np.select(
+                [df['F'] <= 0.2, df['F'] >= 0.8],
+                ['F', 'M'],
+                default=None  # NA for values between 0.2 and 0.8
+            )
+        )
+        .loc[:, ['FID', 'sex_geno']]
+        .rename(columns={'FID': 'sample'})
+    )
+
+    # Step 4: Compare sex assignments and determine final sex
+    sex_assign_final_tbl = (
+        meta_tbl.loc[:, ['sample', 'Sex']]
+        .rename(columns={'Sex': 'meta_sex'})
+        .merge(
+            sex_assign_exp_tbl.loc[:, ['sample', 'Sex_exp']],
+            on='sample',
+            how='left'
+        )
+        .merge(
+            sex_assign_geno_tbl.loc[:, ['sample', 'sex_geno']],
+            on='sample',
+            how='left'
+        )
+        .assign(
+            # Count 'F' and 'M' occurrences across meta_sex, Sex_exp, sex_geno
+            f_count=lambda df: df[['meta_sex', 'Sex_exp', 'sex_geno']].eq('F').sum(axis=1, skipna=True),
+            m_count=lambda df: df[['meta_sex', 'Sex_exp', 'sex_geno']].eq('M').sum(axis=1, skipna=True),
+            # Determine sex_final based on counts
+            sex_final=lambda df: np.select(
+                [
+                    (df['f_count'] == 3) | ((df['f_count'] == 2) & (df['m_count'] <= 1)),
+                    (df['m_count'] == 3) | ((df['m_count'] == 2) & (df['f_count'] <= 1))
+                ],
+                ['F', 'M'],
+                default='A'
+            )
+        )
+        .assign(
+            # Assign numeric codes: F=2, M=1, A=0
+            sex_code=lambda df: np.select(
+                [df['sex_final'] == 'F', df['sex_final'] == 'M', df['sex_final'] == 'A'],
+                [2, 1, 0],
+                default=0
+            )
+        )
+    )
+
+    # Display the final table
+    logger.info(f"Final sex assignment table dimensions: {sex_assign_final_tbl.shape}")
+    print(sex_assign_final_tbl)
+
+    return meta_tbl, sex_assign_final_tbl
+
+
+def add_sample_metadata(adata, sex_assign_final_tbl, meta_tbl, metadata_tsv):
+    """
+    Adds PCW from meta_tbl to the per-sample sex table, merges sex_final, sex_code and
+    PCW into adata.obs by sample (PCW missing -> 'unknown', categorical) and writes the
+    per-sample table to metadata_tsv. adata.obs is replaced by the merged table, so its
+    index becomes 0..n-1. Returns the per-sample table.
+    """
+    # Step 5: Merge PCW from meta_tbl
+    sex_assign_final_tbl = sex_assign_final_tbl.merge(
+        meta_tbl.loc[:, ['sample', 'PCW']],
+        on='sample',
+        how='left',
+        validate='many_to_one'
+    )
+
+    # Verify sex_assign_final_tbl
+    print("sex_assign_final_tbl columns:", sex_assign_final_tbl.columns)
+    print(sex_assign_final_tbl[['sample', 'sex_final', 'PCW']].head())
+    print("sex_assign_final_tbl PCW dtype:", sex_assign_final_tbl['PCW'].dtype)
+
+    # Step 6: Add sex_final, sex_code, and PCW to adata.obs
+    if 'sample' not in adata.obs.columns:
+        raise ValueError("adata.obs must contain a 'sample' column")
+
+    # Ensure sample values are consistent
+    adata.obs['sample'] = adata.obs['sample'].str.strip()
+    sex_assign_final_tbl['sample'] = sex_assign_final_tbl['sample'].str.strip()
+
+    # Merge selected columns into adata.obs
+    print("Before merge, adata.obs columns:", adata.obs.columns)
+    adata.obs = adata.obs.merge(
+        sex_assign_final_tbl.loc[:, ['sample', 'sex_final', 'sex_code', 'PCW']],
+        on='sample',
+        how='left',
+        validate='many_to_one'
+    )
+
+    # Convert PCW to categorical for Scanpy
+    adata.obs['PCW'] = adata.obs['PCW'].fillna('unknown').astype('category')
+
+    # Display the final table and updated adata.obs
+    print("After merge, adata.obs columns:", adata.obs.columns)
+    print(adata.obs[['sample', 'sex_final', 'PCW']].head())
+    print("Missing values in adata.obs:", adata.obs[['sex_final', 'PCW']].isna().sum())
+    print("adata.obs PCW dtype:", adata.obs['PCW'].dtype)
+
+    # Save the final table to a TSV file
+    os.makedirs(os.path.dirname(metadata_tsv) or '.', exist_ok=True)
+    sex_assign_final_tbl.to_csv(metadata_tsv, sep='\t', index=False)
+
+    return sex_assign_final_tbl
+
+
+def qc_fail_summary(categories):
+    """
+    One row per sample listing every QC category it is in (comma-separated), from a
+    dict of category name -> list of sample IDs.
+    """
+    records = []
+    for reason, sample_list in categories.items():
+        for s in sample_list:
+            records.append({"sample": s, "reason": reason})
+
+    fail_df = pd.DataFrame(records)
+
+    # Aggregate reasons per sample
+    summary_df = fail_df.groupby("sample")["reason"].apply(list).reset_index()
+    summary_df["reason"] = summary_df["reason"].apply(lambda x: ", ".join(x))
+    return summary_df

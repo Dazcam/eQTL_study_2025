@@ -3,6 +3,7 @@ import os
 
 ##  Settings  ------------------------------------------------------------------------------
 SCP = config["scanpy"]
+SCP_PLATES = list(config["fastq"])  # all plates; config plate is the 01 run list
 
 
 ##  Rules  ---------------------------------------------------------------------------------
@@ -28,19 +29,27 @@ rule scanpy_qc:
         """
 
 rule scanpy_clustering:
-    input:   html = expand(SCP["qc"]["output"], plate = config['plate']),
+    input:   qc = expand(SCP["qc"]["h5ad"], plate = SCP_PLATES),
+             meta = SCP["clustering"]["meta_xlsx"],
+             sexcheck = config["geno_pre_impute"]["genotype-qc2hrc"]["sexcheck"],
              nb = SCP["clustering"]["script"]
-    output:  SCP["clustering"]["output"]
+    output:  html = SCP["clustering"]["output"],
+             h5ad = SCP["clustering"]["h5ad"],
+             sex_csv = SCP["clustering"]["sex_csv"],
+             metadata = SCP["metadata_per_sample"]
     conda:   conda_env(SCP["env"])
     resources: threads = 16, mem_mb = 380000, time="3-0:00:00"
-    params:  nb_out = SCP["clustering"]["nb_out"],
+    params:  qc_h5ads = lambda w, input: ",".join(input.qc),
+             nb_out = SCP["clustering"]["nb_out"],
              html_out = SCP["clustering"]["html_out"]
     benchmark: SCP["clustering"]["benchmark"]
     message: "Running Scanpy clustering in Jupyter notebook and producing HTML output"
     log:     SCP["clustering"]["log"]
     shell:
-             "papermill {input.nb} {params.nb_out} -p plate clustering >> {log} 2>&1 && "
-             "jupyter nbconvert --to html {params.nb_out} --output {params.html_out} >> {log} 2>&1"
+        """
+        papermill {input.nb} {params.nb_out} --log-output -p qc_h5ads {params.qc_h5ads} -p meta_xlsx {input.meta:q} -p sexcheck {input.sexcheck} -p sex_csv {output.sex_csv} -p metadata_tsv {output.metadata} -p out_h5ad {output.h5ad} > {log} 2>&1 &&
+        jupyter nbconvert --to html {params.nb_out} --output {params.html_out} >> {log} 2>&1
+        """
 
 rule scanpy_clustering2:
     input:   html = SCP["clustering"]["output"],
@@ -155,7 +164,7 @@ rule scanpy_lisi:
 
 ##  Final outputs, collected by rule all in the Snakefile  ---------------------------------
 TARGETS = globals().setdefault("TARGETS", {})
-TARGETS["02scanpy"] = [expand(rules.scanpy_qc.output.html, plate = config["plate"]),
+TARGETS["02scanpy"] = [expand(rules.scanpy_qc.output.html, plate = SCP_PLATES),
                        rules.scanpy_annotation.output,
                        rules.scanpy_extra.output,
                        rules.scanpy_pseudobulk.output,
