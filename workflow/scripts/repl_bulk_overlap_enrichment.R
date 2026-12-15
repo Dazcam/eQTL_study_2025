@@ -19,9 +19,8 @@
 #            - Coverage: share of the cell type's eGenes in the background (i.e.
 #              tested in bulk at that level)
 #            - 2 x 2 table over the background: fetal eGene (yes/no) x bulk hit
-#              (yes/no); one-sided Fisher's exact test (hypergeometric, greater),
-#              odds ratio and 95% CI from the two-sided test; BH across cell types
-#              within each level
+#              (yes/no); two-sided Fisher's exact test (odds ratio, 95% CI and
+#              p-value); BH across cell types within each level
 #
 # Inputs:    perm_files           tensorQTL permutation output per cell type
 #            egenes_per_celltype  extract_unique_egenes output
@@ -101,7 +100,7 @@ test_enrichment <- function(sc_tested, sc_egenes, bulk_tested, bulk_hits) {
   N <- length(background)
   tbl <- matrix(c(k, n - k, K - k, N - n - K + k), nrow = 2,
                 dimnames = list(egene = c("yes", "no"), bulk_hit = c("yes", "no")))
-  two_sided <- fisher.test(tbl)
+  test <- fisher.test(tbl)
   tibble(
     n_background       = N,
     n_egenes           = n,
@@ -111,10 +110,10 @@ test_enrichment <- function(sc_tested, sc_egenes, bulk_tested, bulk_hits) {
     prop_background_hit = K / N,
     expected_overlap   = n * K / N,
     fold_enrichment    = k / (n * K / N),
-    odds_ratio         = unname(two_sided$estimate),
-    or_ci_low          = two_sided$conf.int[1],
-    or_ci_high         = two_sided$conf.int[2],
-    p_value            = fisher.test(tbl, alternative = "greater")$p.value
+    odds_ratio         = unname(test$estimate),
+    or_ci_low          = test$conf.int[1],
+    or_ci_high         = test$conf.int[2],
+    p_value            = test$p.value
   )
 }
 

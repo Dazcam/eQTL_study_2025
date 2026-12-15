@@ -22,6 +22,7 @@
 #              B, at least one transcript of the gene in the all-transcript file
 #              (same lists as the 08 bulk_enrichment test)
 #            - Overlapping eGenes count as tested (logged if a list disagrees)
+#            - Counting and plotting shared with the 08 report (functions.R)
 #            A: gene-level bulk eQTL overlap
 #            B: transcript-level bulk eQTL overlap
 #            - Keeps only cell types in config['cell_types']
@@ -55,9 +56,8 @@ message("\n\nPlotting bulk eGene overlaps ...")
 
 ##  Load packages, functions and variables  -------------------------------------------
 library(tidyverse)
-library(cowplot)
 
-# Load functions (relabel_cell_types, cell_type_levels)
+# Load functions (join_bulk_overlap, count_bulk_overlap, plot_bulk_overlap)
 source(file.path(snakemake@scriptdir, "functions.R"))
 
 # Input and output paths
@@ -81,30 +81,6 @@ tibble(
   knitr::kable(format = "simple") |>
   cat(sep = "\n")
 message("============================\n")
-
-# Custom colour palette: identical to the LDSR figure so cell types share colours
-# across every manuscript figure
-custom_palette <- c(
-  'Glu-A'               = '#4363d8',
-  'Glu-B'               = '#00B6EB',
-  'NPC'                 = '#FF5959',
-  'GABA'                = '#3CBB75FF',
-  'Endo-Peri'           = '#B200ED',
-  'MG'                  = '#F58231',
-  'OPC'                 = '#FDE725FF',
-  'Trajectory-to-Glu-A' = '#E91E8C',
-  'Trajectory-to-Glu-B' = '#2F4F4F'
-)
-
-# Fill for eGenes not tested in bulk (top of each bar)
-not_tested_fill <- "grey60"
-
-# Dependency-free lighten (base R), avoids needing colorspace for one plot
-lighten_colour <- function(hex, amount = 0.55) {
-  rgb_mat   <- col2rgb(hex)
-  rgb_light <- rgb_mat + (255 - rgb_mat) * amount
-  rgb(rgb_light[1, ], rgb_light[2, ], rgb_light[3, ], maxColorValue = 255)
-}
 
 ## Read, filter and join  ---------------------------------------------------------------
 # egenes_per_celltype: one row per (cell_type, eGene)
@@ -141,11 +117,7 @@ if (nrow(egenes_per_celltype) == 0) {
        "Check the cell_types param is passed and that names match the eGene file.")
 }
 
-joined <- egenes_per_celltype |>
-  left_join(overlap, by = "phenotype_id") |>
-  mutate(gene_id               = sub("\\..*$", "", phenotype_id),
-         tested_gene_bulk       = gene_id %in% bulk_tested_gene,
-         tested_transcript_bulk = gene_id %in% bulk_tested_tx)
+joined <- join_bulk_overlap(egenes_per_celltype, overlap, bulk_tested_gene, bulk_tested_tx)
 
 n_unmatched <- sum(is.na(joined$in_gene_bulk))
 if (n_unmatched > 0) {
@@ -161,115 +133,17 @@ n_sig_not_tested_tx   <- joined |> filter(in_transcript_bulk %in% TRUE, !tested_
 message("Unique eGenes significant in bulk but not in the tested list (counted as tested): ",
         "gene level ", n_sig_not_tested_gene, ", transcript level ", n_sig_not_tested_tx)
 
-celltype_overlap <- joined |>
-  group_by(cell_type, level) |>
-  summarise(
-    n_egenes                  = n_distinct(phenotype_id),
-    n_gene_bulk_overlap       = sum(in_gene_bulk, na.rm = TRUE),
-    n_transcript_bulk_overlap = sum(in_transcript_bulk, na.rm = TRUE),
-    n_gene_bulk_tested        = sum(tested_gene_bulk | in_gene_bulk %in% TRUE),
-    n_transcript_bulk_tested  = sum(tested_transcript_bulk | in_transcript_bulk %in% TRUE),
-    .groups = "drop"
-  ) |>
-  mutate(cell_type = relabel_cell_types(cell_type, manuscript_labels))
+celltype_overlap <- count_bulk_overlap(joined)
 
 message("\neGene counts per cell type:")
-celltype_overlap |> knitr::kable(format = "simple", align = "l") |> cat(sep = "\n")
+celltype_overlap |>
+  mutate(cell_type = relabel_cell_types(cell_type, manuscript_labels)) |>
+  knitr::kable(format = "simple", align = "l") |>
+  cat(sep = "\n")
 
-## Colour groups and x-axis order  ------------------------------------------------------
-# Trajectory check comes first, since "NPC-to-Glu-A-Bin1" contains "Glu-A" and "NPC"
-celltype_overlap <- celltype_overlap |>
-  mutate(
-    is_trajectory = str_detect(cell_type, "-to-"),
-    main_type = case_when(
-      is_trajectory & str_detect(cell_type, "to-Glu-A") ~ "Trajectory-to-Glu-A",
-      is_trajectory & str_detect(cell_type, "to-Glu-B") ~ "Trajectory-to-Glu-B",
-      str_detect(cell_type, "Glu-A")     ~ "Glu-A",
-      str_detect(cell_type, "Glu-B")     ~ "Glu-B",
-      str_detect(cell_type, "GABA")      ~ "GABA",
-      str_detect(cell_type, "NPC")       ~ "NPC",
-      str_detect(cell_type, "OPC")       ~ "OPC",
-      str_detect(cell_type, "MG")        ~ "MG",
-      str_detect(cell_type, "Endo-Peri") ~ "Endo-Peri",
-      TRUE ~ cell_type
-    )
-  )
-
-# Three level blocks (L1, L2, pseudotime), each in config cell_types order
-cell_order <- cell_type_levels(celltype_overlap$cell_type, cell_types, manuscript_labels, layout = "level")
-
-celltype_overlap <- celltype_overlap |>
-  mutate(cell_type = factor(cell_type, levels = cell_order))
-
-# x position: 1 unit between bars, plus block_gap units at the two level
-# boundaries (L1 -> L2, L2 -> pseudotime) only
-block_gap <- 1
-block_order <- celltype_overlap |>
-  distinct(cell_type, level) |>
-  mutate(level = factor(level, levels = c("L1", "L2", "pseudotime"))) |>
-  arrange(level, cell_type) |>
-  mutate(
-    block_change = level != lag(level, default = first(level)),
-    x_pos        = row_number() + cumsum(block_change) * block_gap
-  )
-
-celltype_overlap <- celltype_overlap |>
-  left_join(block_order |> dplyr::select(cell_type, x_pos), by = "cell_type")
-
-## Plots  -------------------------------------------------------------------------------
-# Broadly matches the LDSR figure's base_theme; no plot titles
-base_theme <- theme_minimal(base_size = 12) +
-  theme(
-    axis.text.y        = element_text(size = 10),
-    axis.text.x        = element_text(angle = 45, hjust = 1, size = 10),
-    panel.grid.major.x = element_blank(),
-    panel.grid.minor   = element_blank(),
-    strip.text         = element_text(face = "bold"),
-    legend.position    = "none",
-    plot.title         = element_blank(),
-    plot.margin        = margin(t = 18, r = 6, b = 6, l = 6)
-  )
-
-bar_width <- 0.9
-
-# Three solid bar layers, each shorter one drawn over the last so they read as
-# stacked parts of one bar: total eGenes (grey = not tested in bulk), tested in
-# bulk (cell type colour) and significant in bulk (light)
-plot_overlap_bar <- function(dat, overlap_col, tested_col) {
-  dat <- dat |> rename(overlap_n = all_of(overlap_col), tested_n = all_of(tested_col))
-  light_fill <- lighten_colour(custom_palette[as.character(dat$main_type)], amount = 0.55)
-
-  ggplot(dat, aes(x = x_pos)) +
-    geom_col(aes(y = n_egenes), fill = not_tested_fill, width = bar_width, colour = "black") +
-    geom_col(aes(y = tested_n, fill = main_type), width = bar_width, colour = "black") +
-    geom_col(aes(y = overlap_n), fill = light_fill, width = bar_width, colour = "black") +
-    geom_text(aes(y = tested_n, label = tested_n), vjust = -0.6, size = 2.3) +
-    geom_text(aes(y = overlap_n, label = overlap_n), vjust = -0.6, size = 2.3, colour = "grey20") +
-    scale_x_continuous(breaks = block_order$x_pos, labels = block_order$cell_type) +
-    scale_y_continuous(expand = expansion(mult = c(0, 0.08))) +
-    scale_fill_manual(values = custom_palette, name = "Cell Type") +
-    base_theme +
-    labs(x = NULL, y = "eGenes")
-}
-
-plot_A <- plot_overlap_bar(celltype_overlap, "n_gene_bulk_overlap",
-                           "n_gene_bulk_tested")                            # gene-level
-plot_B <- plot_overlap_bar(celltype_overlap, "n_transcript_bulk_overlap",
-                           "n_transcript_bulk_tested")                      # transcript-level
-
-# Single column, A above B; labels sit in the top margin reserved by plot.margin
-final_plot <- plot_grid(
-  plot_A, plot_B,
-  labels     = c("A", "B"),
-  label_size = 20,
-  label_x    = 0,
-  label_y    = 1,
-  hjust      = -0.3,
-  vjust      = 1.1,
-  ncol       = 1,
-  align      = "v"
-) +
-  theme(plot.margin = margin(t = 10, r = 10, b = 10, l = 10))
+## Plot  --------------------------------------------------------------------------------
+# Shared with the 08 replication_bulk report (functions.R)
+final_plot <- plot_bulk_overlap(celltype_overlap, cell_types, manuscript_labels)
 
 ## Save  --------------------------------------------------------------------------------
 message("\nWriting: ", out_file)

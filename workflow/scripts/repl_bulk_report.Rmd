@@ -10,6 +10,9 @@ params:
   overlap: null
   isoform_summary: null
   enrichment: null
+  bulk_tested_gene: null
+  bulk_tested_tx: null
+  cell_types: null
   eqtl_fdr: null
   nominal_threshold: null
   benchmarks: null
@@ -26,6 +29,29 @@ egenes_per_celltype_file <- params$egenes_per_celltype
 overlap_file             <- params$overlap
 isoform_summary_file     <- params$isoform_summary
 enrichment_file          <- params$enrichment
+bulk_tested_gene_file    <- params$bulk_tested_gene
+bulk_tested_tx_file      <- params$bulk_tested_tx
+cell_types               <- strsplit(params$cell_types, ",")[[1]]
+
+# Shared with 17 bulk_egene_overlaps_fig (join_bulk_overlap, count_bulk_overlap,
+# plot_bulk_overlap), so the report figure matches Supp Fig 9
+source(file.path(dirname(knitr::current_input(dir = TRUE)), "functions.R"))
+
+# Compact gt style for the report tables: small font, full width, no scrolling
+compact_gt <- function(x) {
+  x |>
+    tab_options(table.width = pct(100),
+                table.font.size = px(11),
+                heading.title.font.size = px(13),
+                heading.subtitle.font.size = px(11),
+                column_labels.font.size = px(11),
+                column_labels.font.weight = "bold",
+                row_group.font.size = px(11),
+                row_group.font.weight = "bold",
+                data_row.padding = px(2),
+                row_group.padding = px(2),
+                container.overflow.x = FALSE)
+}
 
 # Benchmark files of the current rules, passed by the rule as rule=path pairs
 benchmark_pairs <- strsplit(params$benchmarks, ",")[[1]]
@@ -57,159 +83,33 @@ bulk eQTL is [O'Brien et al. (2018), DOI: 10.1186/s13059-018-1567-1](https://doi
 ***
 
 ```{r load-and-join, echo = FALSE, message = FALSE, warning = FALSE}
-# egenes_per_celltype: one row per (cell_type, eGene) -- which cell type(s)
-# each eGene was significant in.
-# overlap: one row per unique eGene ACROSS all cell types -- whether it's
-# gene-/transcript-bulk significant, no cell_type column at all.
-# Joined here (not a separate pipeline rule -- both inputs are already
-# tracked outputs, and this is a plain join + group_by/summarise, the same
-# complexity as the summary tables below).
-egenes_per_celltype <- read_tsv(egenes_per_celltype_file, show_col_types = FALSE)
+egenes_per_celltype <- read_tsv(egenes_per_celltype_file, show_col_types = FALSE) |>
+  filter(cell_type %in% cell_types)
 overlap             <- read_tsv(overlap_file, show_col_types = FALSE)
 
-joined <- egenes_per_celltype |>
-  left_join(overlap, by = "phenotype_id")
+joined <- join_bulk_overlap(egenes_per_celltype, overlap,
+                            read_lines(bulk_tested_gene_file), read_lines(bulk_tested_tx_file))
 
 n_unmatched <- sum(is.na(joined$in_gene_bulk))
 if (n_unmatched > 0) {
-  warning(n_unmatched, " (cell_type, phenotype_id) rows had no matching overlap record -- ",
+  warning(n_unmatched, " (cell_type, phenotype_id) rows had no matching overlap record; ",
           "check egenes_per_celltype and overlap came from the same extract_unique_egenes run.")
 }
 
-celltype_overlap <- joined |>
-  group_by(cell_type, level) |>
-  summarise(
-    n_egenes                  = n_distinct(phenotype_id),
-    n_gene_bulk_overlap       = sum(in_gene_bulk, na.rm = TRUE),
-    n_transcript_bulk_overlap = sum(in_transcript_bulk, na.rm = TRUE),
-    .groups = "drop"
-  )
-
-# --- Custom colour palette -- identical to the LDSR report's, so cell types
-# read the same colour across every report in this project.
-custom_palette <- c(
-  'Glu-UL' = '#4363d8',
-  'Glu-DL' = '#00B6EB',
-  'NPC' = '#FF5959',
-  'GABA' = '#3CBB75FF',
-  'Endo-Peri' = '#B200ED',
-  'MG' = '#F58231',
-  'OPC' = '#FDE725FF',
-  'Trajectory-to-Glu-UL' = '#E91E8C'
-)
-
-# Dependency-free lighten (base R col2rgb/rgb) -- avoids requiring the
-# colorspace package just for this one report.
-lighten_colour <- function(hex, amount = 0.55) {
-  rgb_mat <- col2rgb(hex)
-  rgb_light <- rgb_mat + (255 - rgb_mat) * amount
-  rgb(rgb_light[1, ], rgb_light[2, ], rgb_light[3, ], maxColorValue = 255)
-}
-
-# --- Family / trajectory detection, matching the LDSR report's logic exactly
-# (trajectory check BEFORE the family cascade, since "NPC-to-Glu-UL-Q4-Bin1"
-# contains "Glu-UL" as a substring and would otherwise be mis-classified).
-celltype_overlap <- celltype_overlap |>
-  mutate(
-    is_trajectory = str_detect(cell_type, "-to-"),
-    main_type = case_when(
-      is_trajectory & str_detect(cell_type, "to-Glu-UL") ~ "Trajectory-to-Glu-UL",
-      str_detect(cell_type, "Glu-UL") ~ "Glu-UL",
-      str_detect(cell_type, "Glu-DL") ~ "Glu-DL",
-      str_detect(cell_type, "GABA") ~ "GABA",
-      str_detect(cell_type, "NPC") ~ "NPC",
-      str_detect(cell_type, "OPC") ~ "OPC",
-      str_detect(cell_type, "MG") ~ "MG",
-      str_detect(cell_type, "Endo-Peri") ~ "Endo-Peri",
-      TRUE ~ cell_type
-    )
-  )
-
-# --- x-axis order: 3 LEVEL blocks (L1, L2, pseudotime), family order within
-# each block (not family-interleaved across the whole axis).
-l1_order <- c("Glu-UL", "Glu-DL", "GABA", "NPC", "Endo-Peri", "MG", "OPC")
-l2_order <- c("Glu-UL-0", "Glu-UL-1", "Glu-UL-2",
-              "Glu-DL-0", "Glu-DL-1", "Glu-DL-2",
-              "GABA-0", "GABA-1", "GABA-2",
-              "NPC-0", "NPC-1", "NPC-2")
-pt_order <- sort(grep("^NPC-to-", celltype_overlap$cell_type, value = TRUE))
-
-cell_order <- c(l1_order, l2_order, pt_order)
-cell_order <- cell_order[cell_order %in% celltype_overlap$cell_type]
-
-celltype_overlap <- celltype_overlap |>
-  mutate(cell_type = factor(cell_type, levels = cell_order))
-
-# x position: sequential within a block, with a gap ONLY at the 2 block
-# boundaries (L1->L2, L2->pseudotime) -- not at every family transition.
-block_order <- celltype_overlap |>
-  arrange(cell_type) |>
-  distinct(cell_type, level) |>
-  mutate(level = factor(level, levels = c("L1", "L2", "pseudotime"))) |>
-  arrange(level, cell_type) |>
-  mutate(
-    block_change = level != lag(level, default = first(level)),
-    x_pos = row_number() + cumsum(block_change) * 2
-  )
-
-celltype_overlap <- celltype_overlap |>
-  left_join(block_order |> select(cell_type, x_pos), by = "cell_type")
-
-# Two SOLID bar layers, dark drawn first, light drawn second on top (light
-# bar is shorter, so it renders as the bottom portion of the same bar) --
-# both with black outlines. Theme styling lifted from the LDSR report's plot.
-bar_width <- 0.8
-
-plot_overlap_bar <- function(dat, overlap_col, title) {
-  dat <- dat |> rename(overlap_n = all_of(overlap_col))
-  light_fill <- lighten_colour(custom_palette[as.character(dat$main_type)], amount = 0.55)
-
-  ggplot(dat, aes(x = x_pos)) +
-    geom_col(aes(y = n_egenes, fill = main_type), width = bar_width, colour = "black") +
-    geom_col(aes(y = overlap_n), fill = light_fill, width = bar_width, colour = "black") +
-    geom_text(aes(y = n_egenes, label = n_egenes), vjust = -0.6, size = 3) +
-    geom_text(aes(y = overlap_n, label = overlap_n), vjust = -0.6, size = 2.8, colour = "grey20") +
-    scale_x_continuous(breaks = block_order$x_pos, labels = block_order$cell_type) +
-    scale_y_continuous(expand = expansion(mult = c(0, 0.08))) +
-    scale_fill_manual(values = custom_palette, name = "Cell Type") +
-    theme_minimal(base_size = 12) +
-    theme(
-      axis.text.y = element_text(size = 10),
-      axis.text.x = element_text(angle = 45, hjust = 1, size = 10),
-      panel.grid.major.x = element_blank(),
-      panel.grid.minor = element_blank(),
-      panel.spacing = unit(1.2, "lines"),
-      strip.text = element_text(face = "bold"),
-      legend.position = "none"
-    ) +
-    labs(x = NULL, y = "eGenes", title = title)
-}
+celltype_overlap <- count_bulk_overlap(joined)
 ```
 
-***
+#### Overlap figure
 
-#### Gene-level overlap
+Same plot as Supp Fig 9 (pipeline cell type names). Per bar:
 
-Dark bar: total unique eGenes per cell type. Light overlay: of those, how
-many also significant in O'Brien et al. 2018's gene-level bulk analysis
-(TblS2).
++ Light (bottom): significant in O'Brien 2018 bulk (A: TblS2 eGenes; B: genes with >= 1 TblS3 eTranscript)
++ Colour (middle): tested in bulk, not significant
++ Grey (top): not tested in bulk
++ Labels: eGenes tested in bulk; eGenes significant in bulk
 
-```{r gene-bulk-plot, echo = FALSE, message = FALSE, warning = FALSE, fig.width=14, fig.height=6}
-plot_overlap_bar(celltype_overlap, "n_gene_bulk_overlap",
-                  "Fetal eGenes overlapping O'Brien gene-level bulk eQTL")
-```
-
-***
-
-#### Transcript-level overlap
-
-Dark bar: total unique eGenes per cell type. Light overlay: of those, how
-many also significant (gene-deduplicated) in O'Brien et al. 2018's
-transcript-level bulk analysis (TblS3).
-
-```{r transcript-bulk-plot, echo = FALSE, message = FALSE, warning = FALSE, fig.width=14, fig.height=6}
-plot_overlap_bar(celltype_overlap, "n_transcript_bulk_overlap",
-                  "Fetal eGenes overlapping O'Brien transcript-level bulk eQTL")
+```{r bulk-overlap-plot, echo = FALSE, message = FALSE, warning = FALSE, fig.width = 8, fig.height = 10}
+plot_bulk_overlap(celltype_overlap, cell_types)
 ```
 
 ***
@@ -226,7 +126,8 @@ tibble(
         sum(overlap$in_gene_bulk & overlap$in_transcript_bulk))
 ) |>
   gt() |>
-  tab_header(title = "O'Brien 2018 bulk overlap summary")
+  tab_header(title = "O'Brien 2018 bulk overlap summary") |>
+  compact_gt()
 ```
 
 ***
@@ -246,7 +147,8 @@ isoform_summary |>
   arrange(desc(N)) |>
   gt() |>
   tab_header(title = "Isoform pattern classification",
-             subtitle = "Fetal eGene x eSNP pairs vs O'Brien transcript-level bulk eQTL")
+             subtitle = "Fetal eGene x eSNP pairs vs O'Brien transcript-level bulk eQTL") |>
+  compact_gt()
 ```
 
 ***
@@ -255,14 +157,15 @@ isoform_summary |>
 
 ***
 
-Per cell type and bulk level, fetal eGenes were tested for enrichment among O'Brien
-2018 bulk hits: TblS2 eGenes (gene level), or genes with at least one significant
-transcript in TblS3 (transcript level). The background is genes tested in that cell
-type (tensorQTL permutation output) and in bulk at that level (any SNP; gene level
-from the all-tests gene file, transcript level from the all-tests transcript file
-mapped to genes with the Ensembl GTF). One-sided Fisher's exact test
-(hypergeometric) on eGene (yes/no) x bulk hit (yes/no); odds ratio and 95% CI from
-the two-sided test; BH across cell types within each level.
+Two-sided Fisher's exact test of fetal eGenes for enrichment among O'Brien 2018 bulk
+hits: eGene (yes/no) x bulk hit (yes/no). Inputs per cell type:
+
++ Fetal eGenes: qval < `r params$eqtl_fdr` (tensorQTL permutation output)
++ Gene level: O'Brien eGenes (TblS2)
++ Transcript level: genes with >= 1 O'Brien eTranscript (TblS3)
++ Background: genes tested in that cell type and in bulk at that level
+
+Odds ratio, 95% CI and p-value from the same test; BH across cell types within each level.
 
 ***
 
@@ -294,7 +197,8 @@ enrichment |>
   select(Measure, `Gene level` = gene, `Transcript level` = transcript) |>
   gt() |>
   tab_header(title = "Enrichment of fetal eGenes among O'Brien 2018 bulk hits",
-             subtitle = "Ranges across cell types")
+             subtitle = "Ranges across cell types") |>
+  compact_gt()
 
 or_compare <- enrichment |>
   select(cell_type, bulk_level, odds_ratio) |>
@@ -306,29 +210,45 @@ Cell types with a lower odds ratio at transcript level than at gene level:
 
 ***
 
-#### Per cell type
+#### Per cell type: gene level
 
-```{r enrichment-table, echo = FALSE, message = FALSE, warning = FALSE}
-enrichment |>
-  mutate(level = factor(level, levels = c("L1", "L2", "pseudotime")),
-         bulk_level = str_to_sentence(bulk_level),
-         or_ci = sprintf("%.1f (%.1f to %.1f)", odds_ratio, or_ci_low, or_ci_high)) |>
-  arrange(level, bulk_level) |>
-  select(level, bulk_level, cell_type, n_egenes_total, prop_egenes_tested_bulk,
-         n_background, n_egenes, n_bulk_hits, n_overlap, prop_egenes_hit,
-         prop_background_hit, fold_enrichment, or_ci, p_bh) |>
-  gt(groupname_col = c("level", "bulk_level")) |>
-  fmt_percent(columns = c(prop_egenes_tested_bulk, prop_egenes_hit, prop_background_hit),
-              decimals = 1) |>
-  fmt_number(columns = fold_enrichment, decimals = 2) |>
-  fmt_scientific(columns = p_bh, decimals = 1) |>
-  cols_label(cell_type = "Cell type", n_egenes_total = "eGenes",
-             prop_egenes_tested_bulk = "Tested in bulk", n_background = "Background",
-             n_egenes = "eGenes in background", n_bulk_hits = "Bulk hits in background",
-             n_overlap = "Overlap", prop_egenes_hit = "eGenes hit",
-             prop_background_hit = "Background hit", fold_enrichment = "Fold enrichment",
-             or_ci = "Odds ratio (95% CI)", p_bh = "FDR (BH)") |>
-  tab_header(title = "Enrichment per cell type and bulk level")
+```{r enrichment-functions, echo = FALSE, message = FALSE, warning = FALSE}
+enrichment_table <- function(dat, level_label) {
+  dat |>
+    mutate(level = factor(level, levels = c("L1", "L2", "pseudotime")),
+           or_ci = sprintf("%.1f (%.1f-%.1f)", odds_ratio, or_ci_low, or_ci_high)) |>
+    arrange(level) |>
+    select(level, cell_type, n_egenes_total, prop_egenes_tested_bulk, n_background,
+           n_egenes, n_bulk_hits, n_overlap, prop_egenes_hit, prop_background_hit,
+           fold_enrichment, or_ci, p_bh) |>
+    gt(groupname_col = "level") |>
+    fmt_percent(columns = c(prop_egenes_tested_bulk, prop_egenes_hit, prop_background_hit),
+                decimals = 1) |>
+    fmt_number(columns = fold_enrichment, decimals = 2) |>
+    fmt_scientific(columns = p_bh, decimals = 1) |>
+    cols_label(cell_type = "Cell type", n_egenes_total = "eGenes",
+               prop_egenes_tested_bulk = "Tested in bulk", n_background = "Background",
+               n_egenes = "eGenes tested", n_bulk_hits = "Bulk hits",
+               n_overlap = "Overlap", prop_egenes_hit = "eGene hit rate",
+               prop_background_hit = "Background hit rate", fold_enrichment = "Fold",
+               or_ci = "OR (95% CI)", p_bh = "FDR") |>
+    cols_align(align = "right", columns = -cell_type) |>
+    tab_header(title = paste("Enrichment per cell type:", level_label)) |>
+    compact_gt()
+}
+```
+
+```{r enrichment-table-gene, echo = FALSE, message = FALSE, warning = FALSE}
+enrichment |> filter(bulk_level == "gene") |> enrichment_table("gene level (TblS2)")
+```
+
+***
+
+#### Per cell type: transcript level
+
+```{r enrichment-table-transcript, echo = FALSE, message = FALSE, warning = FALSE}
+enrichment |> filter(bulk_level == "transcript") |>
+  enrichment_table("transcript level (TblS3)")
 ```
 
 ***
@@ -353,7 +273,8 @@ tibble(
                       n_distinct(egenes_per_celltype$cell_type[egenes_per_celltype$level == "L2"]),
                       n_distinct(egenes_per_celltype$cell_type[egenes_per_celltype$level == "pseudotime"])))) |>
   gt() |>
-  tab_header(title = "Settings")
+  tab_header(title = "Settings") |>
+  compact_gt()
 ```
 
 ***

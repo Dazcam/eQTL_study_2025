@@ -109,12 +109,17 @@ rule repl_bulk_report:
             overlap             = rules.overlap_obrien.output[0],
             isoform_summary     = rules.isoform_eqtl_comparison.output.summary,
             enrichment          = rules.bulk_enrichment.output[0],
+            bulk_tested_gene    = rules.bulk_tested_genes.output.gene,
+            bulk_tested_tx      = rules.bulk_tested_genes.output.transcript,
             rmd_script          = RB["report"]["script"]
     output: RB["report"]["html"]
     params: egenes_per_celltype = lambda wc, input: "../" + input.egenes_per_celltype,
             overlap             = lambda wc, input: "../" + input.overlap,
             isoform_summary     = lambda wc, input: "../" + input.isoform_summary,
             enrichment          = lambda wc, input: "../" + input.enrichment,
+            bulk_tested_gene    = lambda wc, input: "../" + input.bulk_tested_gene,
+            bulk_tested_tx      = lambda wc, input: "../" + input.bulk_tested_tx,
+            cell_types          = ",".join(config["cell_types"]),
             eqtl_fdr            = config["eqtl_fdr"],
             nominal_threshold   = RB["isoform_eqtl"]["nominal_threshold"],
             benchmarks          = ",".join(f"{rule}=../{path}" for rule, path in REPL_BULK_BENCHMARKS),
@@ -131,6 +136,9 @@ rule repl_bulk_report:
                           overlap = '{params.overlap}', \
                           isoform_summary = '{params.isoform_summary}', \
                           enrichment = '{params.enrichment}', \
+                          bulk_tested_gene = '{params.bulk_tested_gene}', \
+                          bulk_tested_tx = '{params.bulk_tested_tx}', \
+                          cell_types = '{params.cell_types}', \
                           eqtl_fdr = '{params.eqtl_fdr}', \
                           nominal_threshold = '{params.nominal_threshold}', \
                           benchmarks = '{params.benchmarks}'))" > {log} 2>&1
