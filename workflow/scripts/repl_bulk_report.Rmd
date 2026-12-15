@@ -9,7 +9,7 @@ params:
   egenes_per_celltype: null
   overlap: null
   isoform_summary: null
-  tested_in_bulk: null
+  enrichment: null
   eqtl_fdr: null
   nominal_threshold: null
   benchmarks: null
@@ -25,7 +25,7 @@ library(cowplot)
 egenes_per_celltype_file <- params$egenes_per_celltype
 overlap_file             <- params$overlap
 isoform_summary_file     <- params$isoform_summary
-tested_in_bulk_file      <- params$tested_in_bulk
+enrichment_file          <- params$enrichment
 
 # Benchmark files of the current rules, passed by the rule as rule=path pairs
 benchmark_pairs <- strsplit(params$benchmarks, ",")[[1]]
@@ -46,7 +46,9 @@ bulk eQTL is [O'Brien et al. (2018), DOI: 10.1186/s13059-018-1567-1](https://doi
 1. `extract_unique_egenes`: Extract unique FDR-sig eGenes across all L1+L2+pseudotime cell types
 2. `overlap_obrien`: Overlap unique fetal eGenes against O'Brien 2018 bulk gene- and transcript-level significant eQTL
 3. `isoform_eqtl_comparison`: Compare fetal eGenes against bulk transcript-level eQTL for evidence of isoform-specific regulation
-4. `repl_bulk_report`: Summarise replication (bulk) results
+4. `bulk_tested_genes`: List genes tested in the O'Brien 2018 gene- and transcript-level bulk eQTL (all tests)
+5. `bulk_enrichment`: Test enrichment of fetal eGenes among bulk hits, per cell type and bulk level, against genes tested in both studies
+6. `repl_bulk_report`: Summarise replication (bulk) results
 
 ***
 
@@ -249,29 +251,84 @@ isoform_summary |>
 
 ***
 
-#### Tested in bulk
+### Overlap enrichment {.tabset}
 
-An eGene counts as tested if at least one of its transcripts (Ensembl GTF) appears
-anywhere in the O'Brien transcript-level file (all tested transcript-SNP pairs).
-O'Brien's gene-level results are published for significant genes only, so no
-gene-level equivalent exists.
+***
 
-```{r tested-in-bulk, echo = FALSE, message = FALSE, warning = FALSE}
-tested_in_bulk <- read_tsv(tested_in_bulk_file, show_col_types = FALSE)
-overlap_ids <- read_tsv(overlap_file, show_col_types = FALSE) |>
-  mutate(gene_id = str_remove(phenotype_id, "\\..*$"))
+Per cell type and bulk level, fetal eGenes were tested for enrichment among O'Brien
+2018 bulk hits: TblS2 eGenes (gene level), or genes with at least one significant
+transcript in TblS3 (transcript level). The background is genes tested in that cell
+type (tensorQTL permutation output) and in bulk at that level (any SNP; gene level
+from the all-tests gene file, transcript level from the all-tests transcript file
+mapped to genes with the Ensembl GTF). One-sided Fisher's exact test
+(hypergeometric) on eGene (yes/no) x bulk hit (yes/no); odds ratio and 95% CI from
+the two-sided test; BH across cell types within each level.
 
-tested_in_bulk |>
-  left_join(overlap_ids, by = "gene_id") |>
-  summarise(`Unique eGenes` = n(),
-            `Tested in bulk (>= 1 transcript)` = sum(tested_in_bulk),
-            `Not tested in bulk` = sum(!tested_in_bulk),
-            `Transcript-level bulk eGenes` = sum(in_transcript_bulk, na.rm = TRUE),
-            `Transcript-level bulk eGenes, of tested` =
-              sum(in_transcript_bulk & tested_in_bulk, na.rm = TRUE)) |>
-  pivot_longer(everything(), names_to = "Measure", values_to = "N") |>
+***
+
+#### Summary
+
+```{r enrichment-summary, echo = FALSE, message = FALSE, warning = FALSE}
+enrichment <- read_tsv(enrichment_file, show_col_types = FALSE)
+
+pct_range <- function(x) sprintf("%.0f%% to %.0f%%", 100 * min(x), 100 * max(x))
+num_range <- function(x) sprintf("%.1f to %.1f", min(x), max(x))
+which_min <- function(x, ct) ct[which.min(x)]
+which_max <- function(x, ct) ct[which.max(x)]
+
+enrichment |>
+  group_by(bulk_level) |>
+  summarise(
+    `Cell types` = as.character(n()),
+    `eGenes tested in bulk` = sprintf("%s (%s to %s)", pct_range(prop_egenes_tested_bulk),
+                                      which_min(prop_egenes_tested_bulk, cell_type),
+                                      which_max(prop_egenes_tested_bulk, cell_type)),
+    `Background genes that are bulk hits` = pct_range(prop_background_hit),
+    `eGenes that are bulk hits` = pct_range(prop_egenes_hit),
+    `Odds ratio` = sprintf("%s (%s to %s)", num_range(odds_ratio),
+                           which_min(odds_ratio, cell_type), which_max(odds_ratio, cell_type)),
+    `Max FDR (BH)` = sprintf("%.2g", max(p_bh)),
+    .groups = "drop") |>
+  pivot_longer(-bulk_level, names_to = "Measure") |>
+  pivot_wider(names_from = bulk_level, values_from = value) |>
+  select(Measure, `Gene level` = gene, `Transcript level` = transcript) |>
   gt() |>
-  tab_header(title = "Fetal eGenes tested in the O'Brien transcript-level data")
+  tab_header(title = "Enrichment of fetal eGenes among O'Brien 2018 bulk hits",
+             subtitle = "Ranges across cell types")
+
+or_compare <- enrichment |>
+  select(cell_type, bulk_level, odds_ratio) |>
+  pivot_wider(names_from = bulk_level, values_from = odds_ratio)
+```
+
+Cell types with a lower odds ratio at transcript level than at gene level:
+`r sum(or_compare$transcript < or_compare$gene)` of `r nrow(or_compare)`.
+
+***
+
+#### Per cell type
+
+```{r enrichment-table, echo = FALSE, message = FALSE, warning = FALSE}
+enrichment |>
+  mutate(level = factor(level, levels = c("L1", "L2", "pseudotime")),
+         bulk_level = str_to_sentence(bulk_level),
+         or_ci = sprintf("%.1f (%.1f to %.1f)", odds_ratio, or_ci_low, or_ci_high)) |>
+  arrange(level, bulk_level) |>
+  select(level, bulk_level, cell_type, n_egenes_total, prop_egenes_tested_bulk,
+         n_background, n_egenes, n_bulk_hits, n_overlap, prop_egenes_hit,
+         prop_background_hit, fold_enrichment, or_ci, p_bh) |>
+  gt(groupname_col = c("level", "bulk_level")) |>
+  fmt_percent(columns = c(prop_egenes_tested_bulk, prop_egenes_hit, prop_background_hit),
+              decimals = 1) |>
+  fmt_number(columns = fold_enrichment, decimals = 2) |>
+  fmt_scientific(columns = p_bh, decimals = 1) |>
+  cols_label(cell_type = "Cell type", n_egenes_total = "eGenes",
+             prop_egenes_tested_bulk = "Tested in bulk", n_background = "Background",
+             n_egenes = "eGenes in background", n_bulk_hits = "Bulk hits in background",
+             n_overlap = "Overlap", prop_egenes_hit = "eGenes hit",
+             prop_background_hit = "Background hit", fold_enrichment = "Fold enrichment",
+             or_ci = "Odds ratio (95% CI)", p_bh = "FDR (BH)") |>
+  tab_header(title = "Enrichment per cell type and bulk level")
 ```
 
 ***
@@ -285,9 +342,11 @@ tested_in_bulk |>
 ```{r settings, echo = FALSE}
 tibble(
   Setting = c("eQTL FDR (fetal sig. eGenes)", "Bulk transcript significance (nominal p)",
-              "Gene-level bulk eQTL", "Transcript-level bulk eQTL", "Cell types"),
+              "Gene-level bulk eQTL", "Transcript-level bulk eQTL", "Bulk tested genes",
+              "Cell types"),
   Value   = c(params$eqtl_fdr, params$nominal_threshold,
               "O'Brien 2018 TblS2 (significant only)", "O'Brien 2018 TblS3 (significant only)",
+              "O'Brien 2018 all-tests gene and transcript files (figshare)",
               sprintf("%d (L1 %d, L2 %d, pseudotime %d)",
                       n_distinct(egenes_per_celltype$cell_type),
                       n_distinct(egenes_per_celltype$cell_type[egenes_per_celltype$level == "L1"]),

@@ -16,6 +16,8 @@
 #              in bulk at that level (any SNP)
 #            - Bulk hits: TblS2 eGenes (gene level); genes with >= 1 significant
 #              transcript in TblS3 (transcript level)
+#            - Coverage: share of the cell type's eGenes in the background (i.e.
+#              tested in bulk at that level)
 #            - 2 x 2 table over the background: fetal eGene (yes/no) x bulk hit
 #              (yes/no); one-sided Fisher's exact test (hypergeometric, greater),
 #              odds ratio and 95% CI from the two-sided test; BH across cell types
@@ -27,7 +29,9 @@
 #            bulk_tested_gene     genes tested in bulk, gene level
 #            bulk_tested_tx       genes tested in bulk, transcript level
 #
-# Outputs:   output               TSV, one row per cell type x bulk level
+# Outputs:   output               TSV, one row per cell type x bulk level; n_egenes
+#                                 counts eGenes in the background (tested in bulk),
+#                                 n_egenes_total all eGenes in the cell type
 #
 # Notes:     Bulk hits not in the bulk tested list are added to it (logged), so a
 #            hit is never outside its own background. Gene IDs are compared without
@@ -158,7 +162,8 @@ results <- map_dfr(cell_types, function(ct) {
   map_dfr(names(bulk_tested), function(lvl) {
     test_enrichment(sc_tested, sc_egenes, bulk_tested[[lvl]], bulk_hits[[lvl]]) |>
       mutate(cell_type = ct, bulk_level = lvl, n_sc_tested = length(sc_tested),
-             .before = 1)
+             n_egenes_total = length(sc_egenes), .before = 1) |>
+      mutate(prop_egenes_tested_bulk = n_egenes / n_egenes_total, .after = n_egenes)
   })
 }) |>
   left_join(cell_type_levels, by = "cell_type") |>
@@ -172,7 +177,9 @@ results |>
   mutate(across(c(prop_egenes_hit, prop_background_hit, fold_enrichment, odds_ratio,
                   or_ci_low, or_ci_high), ~ round(.x, 2)),
          across(c(p_value, p_bh), ~ signif(.x, 2))) |>
-  select(cell_type, bulk_level, n_background, n_egenes, n_bulk_hits, n_overlap,
+  mutate(prop_egenes_tested_bulk = round(prop_egenes_tested_bulk, 2)) |>
+  select(cell_type, bulk_level, n_egenes_total, prop_egenes_tested_bulk, n_background,
+         n_egenes, n_bulk_hits, n_overlap,
          prop_egenes_hit, prop_background_hit, odds_ratio, or_ci_low, or_ci_high, p_bh) |>
   knitr::kable(format = "simple") |>
   cat(sep = "\n")

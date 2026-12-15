@@ -108,13 +108,13 @@ rule repl_bulk_report:
     input:  egenes_per_celltype = rules.extract_unique_egenes.output[0],
             overlap             = rules.overlap_obrien.output[0],
             isoform_summary     = rules.isoform_eqtl_comparison.output.summary,
-            tested_in_bulk      = rules.isoform_eqtl_comparison.output.tested,
+            enrichment          = rules.bulk_enrichment.output[0],
             rmd_script          = RB["report"]["script"]
     output: RB["report"]["html"]
     params: egenes_per_celltype = lambda wc, input: "../" + input.egenes_per_celltype,
             overlap             = lambda wc, input: "../" + input.overlap,
             isoform_summary     = lambda wc, input: "../" + input.isoform_summary,
-            tested_in_bulk      = lambda wc, input: "../" + input.tested_in_bulk,
+            enrichment          = lambda wc, input: "../" + input.enrichment,
             eqtl_fdr            = config["eqtl_fdr"],
             nominal_threshold   = RB["isoform_eqtl"]["nominal_threshold"],
             benchmarks          = ",".join(f"{rule}=../{path}" for rule, path in REPL_BULK_BENCHMARKS),
@@ -130,7 +130,7 @@ rule repl_bulk_report:
             params = list(egenes_per_celltype = '{params.egenes_per_celltype}', \
                           overlap = '{params.overlap}', \
                           isoform_summary = '{params.isoform_summary}', \
-                          tested_in_bulk = '{params.tested_in_bulk}', \
+                          enrichment = '{params.enrichment}', \
                           eqtl_fdr = '{params.eqtl_fdr}', \
                           nominal_threshold = '{params.nominal_threshold}', \
                           benchmarks = '{params.benchmarks}'))" > {log} 2>&1
@@ -139,4 +139,4 @@ rule repl_bulk_report:
 
 ##  Final outputs, collected by rule all in the Snakefile  ---------------------------------
 TARGETS = globals().setdefault("TARGETS", {})
-TARGETS["08replication_bulk"] = [RB["report"]["html"], RB["bulk_enrichment"]["out_file"]]
+TARGETS["08replication_bulk"] = [RB["report"]["html"]]
