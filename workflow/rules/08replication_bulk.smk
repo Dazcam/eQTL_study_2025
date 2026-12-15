@@ -8,6 +8,8 @@ REPL_BULK_BENCHMARKS = [(rule, RB[key]["benchmark"]) for rule, key in [
     ("extract_unique_egenes",   "extract_unique_egenes"),
     ("overlap_obrien",          "overlap_obrien"),
     ("isoform_eqtl_comparison", "isoform_eqtl"),
+    ("bulk_tested_genes",       "bulk_tested_genes"),
+    ("bulk_enrichment",         "bulk_enrichment"),
     ("repl_bulk_report",        "report")]]
 
 
@@ -53,6 +55,55 @@ rule isoform_eqtl_comparison:
     log:       RB["isoform_eqtl"]["log"]
     script:    RB["isoform_eqtl"]["script"]
 
+# Genes tested in O'Brien 2018 bulk eQTL (any SNP): gene level from the all-tests gene
+# file; transcript level from the all-tests transcript file, ENSTs mapped to genes
+# with the Ensembl GTF (version suffixes stripped)
+rule bulk_tested_genes:
+    input:  gene_eqtl       = config["setup"]["get_obrien_eqtl_gene"]["output"],
+            transcript_eqtl = config["setup"]["get_obrien_eqtl"]["output"],
+            gtf             = config["setup"]["get_refs"]["gtf_out"]
+    output: gene       = RB["bulk_tested_genes"]["gene_out"],
+            transcript = RB["bulk_tested_genes"]["transcript_out"]
+    resources: threads = 1, mem_mb = 8000, time = "2:00:00"
+    message:   "List genes tested in O'Brien 2018 bulk gene- and transcript-level eQTL"
+    benchmark: RB["bulk_tested_genes"]["benchmark"]
+    log:       RB["bulk_tested_genes"]["log"]
+    shell:
+        """
+        exec > {log} 2>&1
+        zcat {input.gene_eqtl} | cut -f1 | tail -n +2 | cut -d. -f1 | sort -u > {output.gene}
+        echo "Genes tested (gene level): $(wc -l < {output.gene})"
+        zcat {input.transcript_eqtl} | cut -f1 | tail -n +2 | cut -d. -f1 | sort -u > {output.transcript}.enst
+        echo "Transcripts tested: $(wc -l < {output.transcript}.enst)"
+        zcat -f {input.gtf} | awk -F'\t' 'NR == FNR {{ tested[$1] = 1; next }}
+            $3 == "transcript" {{
+                match($9, /gene_id "[^"]+"/);       g  = substr($9, RSTART + 9,  RLENGTH - 10)
+                match($9, /transcript_id "[^"]+"/); tr = substr($9, RSTART + 15, RLENGTH - 16)
+                sub(/[.].*/, "", g); sub(/[.].*/, "", tr)
+                if (tr in tested) {{ print tr "\t" g }}
+            }}' {output.transcript}.enst - | sort -u > {output.transcript}.map
+        echo "Transcripts mapped to a gene in the GTF: $(cut -f1 {output.transcript}.map | sort -u | wc -l)"
+        cut -f2 {output.transcript}.map | sort -u > {output.transcript}
+        echo "Genes tested (transcript level): $(wc -l < {output.transcript})"
+        rm {output.transcript}.enst {output.transcript}.map
+        """
+
+# Per cell type: enrichment of snRNA-seq eGenes among O'Brien 2018 bulk eGenes (gene
+# level) and eTranscript genes (transcript level), against genes tested in both studies
+rule bulk_enrichment:
+    input:  perm_files          = perm_files(config["cell_types"]),
+            egenes_per_celltype = rules.extract_unique_egenes.output[0],
+            obrien_supp         = config["setup"]["get_obrien_supp"]["output"],
+            bulk_tested_gene    = rules.bulk_tested_genes.output.gene,
+            bulk_tested_tx      = rules.bulk_tested_genes.output.transcript
+    output: RB["bulk_enrichment"]["out_file"]
+    params: cell_types = config["cell_types"]
+    singularity: config["containers"]["r_eqtl"]
+    message:   "Enrichment of snRNA-seq eGenes among O'Brien 2018 bulk eGenes and eTranscript genes"
+    benchmark: RB["bulk_enrichment"]["benchmark"]
+    log:       RB["bulk_enrichment"]["log"]
+    script:    RB["bulk_enrichment"]["script"]
+
 rule repl_bulk_report:
     input:  egenes_per_celltype = rules.extract_unique_egenes.output[0],
             overlap             = rules.overlap_obrien.output[0],
@@ -88,4 +139,4 @@ rule repl_bulk_report:
 
 ##  Final outputs, collected by rule all in the Snakefile  ---------------------------------
 TARGETS = globals().setdefault("TARGETS", {})
-TARGETS["08replication_bulk"] = [RB["report"]["html"]]
+TARGETS["08replication_bulk"] = [RB["report"]["html"], RB["bulk_enrichment"]["out_file"]]

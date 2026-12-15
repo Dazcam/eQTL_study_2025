@@ -7,7 +7,7 @@
 # Pipeline:  17MANUSCRIPT-FIGURES | Rule: bulk_egene_overlaps_fig
 #            Upstream:   08 extract_unique_egenes (eGenes per cell type);
 #                        08 overlap_obrien (bulk gene and transcript overlap per eGene);
-#                        08 isoform_eqtl_comparison (eGenes tested in bulk)
+#                        08 bulk_tested_genes (genes tested in bulk, per level)
 #            Downstream: Supp Fig 9
 #
 # Purpose:   Per cell type, eGenes split into three stacked parts: significant in
@@ -18,11 +18,10 @@
 #            part). Grouped in three blocks: L1, L2,
 #            pseudotime bins (each in config cell_types order).
 #            - eGenes with no overlap record count as not overlapping
-#            - Tested in bulk = at least one transcript of the gene in the O'Brien
-#              all-transcript eQTL file (any SNP); used for both panels, as no
-#              gene-level list of tested genes is available
-#            - Overlapping eGenes count as tested (logged if the tested flag
-#              disagrees)
+#            - Tested in bulk (any SNP): A, gene in the O'Brien all-gene eQTL file;
+#              B, at least one transcript of the gene in the all-transcript file
+#              (same lists as the 08 bulk_enrichment test)
+#            - Overlapping eGenes count as tested (logged if a list disagrees)
 #            A: gene-level bulk eQTL overlap
 #            B: transcript-level bulk eQTL overlap
 #            - Keeps only cell types in config['cell_types']
@@ -31,7 +30,8 @@
 # Inputs:    egenes_per_celltype  One row per (cell_type, eGene), with level
 #            overlap              One row per unique eGene: in_gene_bulk,
 #                                 in_transcript_bulk
-#            tested               One row per unique eGene: gene_id, tested_in_bulk
+#            bulk_tested_gene     Genes tested in bulk, gene level (one ID per line)
+#            bulk_tested_tx       Genes tested in bulk, transcript level
 #            cell_types           config['cell_types'] (pipeline labels)
 #            labels               config['manuscript_labels']
 #
@@ -63,7 +63,8 @@ source(file.path(snakemake@scriptdir, "functions.R"))
 # Input and output paths
 egenes_per_celltype_file <- snakemake@input[["egenes_per_celltype"]]
 overlap_file             <- snakemake@input[["overlap"]]
-tested_file              <- snakemake@input[["tested"]]
+bulk_tested_gene_file    <- snakemake@input[["bulk_tested_gene"]]
+bulk_tested_tx_file      <- snakemake@input[["bulk_tested_tx"]]
 cell_types               <- unlist(snakemake@params[["cell_types"]])
 manuscript_labels        <- snakemake@params[["labels"]]
 out_file                 <- snakemake@output[[1]]
@@ -72,9 +73,10 @@ out_file                 <- snakemake@output[[1]]
 message("\nVariables")
 message("============================")
 tibble(
-  variable = c("egenes_per_celltype_file", "overlap_file", "tested_file", "cell_types",
-               "labels", "out_file"),
-  value    = c(egenes_per_celltype_file, overlap_file, tested_file,
+  variable = c("egenes_per_celltype_file", "overlap_file", "bulk_tested_gene_file",
+               "bulk_tested_tx_file", "cell_types", "labels", "out_file"),
+  value    = c(egenes_per_celltype_file, overlap_file, bulk_tested_gene_file,
+               bulk_tested_tx_file,
                paste(cell_types, collapse = ", "), paste(names(manuscript_labels), unlist(manuscript_labels), sep = " -> ", collapse = ", "), out_file)) |>
   knitr::kable(format = "simple") |>
   cat(sep = "\n")
@@ -110,11 +112,11 @@ lighten_colour <- function(hex, amount = 0.55) {
 egenes_per_celltype <- read_tsv(egenes_per_celltype_file, show_col_types = FALSE)
 overlap             <- read_tsv(overlap_file, show_col_types = FALSE)
 
-# tested_in_bulk is written by pandas as True/False; gene_id has no version suffix
-tested <- read_tsv(tested_file, col_types = cols(.default = "c")) |>
-  transmute(gene_id, tested_in_bulk = tested_in_bulk %in% c("True", "TRUE", "true"))
-message("eGenes with >= 1 transcript tested in bulk: ", sum(tested$tested_in_bulk),
-        " / ", nrow(tested))
+# Genes tested in bulk at each level (IDs without version suffix)
+bulk_tested_gene <- read_lines(bulk_tested_gene_file)
+bulk_tested_tx   <- read_lines(bulk_tested_tx_file)
+message("Genes tested in bulk: gene level ", length(bulk_tested_gene),
+        ", transcript level ", length(bulk_tested_tx))
 
 # Keep only config cell types (pipeline labels, so filter before relabelling)
 file_cell_types <- unique(egenes_per_celltype$cell_type)
@@ -141,8 +143,9 @@ if (nrow(egenes_per_celltype) == 0) {
 
 joined <- egenes_per_celltype |>
   left_join(overlap, by = "phenotype_id") |>
-  mutate(gene_id = sub("\\..*$", "", phenotype_id)) |>
-  left_join(tested, by = "gene_id")
+  mutate(gene_id               = sub("\\..*$", "", phenotype_id),
+         tested_gene_bulk       = gene_id %in% bulk_tested_gene,
+         tested_transcript_bulk = gene_id %in% bulk_tested_tx)
 
 n_unmatched <- sum(is.na(joined$in_gene_bulk))
 if (n_unmatched > 0) {
@@ -150,21 +153,13 @@ if (n_unmatched > 0) {
           "record. Check both files came from the same extract_unique_egenes run.")
 }
 
-n_no_tested <- sum(is.na(joined$tested_in_bulk))
-if (n_no_tested > 0) {
-  message("WARNING: ", n_no_tested, " (cell_type, phenotype_id) rows had no tested-in-bulk ",
-          "record (counted as not tested). Check isoform_eqtl_comparison used the same ",
-          "extract_unique_egenes run.")
-}
-
 # An eGene significant in bulk must have been tested there; log any disagreement
-joined <- joined |> mutate(tested_in_bulk = coalesce(tested_in_bulk, FALSE))
-n_sig_not_tested_gene <- joined |> filter(in_gene_bulk %in% TRUE, !tested_in_bulk) |>
+n_sig_not_tested_gene <- joined |> filter(in_gene_bulk %in% TRUE, !tested_gene_bulk) |>
   distinct(phenotype_id) |> nrow()
-n_sig_not_tested_tx   <- joined |> filter(in_transcript_bulk %in% TRUE, !tested_in_bulk) |>
+n_sig_not_tested_tx   <- joined |> filter(in_transcript_bulk %in% TRUE, !tested_transcript_bulk) |>
   distinct(phenotype_id) |> nrow()
-message("Unique eGenes significant in bulk but with no transcript tested (counted as tested): ",
-        "gene-level ", n_sig_not_tested_gene, ", transcript-level ", n_sig_not_tested_tx)
+message("Unique eGenes significant in bulk but not in the tested list (counted as tested): ",
+        "gene level ", n_sig_not_tested_gene, ", transcript level ", n_sig_not_tested_tx)
 
 celltype_overlap <- joined |>
   group_by(cell_type, level) |>
@@ -172,8 +167,8 @@ celltype_overlap <- joined |>
     n_egenes                  = n_distinct(phenotype_id),
     n_gene_bulk_overlap       = sum(in_gene_bulk, na.rm = TRUE),
     n_transcript_bulk_overlap = sum(in_transcript_bulk, na.rm = TRUE),
-    n_gene_bulk_tested        = sum(tested_in_bulk | in_gene_bulk %in% TRUE),
-    n_transcript_bulk_tested  = sum(tested_in_bulk | in_transcript_bulk %in% TRUE),
+    n_gene_bulk_tested        = sum(tested_gene_bulk | in_gene_bulk %in% TRUE),
+    n_transcript_bulk_tested  = sum(tested_transcript_bulk | in_transcript_bulk %in% TRUE),
     .groups = "drop"
   ) |>
   mutate(cell_type = relabel_cell_types(cell_type, manuscript_labels))

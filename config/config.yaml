@@ -426,6 +426,14 @@ setup:
     log: ../results/00LOG/00SETUP/get_obrien_eqtl.log
     benchmark: reports/benchmarks/00setup.get_obrien_eqtl.benchmark.txt
 
+  get_obrien_eqtl_gene:
+    output: ../resources/public_datasets/obrien_2018/all_eqtls_gene.txt.gz
+    url: https://api.figshare.com/v2/file/download/12550547
+    md5: 17c1687f89c7b5cb98fce2bf6ae9aa9a
+    figshare_token: ../config/passwords/figshare_token
+    log: ../results/00LOG/00SETUP/get_obrien_eqtl_gene.log
+    benchmark: reports/benchmarks/00setup.get_obrien_eqtl_gene.benchmark.txt
+
   get_ziffra:
     output: ../resources/public_datasets/ziffra_2021/Ziffra_2021_supp_tables_2_13.xlsx
     web_link: https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-021-03209-8/MediaObjects/41586_2021_3209_MOESM4_ESM.xlsx
@@ -1002,6 +1010,18 @@ replication_bulk:
     benchmark:        reports/benchmarks/08replication_bulk.isoform_eqtl_comparison.benchmark.txt
     script:           ../scripts/repl_bulk_isoform_eqtl.py
     nominal_threshold: 0.05   # p-value threshold for bulk transcript significance
+
+  bulk_tested_genes:
+    gene_out:       ../results/08REPLICATION-BULK/bulk_tested_genes/bulk_tested_genes_gene_level.txt
+    transcript_out: ../results/08REPLICATION-BULK/bulk_tested_genes/bulk_tested_genes_transcript_level.txt
+    log:            ../results/00LOG/08REPLICATION-BULK/bulk_tested_genes.log
+    benchmark:      reports/benchmarks/08replication_bulk.bulk_tested_genes.benchmark.txt
+
+  bulk_enrichment:
+    out_file:  ../results/08REPLICATION-BULK/bulk_enrichment/bulk_overlap_enrichment.tsv
+    log:       ../results/00LOG/08REPLICATION-BULK/bulk_enrichment.log
+    benchmark: reports/benchmarks/08replication_bulk.bulk_enrichment.benchmark.txt
+    script:    ../scripts/repl_bulk_overlap_enrichment.R
 
   report:
     script: scripts/repl_bulk_report.Rmd

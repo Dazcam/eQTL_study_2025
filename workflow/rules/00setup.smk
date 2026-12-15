@@ -4,7 +4,8 @@ import re
 localrules: create_parse_json, get_container, build_env, get_liftover, get_ldsc,
             get_fusion, get_python_convert, get_genotypeqc2hrc, get_smr_binary, get_gemma,
             get_refs, get_dbsnp_ref, get_hg38_refs, get_hg19_refs, get_gwas_sumstats,
-            get_mitocarta, get_jang_singlebrain, get_obrien_supp, get_obrien_eqtl, get_ziffra,
+            get_mitocarta, get_jang_singlebrain, get_obrien_supp, get_obrien_eqtl, get_obrien_eqtl_gene,
+            get_ziffra,
             get_li_2023
 
 
@@ -493,6 +494,27 @@ rule get_obrien_eqtl:
              echo "{params.md5}  {output}" | md5sum -c -
              """
 
+rule get_obrien_eqtl_gene:
+    output:  SET["get_obrien_eqtl_gene"]["output"]
+    params:  url = SET["get_obrien_eqtl_gene"]["url"],
+             md5 = SET["get_obrien_eqtl_gene"]["md5"],
+             token_file = SET["get_obrien_eqtl_gene"]["figshare_token"]
+    resources: net = 1
+    message: "Download O'Brien 2018 gene-level bulk eQTL (all tests) from figshare, PMID:30419947"
+    benchmark: SET["get_obrien_eqtl_gene"]["benchmark"]
+    log:     SET["get_obrien_eqtl_gene"]["log"]
+    shell:
+             """
+             exec > {log} 2>&1
+             if [ ! -s {params.token_file} ]; then
+                 echo "ERROR: figshare token file {params.token_file} missing or empty"
+                 exit 1
+             fi
+             curl -fsSL -H "Authorization: token $(cat {params.token_file})" -o {output} "{params.url}"
+             ls -lh {output}
+             echo "{params.md5}  {output}" | md5sum -c -
+             """
+
 rule get_ziffra:
     output:  SET["get_ziffra"]["output"]
     params:  web_link = SET["get_ziffra"]["web_link"],
@@ -559,5 +581,6 @@ TARGETS["00setup"] = [expand(rules.create_parse_json.output, plate = PLATES),
                       rules.get_jang_singlebrain.output,
                       rules.get_obrien_supp.output,
                       rules.get_obrien_eqtl.output,
+                      rules.get_obrien_eqtl_gene.output,
                       rules.get_ziffra.output,
                       rules.get_li_2023.output]

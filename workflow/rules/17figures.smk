@@ -196,7 +196,8 @@ rule bulk_egene_overlaps_fig:
     # Supp Fig 9
     input:  egenes_per_celltype = config['replication_bulk']['extract_unique_egenes']['out_file'],
             overlap             = config['replication_bulk']['overlap_obrien']['out_file'],
-            tested              = config['replication_bulk']['isoform_eqtl']['tested']
+            bulk_tested_gene    = config['replication_bulk']['bulk_tested_genes']['gene_out'],
+            bulk_tested_tx      = config['replication_bulk']['bulk_tested_genes']['transcript_out']
     output: FIG['bulk_egene_overlaps_fig']['out_file']
     params: labels     = config['manuscript_labels'],
             cell_types = config['cell_types']
