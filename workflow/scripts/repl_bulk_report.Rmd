@@ -157,23 +157,13 @@ isoform_summary |>
 
 ***
 
-Two-sided Fisher's exact test, per cell type and bulk level, of a 2 x 2 table over the
-background:
+Two-sided Fisher's exact test of fetal eGenes for enrichment among O'Brien 2018 bulk
+hits: eGene (yes/no) x bulk hit (yes/no). Inputs per cell type:
 
-| | Bulk hit | Not a bulk hit |
-|---|---|---|
-| **Fetal eGene** | Overlap | eGene, not a bulk hit |
-| **Not a fetal eGene** | Bulk hit, not an eGene | Neither |
-
-+ Background (all four cells): genes tested in both studies
-    + Fetal: all genes in that cell type's tensorQTL permutation output
-    + Bulk, gene level: all genes in the O'Brien all-tests gene file
-    + Bulk, transcript level: genes with >= 1 transcript in the O'Brien all-tests transcript file
-    + Bulk hits missing from the tested list are added (logged)
-+ Fetal eGene (rows): qval < `r params$eqtl_fdr` in the permutation output
-+ Bulk hit (columns):
-    + Gene level: O'Brien eGene (TblS2)
-    + Transcript level: gene with >= 1 O'Brien eTranscript (TblS3)
++ Sig in fetal: qval < `r params$eqtl_fdr` (tensorQTL permutation output)
++ Not sig in fetal: qval ≥ `r params$eqtl_fdr` (tensorQTL permutation output)
++ Sig in bulk: O'Brien TblS2 (gene level) / TblS3 (transcript level)
++ All four cells of the eGene x bulk hit table are restricted to genes tested in both studies (tensorQTL permutation output ∩ O'Brien all-tests file at that level)
 
 Odds ratio, 95% CI and p-value from the same test; BH across cell types within each level.
 
