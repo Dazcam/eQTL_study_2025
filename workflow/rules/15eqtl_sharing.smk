@@ -68,9 +68,13 @@ rule heterogeneity_test:
     input:  eqtl_universe  = rules.extract_eqtl_universe.output[0],
             classification = rules.classify_eqtl_specificity.output[0],
             pvar_file      = config["tensorQTL"]["convert_genotypes"]["pvar"],
-            gene_lookup    = config["gene_lookup"]
+            gene_lookup    = config["gene_lookup"],
+            bed_files      = [config["tensorQTL"]["prep_tensorQTL_input"]["exp_out"].format(
+                                  cell_type=ct, norm_method=NORM_METHOD)
+                              for ct in EQTL_SHARING_CELL_TYPES]
     output: ES["heterogeneity_test"]["out_file"]
-    params: fdr_thresh = ES["heterogeneity_test"]["fdr_thresh"]
+    params: fdr_thresh = ES["heterogeneity_test"]["fdr_thresh"],
+            cell_types = EQTL_SHARING_CELL_TYPES
     singularity: config["containers"]["r_eqtl"]
     resources: threads = 2, mem_mb = 8000, time = "00:20:00"
     threads: 2

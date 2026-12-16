@@ -323,3 +323,18 @@ plot_bulk_overlap <- function(counts, cell_types, labels = NULL) {
     hjust = -0.3, vjust = 1.1, ncol = 1, align = "v") +
     ggplot2::theme(plot.margin = ggplot2::margin(t = 10, r = 10, b = 10, l = 10))
 }
+
+
+#' Per-gene SD of normalised expression across samples, from a tensorQTL expression
+#' BED (before covariates). Used to put tensorQTL slopes on the SingleBrain (Jang
+#' et al. 2026) scale, per allele per SD of expression: slope / SD, slope_se / SD.
+#' Used in 15 heterogeneity_test and the 20 jang_scale_test rule.
+#'
+#' @param bed_file tensorQTL expression BED: chr, start, end, gene ID, then samples.
+#' @return Tibble: phenotype_id (version suffix removed), expr_sd.
+gene_expression_sd <- function(bed_file) {
+  bed <- data.table::fread(bed_file, showProgress = FALSE)
+  expr <- as.matrix(bed[, -(1:4)])
+  tibble::tibble(phenotype_id = sub("\\..*$", "", bed[[4]]),
+                 expr_sd      = apply(expr, 1, stats::sd))
+}

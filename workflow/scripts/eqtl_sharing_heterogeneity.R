@@ -13,6 +13,9 @@
 #            - Keep one fetal row: the cell type (L1 or L2) with the lowest qval
 #            - Join it to every Jang et al. 2026 cell type the pair was tested in
 #            - Harmonise alleles to our REF/ALT (palindromic pairs dropped)
+#            - Put the fetal beta and SE on the Jang scale (per allele per SD of
+#              expression, as Jang scale each gene to SD 1 before covariates):
+#              divide by the gene's SD in our expression BED for that cell type
 #            - Cochran's Q on fetal vs adult beta; BH FDR pooled across all rows
 #            - Call a pair heterogeneous if FDR < fdr_thresh in ALL its tested
 #              adult comparisons, and magnitude-consistent if |fetal beta| >
@@ -22,6 +25,7 @@
 #            classification_file  classify_eqtl_specificity output
 #            pvar_file            our genotype pvar (REF/ALT per rsID)
 #            gene_lookup_file     hg38 gene lookup (gene symbols)
+#            bed_files            tensorQTL expression BED per cell type (gene SD)
 #            fdr_thresh           FDR threshold for the Q test (params)
 #
 # Outputs:   output_file  rds list: usable, heterogeneous_pairs, heterogeneous_snps,
@@ -30,7 +34,9 @@
 #                         (plus untracked .tsv copies)
 #
 # Notes:     - heterogeneous_snps (fed to ocr_enrich) are pairs heterogeneous in
-#              all comparisons AND magnitude-consistent (218 in the paper run).
+#              all comparisons AND magnitude-consistent.
+#            - The log also gives the same counts on the unscaled fetal betas, for
+#              comparison with the submitted analysis.
 #            - Jang has no allele frequencies, so palindromic (A/T, C/G) pairs
 #              cannot be resolved and are dropped.
 #            - NPC is included; biologically_matched is a diagnostic flag only.
@@ -57,16 +63,21 @@ suppressPackageStartupMessages({
   library(data.table)
 })
 
-# Load functions
+# Load functions (get_allele_status, harmonise_beta; gene_expression_sd)
 source(file.path(snakemake@scriptdir, "repl_sc_functions.R"))
+source(file.path(snakemake@scriptdir, "functions.R"))
 
 # Input and output paths
 eqtl_universe_file  <- snakemake@input[["eqtl_universe"]]
 classification_file <- snakemake@input[["classification"]]
 pvar_file           <- snakemake@input[["pvar_file"]]
 gene_lookup_file    <- snakemake@input[["gene_lookup"]]
+bed_files           <- snakemake@input[["bed_files"]]
+cell_types          <- unlist(snakemake@params[["cell_types"]])
 output_file         <- snakemake@output[[1]]
 fdr_thresh          <- snakemake@params[["fdr_thresh"]]
+
+names(bed_files) <- cell_types
 
 if (is.null(fdr_thresh)) fdr_thresh <- 0.05
 
@@ -75,9 +86,9 @@ message("\nVariables")
 message("============================")
 tibble(
   variable = c("eqtl_universe_file", "classification_file", "pvar_file",
-               "gene_lookup_file", "fdr_thresh", "output_file"),
+               "gene_lookup_file", "n_bed_files", "fdr_thresh", "output_file"),
   value    = c(eqtl_universe_file, classification_file, pvar_file,
-               gene_lookup_file, fdr_thresh, output_file)) |>
+               gene_lookup_file, length(bed_files), fdr_thresh, output_file)) |>
   knitr::kable(format = "simple") |>
   cat(sep = "\n")
 message("============================\n")
@@ -184,8 +195,36 @@ pvar_lookup <- fread(
 )
 
 joined <- joined %>%
-  rename(beta_my = slope, se_my = slope_se, af_my = af) %>%
+  rename(beta_my_raw = slope, se_my_raw = slope_se, af_my = af) %>%
   left_join(as_tibble(pvar_lookup), by = "variant_id")
+
+##  Fetal effects on the Jang scale  --------------------------------------------------
+
+message("\n--- Fetal beta and SE divided by the gene's expression SD (Jang scale) ---\n")
+
+ref_cell_types <- unique(joined$cell_type)
+gene_sd <- map_dfr(ref_cell_types, function(ct) {
+  message("  Reading expression BED for ", ct, ": ", bed_files[[ct]])
+  gene_expression_sd(bed_files[[ct]]) |> mutate(cell_type = ct)
+})
+
+joined <- joined %>%
+  mutate(gene_id = sub("\\..*$", "", phenotype_id)) %>%
+  left_join(gene_sd, by = c("cell_type", "gene_id" = "phenotype_id")) %>%
+  select(-gene_id)
+
+n_no_sd <- joined %>% filter(is.na(expr_sd)) %>% distinct(cell_type, phenotype_id) %>% nrow()
+if (n_no_sd > 0) {
+  stop(n_no_sd, " fetal reference (cell type, gene) rows have no expression SD; ",
+       "check the BED files match the tensorQTL run.")
+}
+
+joined <- joined %>%
+  mutate(beta_my = beta_my_raw / expr_sd,
+         se_my   = se_my_raw / expr_sd)
+
+message("Expression SD of the fetal reference genes (log2 units):")
+print(summary(distinct(joined, cell_type, phenotype_id, expr_sd)$expr_sd))
 
 joined <- joined %>%
   mutate(
@@ -345,6 +384,27 @@ heterogeneous_snps <- heterogeneous_pairs %>%
 message("\n  Final heterogeneous_snps fed to OCR enrichment (heterogeneous_all AND magnitude_consistent): ",
         nrow(heterogeneous_snps))
 
+##  Same calls on the unscaled fetal betas (submitted analysis), log only  -----------
+
+message("\n--- Same calls on unscaled fetal betas (log2 units), for comparison ---\n")
+
+raw_calls <- usable %>%
+  mutate(q_raw = p.adjust(pchisq(((beta_my_raw - beta_jang_harmonized) /
+                                    sqrt(se_my_raw^2 + se_jang^2))^2,
+                                  df = 1, lower.tail = FALSE), method = "BH")) %>%
+  group_by(phenotype_id, variant_id) %>%
+  summarise(heterogeneous_all    = all(q_raw < fdr_thresh),
+            magnitude_consistent = all(abs(beta_my_raw) > abs(beta_jang_harmonized)),
+            .groups = "drop") %>%
+  filter(heterogeneous_all, magnitude_consistent)
+
+n_overlap_raw <- nrow(semi_join(raw_calls, heterogeneous_snps,
+                                by = c("phenotype_id", "variant_id")))
+message("  Heterogeneous in all comparisons and |fetal| > |adult|:")
+message("    unscaled fetal betas: ", nrow(raw_calls))
+message("    rescaled fetal betas: ", nrow(heterogeneous_snps))
+message("    in both:              ", n_overlap_raw)
+
 ##  Funnel summary  -------------------------------------------------------------------
 
 message("\n--- Population funnel ---\n")
@@ -373,7 +433,7 @@ usable_out <- usable %>%
   select(cell_type, level, parent_cell_type, phenotype_id, variant_id,
          n_fetal_celltypes_significant,
          jang_cell_type, jang_label_match, biologically_matched,
-         beta_my, se_my, af_my,
+         beta_my_raw, se_my_raw, expr_sd, beta_my, se_my, af_my,
          beta_jang, beta_jang_harmonized, se_jang,
          ref_my, alt_my, ref_jang, alt_jang, allele_status,
          delta_beta, se_delta, Q, p, q, heterogeneous)
