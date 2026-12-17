@@ -252,6 +252,7 @@ dependencies:
       - et-xmlfile==2.0.0
       - googleapis-common-protos==1.75.3
       - h11==0.16.0
+      - harmonypy==0.0.10
       - httpcore==1.0.9
       - httpcore2==2.13.0
       - httpx2==2.13.0
@@ -278,6 +279,7 @@ dependencies:
       - protobuf==7.36.2
       - requests==2.34.2
       - scikit-image==0.25.0
+      - scikit-misc==0.5.1
       - setuptools==84.0.0
       - socksio==1.0.0
       - synapseclient==4.13.0
