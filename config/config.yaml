@@ -513,6 +513,7 @@ scanpy:
   clustering2:
     script: scripts/scanpy_clustering2.ipynb
     output: ../results/02SCANPY/scanpy_clustering2.html
+    h5ad: ../results/02SCANPY/adata_clusters_v2.h5ad
     nb_out: ../results/02SCANPY/scanpy_clustering2_pm.ipynb
     html_out: scanpy_clustering2.html
     benchmark: reports/benchmarks/02scanpy.scanpy_clustering2.benchmark.txt
@@ -542,14 +543,6 @@ scanpy:
     log: ../results/00LOG/02SCANPY/scanpy_pseudobulk.log
     benchmark: reports/benchmarks/02scanpy.scanpy_pseudobulk.benchmark.txt
 
-  extra:
-    script: scripts/scanpy_extra2.ipynb
-    output: ../results/02SCANPY/scanpy_extra2.html
-    nb_out: ../results/02SCANPY/scanpy_extra2_pm.ipynb
-    html_out: scanpy_extra2.html
-    log: ../results/00LOG/02SCANPY/scanpy_extra2.log
-    benchmark: reports/benchmarks/02scanpy.scanpy_extra.benchmark.txt
-
   subclustering:
     script: scripts/scanpy_subclustering.ipynb
     output: ../results/02SCANPY/scanpy_subclustering.html
@@ -558,11 +551,11 @@ scanpy:
     benchmark: reports/benchmarks/02scanpy.scanpy_subclustering.benchmark.txt
     log: ../results/00LOG/02SCANPY/scanpy_subclustering.log
 
-  clusters_h5ad: ../results/02SCANPY/adata_clusters_v3.h5ad                             # written by the clustering notebooks
-  subclusters_h5ad: ../results/02SCANPY/subclustering/adata_{l1_pop}_subclusters.h5ad   # scanpy_subclustering notebook
+  clusters_h5ad: ../results/02SCANPY/adata_clusters_v3.h5ad                             # scanpy_clustering3
+  subclusters_h5ad: ../results/02SCANPY/subclustering/adata_{l1_pop}_subclusters.h5ad   # scanpy_subclustering
   metadata_per_sample: reports/02SCANPY/02_metadata_per_sample.tsv                      # sex and PCW per sample (scanpy_clustering)
-  pseudobulk_csv: ../results/02SCANPY/pseudobulk/{cell_type}_pseudobulk.csv             # scanpy_pseudobulk notebook
-  l1_cell_counts: reports/02SCANPY/scanpy_L1_cell_type_counts.tsv                       # nuclei per L1 cell type (annotation notebook)
+  pseudobulk_csv: ../results/02SCANPY/pseudobulk/{cell_type}_pseudobulk.csv             # scanpy_pseudobulk (L1), scanpy_subclustering (L2)
+  l1_cell_counts: reports/02SCANPY/scanpy_L1_cell_type_counts.tsv                       # nuclei per L1 cell type (scanpy_annotation)
 
   lisi:
     csv:           ../results/02SCANPY/batch_correction/lisi_results.csv

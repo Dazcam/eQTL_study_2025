@@ -1459,3 +1459,131 @@ def qc_fail_summary(categories):
     summary_df = fail_df.groupby("sample")["reason"].apply(list).reset_index()
     summary_df["reason"] = summary_df["reason"].apply(lambda x: ", ".join(x))
     return summary_df
+
+
+##########  ANNOTATION AND PSEUDOBULK FUNCTIONS  ############
+def plot_stacked_proportions(adata, sample_column, color_column=None, barplot=True, boxplots=False, recalculate_columns=True):
+    """
+    Create a stacked figure. Supports boxplots for QC and/or a stacked barplot for proportions.
+    Returns the figure object for saving. Used for the cell type proportions per sample in
+    scanpy_annotation (plot_stacked_figure above has a different signature).
+    """
+    import matplotlib.pyplot as plt
+    import seaborn as sns
+    import pandas as pd
+    import numpy as np
+    from scipy.sparse import issparse
+
+    # 1. Data Processing & Recalculation logic
+    adata.obs[sample_column] = adata.obs[sample_column].astype(str)
+    
+    if recalculate_columns:
+        # Simple check for raw counts to update n_counts/n_genes
+        first_values = adata.X[:5, :5].toarray() if issparse(adata.X) else adata.X[:5, :5]
+        if np.all(first_values >= 0) and np.all(np.isclose(first_values, first_values.astype(int))):
+            adata.obs['n_counts'] = adata.X.sum(axis=1).A1 if issparse(adata.X) else adata.X.sum(axis=1)
+            adata.obs['n_genes'] = np.array((adata.X > 0).sum(axis=1)).flatten() if issparse(adata.X) else (adata.X > 0).sum(axis=1)
+
+    # 2. Setup Plotting Data
+    sample_order = adata.obs[sample_column].unique()
+    cluster_colors = adata.uns.get(f'{color_column}_colors', None) if color_column else None
+
+    # 3. Define Grid Logic
+    # Dynamically set rows: 2 for boxplots, 1 for barplot
+    rows_needed = []
+    if boxplots: rows_needed.extend([1, 1]) # UMI and Gene rows
+    if barplot: rows_needed.append(2)        # Barplot row (weighted higher)
+    
+    if not rows_needed:
+        raise ValueError("At least one of 'barplot' or 'boxplots' must be True.")
+
+    fig, axs = plt.subplots(
+        len(rows_needed), 1, 
+        figsize=(24, 4 * len(rows_needed)), 
+        sharex=True, 
+        gridspec_kw={'height_ratios': rows_needed}
+    )
+    
+    # Handle axs indexing if only one plot exists
+    if len(rows_needed) == 1:
+        axs = [axs]
+    
+    ax_idx = 0
+
+    # 4. Boxplots (Only if requested)
+    if boxplots:
+        # UMI Plot
+        umi_data = pd.DataFrame({'Sample': np.repeat(sample_order, [len(adata.obs[adata.obs[sample_column]==s]) for s in sample_order]),
+                                 'UMIs': adata.obs.groupby(sample_column)["n_counts"].apply(list).loc[sample_order].explode()})
+        sns.boxplot(data=umi_data, x="Sample", y="UMIs", ax=axs[ax_idx], color="white", fliersize=1, linewidth=1)
+        axs[ax_idx].set_ylabel("UMIs per cell")
+        ax_idx += 1
+
+        # Gene Plot
+        gene_data = pd.DataFrame({'Sample': np.repeat(sample_order, [len(adata.obs[adata.obs[sample_column]==s]) for s in sample_order]),
+                                  'Genes': adata.obs.groupby(sample_column)["n_genes"].apply(list).loc[sample_order].explode()})
+        sns.boxplot(data=gene_data, x="Sample", y="Genes", ax=axs[ax_idx], color="white", fliersize=1, linewidth=1)
+        axs[ax_idx].set_ylabel("Genes per cell")
+        ax_idx += 1
+
+    # 5. Barplot (Only if requested)
+    if barplot:
+        proportions = adata.obs.groupby([sample_column, color_column]).size().unstack(fill_value=0)
+        proportions = proportions.div(proportions.sum(axis=1), axis=0).reindex(sample_order)
+        
+        proportions.plot(kind="bar", stacked=True, ax=axs[ax_idx], width=1, legend=False, color=cluster_colors)
+        axs[ax_idx].set_ylabel("Cell class proportions")
+        axs[ax_idx].set_xlabel("Sample")
+        
+        if cluster_colors is not None:
+            axs[ax_idx].legend(bbox_to_anchor=(1.01, 1), loc="upper left", title=color_column)
+            
+    # Clean up X-axis labels for the bottom-most plot
+    axs[-1].tick_params(axis='x', rotation=90, labelsize=7)
+
+    plt.tight_layout()
+    return fig
+
+
+def pseudobulk_counts(adata, sample_set):
+    """
+    Sum counts in X over the nuclei of each sample in sample_set (samples in order of
+    first appearance in adata.obs['sample'], others skipped). Returns a samples x genes
+    DataFrame, or None when no sample is in sample_set.
+    """
+    # Initialize an empty list to store pseudobulk objects
+    combined_pseudobulk_lst = []
+
+    # Loop through unique samples
+    for sample in adata.obs['sample'].unique():
+
+        # Remove samples not in the overlapping set
+        if sample not in sample_set:
+            continue
+
+        samp_cell_subset = adata[adata.obs['sample'] == sample].copy()
+
+        # Extract the raw counts
+        counts_matrix = samp_cell_subset.X
+
+        # Ensure counts are stored as integers
+        print(f"Max count value (should be integer): {counts_matrix.max()}")
+
+        # Sum counts across cells in the sample
+        pseudobulk_counts = counts_matrix.sum(axis=0).A1 if hasattr(counts_matrix, "A1") else counts_matrix.sum(axis=0)
+
+        # Create an AnnData object with summed counts
+        samp_adata = sc.AnnData(X=pseudobulk_counts.reshape(1, -1), var=samp_cell_subset.var)
+        samp_adata.obs_names = [sample]
+
+        # Append to the list
+        combined_pseudobulk_lst.append(samp_adata)
+
+    if not combined_pseudobulk_lst:
+        return None
+
+    # Combine all samples into one AnnData object
+    pseudobulk_adata = sc.concat(combined_pseudobulk_lst, join="outer")
+
+    # Convert to a DataFrame
+    return pd.DataFrame(pseudobulk_adata.X, columns=pseudobulk_adata.var_names, index=pseudobulk_adata.obs_names)
