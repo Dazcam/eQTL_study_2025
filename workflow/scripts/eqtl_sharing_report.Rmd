@@ -242,6 +242,9 @@ than combined sampling error predicts
 - Each `testable_specific` pair is collapsed to a single fetal reference row
 (whichever fetal cell type it's most significant in), then tested against
 EVERY adult Jang cell type that pair was actually tested in 
+- Scale: fetal beta and SE divided by the gene's expression SD (before
+covariates) in the fetal reference cell type, so both datasets are per allele
+per SD of expression (Jang scale each gene to SD 1 before covariates)
 - FDR (BH) applied once, pooled across all usable rows
 - STRINGENT final call: a pair only counts as fetal-specific-and-heterogeneous
 if heterogeneous in ALL of its tested adult comparisons, not just one
@@ -565,6 +568,9 @@ plot_corr_heatmap(fetal_repl_long,
 ```
 
 #### Fetal -> adult
+
+Fetal discovery slopes divided by the gene's expression SD (Jang scale, per allele
+per SD of expression); fetal -> fetal stays in log2 units.
 
 ```{r effect-repl-adult, fig.height=6, fig.width=7}
 jang_present <- effect_repl$settings$jang_cell_types

@@ -18,13 +18,19 @@
 #            - Harmonise each Jang beta to our ALT (harmonise_jang_to_pvar()): keep
 #              aligned, negate flipped, drop A/T or C/G, mismatched and missing
 #              (counts per comparison logged)
+#            - Put fetal betas on the Jang scale (per allele per SD of expression; Jang
+#              scale each gene to SD 1 before covariates): divide by the gene's SD
+#              in our expression BED for that cell type (gene_expression_sd())
 #            - Report opposite-effect pairs (sign(beta_my) != sign(beta_jang)) among
 #              harmonised pairs sig. in both datasets
+#            - Log a scale check per comparison: Pearson r and median |Jang beta| /
+#              |fetal beta| (pairs sig. in both), unscaled vs rescaled
 #
 # Inputs:    fetal_perm          tensorQTL perm output per unique fetal cell type
 #            jang_l1_files       Jang full-association files per unique adult type
 #            jang_l1_top_files   Jang top-association files, same adult types
 #            pvar_file           our genotype pvar (REF/ALT per rsID)
+#            bed_files           tensorQTL expression BED per unique fetal cell type
 #            fetal_cell,         parallel lists defining the comparisons (params);
 #            jang_cell           file lists above are in order of first appearance
 #
@@ -63,14 +69,16 @@ suppressPackageStartupMessages({
   library(data.table)
 })
 
-# Load functions
+# Load functions (repl_sc_functions.R; gene_expression_sd in functions.R)
 source(file.path(snakemake@scriptdir, "repl_sc_functions.R"))
+source(file.path(snakemake@scriptdir, "functions.R"))
 
 # Input and output paths
 fetal_perm        <- snakemake@input[["fetal_perm"]]
 jang_l1_files     <- snakemake@input[["jang_l1_files"]]
 jang_l1_top_files <- snakemake@input[["jang_l1_top_files"]]
 pvar_file         <- snakemake@input[["pvar_file"]]
+bed_files         <- snakemake@input[["bed_files"]]
 output_file       <- snakemake@output[[1]]
 
 # Fetal-adult comparisons (order sets output row order). Fetal "MG" and Jang "MG"
@@ -84,6 +92,7 @@ celltype_map <- tibble(
 unique_fetal_cts <- unique(celltype_map$my_cell)
 unique_jang_cts  <- unique(celltype_map$jang_cell)
 names(fetal_perm)        <- unique_fetal_cts
+names(bed_files)         <- unique_fetal_cts
 names(jang_l1_files)     <- unique_jang_cts
 names(jang_l1_top_files) <- unique_jang_cts
 
@@ -184,10 +193,22 @@ for (i in seq_len(nrow(celltype_map))) {
   message("Reading fetal perm file: ", file_path)
   pooled_my <- read_delim(file_path, delim = "\t", col_names = TRUE, show_col_types = FALSE) %>%
     filter(qval < 0.05) %>%
-    select(snp = variant_id, gene = phenotype_id, beta_my = slope, af_my = af) %>%
+    select(snp = variant_id, gene = phenotype_id, beta_my_raw = slope, af_my = af) %>%
     filter(str_detect(snp, "^rs"), str_detect(gene, "^ENSG"))
 
   message("  Sig. fetal eQTL pairs: ", nrow(pooled_my))
+
+  # --- Fetal betas on the Jang scale (slope / gene expression SD) ---
+  gene_sd <- gene_expression_sd(bed_files[[my_ct]])
+  pooled_my <- pooled_my %>%
+    mutate(gene_id = sub("\\..*$", "", gene)) %>%
+    left_join(gene_sd, by = c("gene_id" = "phenotype_id")) %>%
+    select(-gene_id)
+  if (any(is.na(pooled_my$expr_sd))) {
+    stop(sum(is.na(pooled_my$expr_sd)), " fetal pairs have no expression SD in ",
+         bed_files[[my_ct]], "; check the BED matches the tensorQTL run.")
+  }
+  pooled_my <- pooled_my %>% mutate(beta_my = beta_my_raw / expr_sd)
 
   # --- Join against the preloaded Jang full-association table ---
   pooled_my_dt <- as.data.table(pooled_my)
@@ -210,7 +231,8 @@ for (i in seq_len(nrow(celltype_map))) {
 
   paired_betas <- as_tibble(paired_betas) %>%
     mutate(my_cell_type = my_ct, jang_cell_type = jang_ct) %>%
-    select(snp, gene, beta_my, beta_jang, af_my, se_jang, ref_jang, alt_jang,
+    select(snp, gene, beta_my, beta_my_raw, expr_sd, beta_jang, af_my, se_jang,
+           ref_jang, alt_jang,
            allele_status, significant_jang, my_cell_type, jang_cell_type)
 
   message("  Pairs significant in Jang (lead SNP, qval<0.05): ", sum(paired_betas$significant_jang))
@@ -252,6 +274,26 @@ paired_combined %>%
     .groups = "drop"
   ) %>%
   print(n = Inf)
+
+message("\nScale check (fetal betas unscaled, log2 units, vs rescaled, SD units):")
+message("  Pearson r on all pairs; median |Jang beta| / |fetal beta| on pairs sig. in both")
+paired_combined %>%
+  group_by(my_cell_type, jang_cell_type) %>%
+  summarise(
+    n_pairs               = n(),
+    pearson_r_unscaled    = cor(beta_my_raw, beta_jang, use = "complete.obs"),
+    pearson_r_rescaled    = cor(beta_my, beta_jang, use = "complete.obs"),
+    n_sig_both            = sum(significant_jang),
+    median_ratio_unscaled = median(abs(beta_jang[significant_jang]) /
+                                     abs(beta_my_raw[significant_jang])),
+    median_ratio_rescaled = median(abs(beta_jang[significant_jang]) /
+                                     abs(beta_my[significant_jang])),
+    median_expr_sd        = median(expr_sd),
+    .groups = "drop"
+  ) %>%
+  mutate(across(where(is.double), ~ round(.x, 3))) %>%
+  knitr::kable(format = "simple") %>%
+  cat(sep = "\n")
 
 if (nrow(opposite_combined) > 0) {
   message("\nAllele status summary, opposite-effect (both-significant) pairs only:")

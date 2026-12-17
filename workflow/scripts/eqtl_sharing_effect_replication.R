@@ -16,12 +16,17 @@
 #            replication cell type, with no significance cutoff there. Pearson r,
 #            Spearman r and sign concordance per combination:
 #            - Fetal -> fetal: all fetal cell types (L1 + L2); A -> B differs from B -> A
-#            - Fetal L1 -> adult: the 7 Jang L1 types
+#            - Fetal L1 -> adult: the 7 Jang L1 types; fetal discovery slopes put on
+#              the Jang scale (per allele per SD of expression; Jang scale each gene
+#              to SD 1 before covariates) by dividing by the gene's SD in our
+#              expression BED (gene_expression_sd()). Fetal -> fetal stays in log2
+#              units, as both sides are ours
 #
 # Inputs:    qtl_perm_files  tensorQTL permutation output, one per fetal cell type
 #            nom_files       fetal nominal pairs, same order as qtl_perm_files
 #            jang_files      Jang L1 full-association files
 #            pvar_file       our genotype pvar (REF/ALT per rsID)
+#            bed_files       tensorQTL expression BED per fetal L1 cell type
 #            cell_types      fetal cell types, same order as the files (params)
 #            fetal_l1        fetal L1 cell types (params)
 #            jang_order      Jang L1 order for the fetal -> adult matrix (params)
@@ -62,12 +67,14 @@ suppressPackageStartupMessages({
 
 # Load functions
 source(file.path(snakemake@scriptdir, "repl_sc_functions.R"))
+source(file.path(snakemake@scriptdir, "functions.R"))   # gene_expression_sd
 
 # Input and output paths
 qtl_perm_files <- snakemake@input[["qtl_perm_files"]]   # perm files, all fetal cell types
 nom_files      <- snakemake@input[["nom_files"]]        # nominal files, same order
 jang_files     <- snakemake@input[["jang_files"]]       # Jang full-assoc, 7 L1-pooled types
 pvar_file      <- snakemake@input[["pvar_file"]]
+bed_files      <- snakemake@input[["bed_files"]]        # expression BEDs, fetal L1 types
 output_file    <- snakemake@output[[1]]
 cell_types     <- snakemake@params[["cell_types"]]      # all fetal (L1+L2), no pseudotime bins
 fetal_l1       <- snakemake@params[["fetal_l1"]]        # 7 fetal L1 types
@@ -79,6 +86,7 @@ stopifnot(length(qtl_perm_files) == length(cell_types),
           length(nom_files)      == length(cell_types))
 names(qtl_perm_files) <- cell_types
 names(nom_files)      <- cell_types
+names(bed_files)      <- unlist(fetal_l1)
 stopifnot(all(startsWith(basename(qtl_perm_files), paste0(cell_types, "_"))),
           all(startsWith(basename(nom_files),      paste0(cell_types, "_"))))
 
@@ -197,6 +205,21 @@ disc_l1 <- disc[discovery %in% fetal_l1]
 n_l1_total <- nrow(disc_l1)
 disc_l1 <- disc_l1[grepl("^rs", variant_id) & grepl("^ENSG", phenotype_id)]
 message("Fetal L1 discovery rows: ", n_l1_total, " | with rsID + ENSG ids: ", nrow(disc_l1))
+
+# Fetal discovery slopes on the Jang scale (slope / gene expression SD)
+gene_sd <- rbindlist(lapply(fetal_l1, function(ct) {
+  message("Reading expression BED for ", ct, ": ", bed_files[[ct]])
+  as.data.table(gene_expression_sd(bed_files[[ct]]))[, discovery := ct]
+}))
+disc_l1[, gene_id := sub("\\..*$", "", phenotype_id)]
+disc_l1 <- merge(disc_l1, gene_sd, by.x = c("discovery", "gene_id"),
+                 by.y = c("discovery", "phenotype_id"), all.x = TRUE)
+if (anyNA(disc_l1$expr_sd)) {
+  stop(sum(is.na(disc_l1$expr_sd)), " fetal L1 discovery pairs have no expression SD; ",
+       "check the BED files match the tensorQTL run.")
+}
+disc_l1[, `:=`(slope_disc = slope_disc / expr_sd, gene_id = NULL, expr_sd = NULL)]
+message("Fetal L1 discovery slopes divided by gene expression SD (Jang scale)")
 
 pairs_l1 <- unique(disc_l1[, .(phenotype_id, variant_id)])
 setkey(pairs_l1, phenotype_id, variant_id)

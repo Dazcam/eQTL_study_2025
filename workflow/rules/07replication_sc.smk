@@ -158,7 +158,10 @@ rule beta_correlation:
     input:  fetal_perm        = [perm_file(ct) for ct in BETA_FETAL_TYPES],
             jang_l1_files     = expand(JANG_FULL, jang_cell_type=BETA_JANG_TYPES),
             jang_l1_top_files = expand(JANG_TOP, jang_cell_type=BETA_JANG_TYPES),
-            pvar_file         = config["tensorQTL"]["convert_genotypes"]["pvar"]
+            pvar_file         = config["tensorQTL"]["convert_genotypes"]["pvar"],
+            bed_files         = [config["tensorQTL"]["prep_tensorQTL_input"]["exp_out"].format(
+                                     cell_type=ct, norm_method=NORM_METHOD)
+                                 for ct in BETA_FETAL_TYPES]
     output: RSC["beta_correlation"]["out_file"]
     params: fetal_cell = [c["fetal"] for c in JANG_COMPARISONS],
             jang_cell  = [c["jang"] for c in JANG_COMPARISONS]

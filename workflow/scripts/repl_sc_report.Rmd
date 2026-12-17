@@ -517,8 +517,10 @@ pi1_jang_tbl |>
 ### Effect-size concordance {.tabset}
 
 Pearson correlation of eQTL betas between each fetal cell type and its
-matched Jang et al. 2026 adult cell type. Points are highlighted only where
-the pair is sig. in both datasets:
+matched Jang et al. 2026 adult cell type. Fetal betas are on the Jang scale
+(per allele per SD of expression): tensorQTL slopes divided by the gene's
+expression SD (before covariates), as Jang scale each gene to SD 1 before
+covariates. Points are highlighted only where the pair is sig. in both datasets:
 
 - Blue: sig. in both and concordant sign
 - Red: sig. in both and discordant sign (also shown in opposite effects tab)
@@ -537,6 +539,34 @@ significance_counts |>
          `Both-sig, discordant` = n_both_sig_discordant) |>
   gt() |>
   tab_header(title = "Significance counts per fetal-adult comparison")
+```
+
+***
+
+#### Scale check
+
+Fetal betas unscaled (log2 units) vs rescaled (SD units). Pearson r on all pairs;
+median |Jang beta| / |fetal beta| on pairs sig. in both (near 1 if the two
+datasets are on the same scale).
+
+```{r beta-scale-check, echo = FALSE, message = FALSE, warning = FALSE}
+paired_betas |>
+  group_by(my_cell_type, jang_cell_type) |>
+  summarise(
+    `Pairs`                     = n(),
+    `Pearson r, unscaled`       = cor(beta_my_raw, beta_jang, use = "complete.obs"),
+    `Pearson r, rescaled`       = cor(beta_my, beta_jang, use = "complete.obs"),
+    `Sig. in both`              = sum(significant_jang),
+    `Median ratio, unscaled`    = median(abs(beta_jang[significant_jang]) /
+                                           abs(beta_my_raw[significant_jang])),
+    `Median ratio, rescaled`    = median(abs(beta_jang[significant_jang]) /
+                                           abs(beta_my[significant_jang])),
+    `Median fetal expression SD` = median(expr_sd),
+    .groups = "drop") |>
+  rename(`Fetal cell type` = my_cell_type, `Adult cell type` = jang_cell_type) |>
+  gt() |>
+  fmt_number(columns = where(is.double), decimals = 2) |>
+  tab_header(title = "Scale check: fetal betas unscaled vs rescaled")
 ```
 
 ***
@@ -570,7 +600,7 @@ ggplot(plot_df, aes(x = beta_my, y = beta_jang)) +
   scale_alpha_manual(values = c(`TRUE` = 0.7, `FALSE` = 0.25), guide = "none") +
   scale_size_manual(values = c(`TRUE` = 1.1, `FALSE` = 0.6), guide = "none") +
   facet_wrap(~ comparison, ncol = 4, scales = "free") +
-  labs(x = "Fetal slope", y = "Adult (Jang) slope", colour = NULL) +
+  labs(x = "Fetal beta (SD per allele)", y = "Adult (Jang) beta (SD per allele)", colour = NULL) +
   theme_classic(base_size = 11) +
   theme(legend.position = "top")
 ```

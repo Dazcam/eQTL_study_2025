@@ -224,7 +224,10 @@ rule eqtl_effect_replication:
     input:  qtl_perm_files = perm_files(EQTL_SHARING_CELL_TYPES),
             nom_files      = nom_files(EQTL_SHARING_CELL_TYPES),
             jang_files     = expand(JANG_FULL, jang_cell_type=config["jang_l1_types"]),
-            pvar_file      = config["tensorQTL"]["convert_genotypes"]["pvar"]
+            pvar_file      = config["tensorQTL"]["convert_genotypes"]["pvar"],
+            bed_files      = [config["tensorQTL"]["prep_tensorQTL_input"]["exp_out"].format(
+                                  cell_type=ct, norm_method=NORM_METHOD)
+                              for ct in EQTL_SHARING_FETAL_L1]
     output: ES["eqtl_effect_replication"]["out_file"]
     params: cell_types = EQTL_SHARING_CELL_TYPES,
             fetal_l1   = EQTL_SHARING_FETAL_L1,
