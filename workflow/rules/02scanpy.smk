@@ -43,7 +43,7 @@ rule scanpy_clustering:
              sex_csv = SCP["clustering"]["sex_csv"],
              metadata = SCP["metadata_per_sample"]
     conda:   conda_env(SCP["env"])
-    resources: threads = 16, mem_mb = 380000, time = "12:00:00"
+    resources: threads = 16, mem_mb = 380000, time = "10:00:00"
     params:  qc_h5ads = lambda w, input: ",".join(input.qc),
              nb_out = SCP["clustering"]["nb_out"],
              html_out = SCP["clustering"]["html_out"]
@@ -62,7 +62,7 @@ rule scanpy_clustering2:
     output:  html = SCP["clustering2"]["output"],
              h5ad = SCP["clustering2"]["h5ad"]
     conda:   conda_env(SCP["env"])
-    resources: threads = 16, mem_mb = 380000, time = "12:00:00"
+    resources: threads = 16, mem_mb = 210000, time = "2:00:00"
     params:  nb_out = SCP["clustering2"]["nb_out"],
              html_out = SCP["clustering2"]["html_out"]
     message: "Running Scanpy clustering 2 in Jupyter notebook and producing HTML output"
@@ -117,7 +117,7 @@ rule scanpy_pseudobulk:
     output:  html = SCP["pseudobulk"]["output"],
              csv = expand(SCP["pseudobulk_csv"], cell_type = config["fetal_l1_types"])
     conda:   conda_env(SCP["env"])
-    resources: threads = 10, mem_mb = 100000, time = "12:00:00"
+    resources: threads = 10, mem_mb = 160000, time = "1:00:00"
     params:  pseudobulk_dir = os.path.dirname(SCP["pseudobulk_csv"]),
              nb_out = SCP["pseudobulk"]["nb_out"],
              html_out = SCP["pseudobulk"]["html_out"]
@@ -138,7 +138,7 @@ rule scanpy_subclustering:
              h5ad = expand(SCP["subclusters_h5ad"], l1_pop = SCP_L2_POPS),
              csv = expand(SCP["pseudobulk_csv"], cell_type = SCP_L2_TYPES)
     conda:   conda_env(SCP["env"])
-    resources: threads = 8, mem_mb = 180000, time = "6:00:00"
+    resources: threads = 8, mem_mb = 220000, time = "5:00:00"
     params:  subcluster_dir = os.path.dirname(SCP["subclusters_h5ad"]),
              pseudobulk_dir = os.path.dirname(SCP["pseudobulk_csv"]),
              nb_out = SCP["subclustering"]["nb_out"],
