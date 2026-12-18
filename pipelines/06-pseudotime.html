@@ -26,6 +26,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -80,6 +115,9 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
+<script src="../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 <meta property="og:title" content="sc-eQTL Atlas — Developing Human Brain">
@@ -592,8 +630,19 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
+  <li><a href="#workflow-logic" id="toc-workflow-logic" class="nav-link" data-scroll-target="#workflow-logic">Workflow Logic</a></li>
+  <li><a href="#key-settings" id="toc-key-settings" class="nav-link" data-scroll-target="#key-settings">Key Settings</a></li>
+  <li><a href="#technical-requirements" id="toc-technical-requirements" class="nav-link" data-scroll-target="#technical-requirements">Technical Requirements</a></li>
+  <li><a href="#resource-profile" id="toc-resource-profile" class="nav-link" data-scroll-target="#resource-profile">Resource Profile</a></li>
+  <li><a href="#run-composition" id="toc-run-composition" class="nav-link" data-scroll-target="#run-composition">Run Composition</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/Dazcam/eQTL_study_2025/edit/main/pipelines/06-pseudotime.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Dazcam/eQTL_study_2025/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -618,6 +667,63 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<section id="overview" class="level3">
+<h3 class="anchored" data-anchor-id="overview">Overview</h3>
+<p>Nuclei on the NPC to Glu-UL trajectory were ordered by Palantir pseudotime and split into equal-sized pseudotime bins. cis-eQTL were then mapped in each bin with tensorQTL, to test how genetic effects on expression change along neurogenesis.</p>
+<hr>
+</section>
+<section id="workflow-logic" class="level3">
+<h3 class="anchored" data-anchor-id="workflow-logic">Workflow Logic</h3>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">graph TD
+    classDef snazzy fill:#f1f1f1,stroke:#333,stroke-width:2px,color:#000;
+    classDef out fill:#e1f5fe,stroke:#01579b,color:#000;
+
+    A[Clustered atlas · pipeline 02] --&gt; B(pseudotime_subset)
+    B --&gt; C(pseudotime_palantir)
+    C --&gt; D(pseudotime_pseudobulk)
+    E[Donor list, genotype PCs · pipeline 04] --&gt; D
+    D --&gt; F(pseudotime_prep_tensorqtl)
+    E --&gt; F
+    F --&gt; G(pseudotime_split_covariates)
+    F --&gt; H(pseudotime_zip_bed)
+    I[Genotypes · pipeline 05] --&gt; J(pseudotime_tensorqtl_nom)
+    I --&gt; K(pseudotime_tensorqtl_perm)
+    G --&gt; J
+    H --&gt; J
+    G --&gt; K
+    H --&gt; K
+    K --&gt; L(pseudotime_report)
+    F --&gt; M(pseudotime_export_bed)
+    J --&gt; N(pseudotime_export_tensorqtl)
+    K --&gt; N
+    G --&gt; N
+    N --&gt; O(cat_tensorqtl_nom)
+    P[tensorQTL output · pipeline 05] --&gt; O
+
+    class A,B,C,D,E,F,G,H,I,J,K,M,N,O,P snazzy
+    class L out
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<ol type="1">
+<li><code>pseudotime_subset</code>: The clustered atlas was subset to NPC and Glu-UL nuclei.</li>
+<li><code>pseudotime_palantir</code>: Palantir pseudotime was run on the Harmony embedding, rooted on the NPC nucleus with the highest <em>PAX6</em> expression and ending at the Glu-UL nucleus with the highest <em>SATB2</em> expression.</li>
+<li><code>pseudotime_pseudobulk</code>: Nuclei were split into 4, 5 and 6 equal-sized pseudotime bins (Q4, Q5, Q6), and raw counts were summed per donor in each bin (genotyped donors only).</li>
+<li><code>pseudotime_prep_tensorqtl</code>, <code>pseudotime_split_covariates</code>, <code>pseudotime_zip_bed</code>: Expression and covariate files were built for each bin with the pipeline 05 scripts (quantile normalisation, 4 genotype PCs, 10–50 expression PCs).</li>
+<li><code>pseudotime_tensorqtl_nom</code>, <code>pseudotime_tensorqtl_perm</code>: tensorQTL nominal and permutation passes were run for each bin and expression PC count.</li>
+<li><code>pseudotime_export_bed</code>, <code>pseudotime_export_tensorqtl</code>: Q4 bin outputs at the selected expression PCs were copied into the pipeline 05 folders as cell types (e.g.&nbsp;<code>NPC-to-Glu-UL-Q4-Bin1</code>).</li>
+<li><code>cat_tensorqtl_nom</code>: For all 23 cell types, including the Q4 bins, the nominal output was combined into one file per cell type, after dropping rows with a missing variant ID or effect estimate.</li>
+<li><code>pseudotime_report</code>: An HTML report of results, settings and benchmarks was rendered.</li>
+</ol>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -628,11 +734,187 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Documentation for this pipeline is being written.</p>
+<p><strong>Why tensorQTL runs inside this pipeline</strong></p>
+<p>The bins only exist after pseudotime has been assigned, so they cannot be mapped in pipeline 05. tensorQTL was therefore run here, with the same container, scripts and settings as pipeline 05. The Q4 bins were then copied into the pipeline 05 folders, so pipelines 07–18 read them in the same way as the 19 cell types. <code>cat_tensorqtl_nom</code> sits here for the same reason: this is the first point at which nominal output exists for all 23 cell types.</p>
 </div>
 </div>
+<hr>
+</section>
+<section id="key-settings" class="level3">
+<h3 class="anchored" data-anchor-id="key-settings">Key Settings</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">trajectories</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="st">'NPC-to-Glu-UL'</span><span class="kw">]</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">pseudotime</span><span class="kw">:</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">palantir</span><span class="kw">:</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">n_neighbors</span><span class="kw">:</span><span class="at"> </span><span class="dv">10</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">n_pcs</span><span class="kw">:</span><span class="at"> </span><span class="dv">30</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">n_dcs</span><span class="kw">:</span><span class="at"> </span><span class="dv">15</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">num_waypoints</span><span class="kw">:</span><span class="at"> </span><span class="dv">1000</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">root_gene</span><span class="kw">:</span><span class="at"> PAX6</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">terminal_markers</span><span class="kw">:</span><span class="at"> </span><span class="kw">{</span><span class="fu">Glu-UL</span><span class="kw">:</span><span class="at"> SATB2</span><span class="kw">}</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">tensorQTL</span><span class="kw">:</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">geno_pcs</span><span class="kw">:</span><span class="at"> </span><span class="dv">4</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">exp_pcs</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="dv">10</span><span class="kw">,</span><span class="at"> </span><span class="dv">20</span><span class="kw">,</span><span class="at"> </span><span class="dv">30</span><span class="kw">,</span><span class="at"> </span><span class="dv">40</span><span class="kw">,</span><span class="at"> </span><span class="dv">50</span><span class="kw">]</span><span class="co">   # swept for every bin</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="fu">window</span><span class="kw">:</span><span class="at"> </span><span class="dv">500000</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="fu">exp_pc_map</span><span class="kw">:</span><span class="co">                       # expression PCs used downstream for the Q4 bins</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">NPC-to-Glu-UL-Q4-Bin1</span><span class="kw">:</span><span class="at"> </span><span class="dv">30</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">NPC-to-Glu-UL-Q4-Bin2</span><span class="kw">:</span><span class="at"> </span><span class="dv">40</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">NPC-to-Glu-UL-Q4-Bin3</span><span class="kw">:</span><span class="at"> </span><span class="dv">50</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">NPC-to-Glu-UL-Q4-Bin4</span><span class="kw">:</span><span class="at"> </span><span class="dv">50</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<hr>
+</section>
+<section id="technical-requirements" class="level3">
+<h3 class="anchored" data-anchor-id="technical-requirements">Technical Requirements</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Category</th>
+<th style="text-align: left;">Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Software</strong></td>
+<td style="text-align: left;">Palantir 1.3.3, Scanpy 1.11.5, tensorQTL</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Conda env</strong></td>
+<td style="text-align: left;"><code>pseudotime</code> (subset, palantir, pseudobulk)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Container</strong></td>
+<td style="text-align: left;"><code>r_eqtl.sif</code> (input prep, report); <code>tensorqtl.sif</code> (tensorQTL, cat_tensorqtl_nom)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Env modules</strong></td>
+<td style="text-align: left;">HTSlib (zip_bed)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Input</strong></td>
+<td style="text-align: left;">Clustered atlas (pipeline 02); donor list and genotype PCs (pipeline 04); genotypes and tensorQTL output (pipeline 05)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Output</strong></td>
+<td style="text-align: left;">Per-bin tensorQTL output; Q4 bins in the pipeline 05 folders; combined nominal file per cell type; HTML report. Used by pipelines 07, 08, 10, 12, 13, 15, 18</td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+<section id="resource-profile" class="level3">
+<h3 class="anchored" data-anchor-id="resource-profile">Resource Profile</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 21%">
+<col style="width: 26%">
+<col style="width: 26%">
+<col style="width: 26%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Rule</th>
+<th style="text-align: center;">Threads</th>
+<th style="text-align: center;">RAM</th>
+<th style="text-align: center;">Walltime</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>pseudotime_subset</code></td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">180 GB</td>
+<td style="text-align: center;">0.5h</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>pseudotime_palantir</code></td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">96 GB</td>
+<td style="text-align: center;">1h</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>pseudotime_pseudobulk</code></td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">90 GB</td>
+<td style="text-align: center;">0.25h</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>pseudotime_prep_tensorqtl</code>, <code>pseudotime_split_covariates</code></td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">6 GB</td>
+<td style="text-align: center;">2h, 1h</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>pseudotime_tensorqtl_nom</code></td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">20 GB</td>
+<td style="text-align: center;">0.5h</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>pseudotime_tensorqtl_perm</code></td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">20 GB</td>
+<td style="text-align: center;">2h</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>cat_tensorqtl_nom</code></td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">40 GB</td>
+<td style="text-align: center;">2h</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>pseudotime_report</code></td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">8 GB</td>
+<td style="text-align: center;">1h</td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+<section id="run-composition" class="level3">
+<h3 class="anchored" data-anchor-id="run-composition">Run Composition</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 30%">
+<col style="width: 38%">
+<col style="width: 30%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Phase</th>
+<th style="text-align: center;">Jobs</th>
+<th style="text-align: left;">Dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>pseudotime_prep_tensorqtl</code></td>
+<td style="text-align: center;">15</td>
+<td style="text-align: left;">15 bins (Q4 + Q5 + Q6)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>pseudotime_tensorqtl_nom</code>, <code>pseudotime_tensorqtl_perm</code></td>
+<td style="text-align: center;">75 each</td>
+<td style="text-align: left;">15 bins × 5 expression PCs</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>pseudotime_export_tensorqtl</code></td>
+<td style="text-align: center;">4</td>
+<td style="text-align: left;">4 Q4 bins</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>cat_tensorqtl_nom</code></td>
+<td style="text-align: center;">23</td>
+<td style="text-align: left;">23 cell types</td>
+</tr>
+</tbody>
+</table>
 
 
+</section>
 
 <a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1190,7 +1472,7 @@ Note
 </a>
   </li>  
 </ul>
-    <div class="toc-actions"><ul><li><a href="https://github.com/Dazcam/eQTL_study_2025/edit/main/pipelines/06-pseudotime.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Dazcam/eQTL_study_2025/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/Dazcam/eQTL_study_2025/edit/main/pipelines/06-pseudotime.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Dazcam/eQTL_study_2025/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
 <p>Built with <a href="https://quarto.org">Quarto</a> &nbsp;·&nbsp; <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 </div>
