@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>10 · SuSiE Fine-mapping – sc-eQTL Atlas</title>
+<title>10 · SuSiE – sc-eQTL Atlas</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -25,6 +25,41 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -49,9 +84,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-30e6299cfc54c99e6d12455ecc93afb7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-6ee43d4521fcb6283fbc19c8b9443b3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-cff12cb568cd9310c51e101745945441.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-6ee43d4521fcb6283fbc19c8b9443b3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-8c24f96b16660757a0195e9270813bd3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-02053a44406de4deca8109e19b44f633.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-8c24f96b16660757a0195e9270813bd3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -394,7 +429,7 @@ ul.task-list li input[type="checkbox"] {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/09-prep-gwas.html">GWAS integration</a></li><li class="breadcrumb-item"><a href="../pipelines/10-susie.html">10 · SuSiE Fine-mapping</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/09-prep-gwas.html">GWAS integration</a></li><li class="breadcrumb-item"><a href="../pipelines/10-susie.html">10 · SuSiE</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -535,7 +570,7 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../pipelines/10-susie.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">10 · SuSiE Fine-mapping</span></a>
+ <span class="menu-text">10 · SuSiE</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -602,10 +637,10 @@ ul.task-list li input[type="checkbox"] {
   <ul>
   <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
   <li><a href="#workflow-logic" id="toc-workflow-logic" class="nav-link" data-scroll-target="#workflow-logic">Workflow Logic</a></li>
-  <li><a href="#parallelisation-strategy" id="toc-parallelisation-strategy" class="nav-link" data-scroll-target="#parallelisation-strategy">Parallelisation Strategy</a></li>
-  <li><a href="#output-files" id="toc-output-files" class="nav-link" data-scroll-target="#output-files">Output Files</a></li>
+  <li><a href="#key-settings" id="toc-key-settings" class="nav-link" data-scroll-target="#key-settings">Key Settings</a></li>
   <li><a href="#technical-requirements" id="toc-technical-requirements" class="nav-link" data-scroll-target="#technical-requirements">Technical Requirements</a></li>
   <li><a href="#resource-profile" id="toc-resource-profile" class="nav-link" data-scroll-target="#resource-profile">Resource Profile</a></li>
+  <li><a href="#run-composition" id="toc-run-composition" class="nav-link" data-scroll-target="#run-composition">Run Composition</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/Dazcam/eQTL_study_2025/edit/main/pipelines/10-susie.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Dazcam/eQTL_study_2025/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -613,9 +648,9 @@ ul.task-list li input[type="checkbox"] {
 <main class="content" id="quarto-document-content" tabindex="-1">
 
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/09-prep-gwas.html">GWAS integration</a></li><li class="breadcrumb-item"><a href="../pipelines/10-susie.html">10 · SuSiE Fine-mapping</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/09-prep-gwas.html">GWAS integration</a></li><li class="breadcrumb-item"><a href="../pipelines/10-susie.html">10 · SuSiE</a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title">10 · SuSiE Fine-mapping</h1>
+<h1 class="title">10 · SuSiE</h1>
 </div>
 
 
@@ -634,7 +669,7 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="overview" class="level3">
 <h3 class="anchored" data-anchor-id="overview">Overview</h3>
-<p>This pipeline performs Bayesian fine-mapping of cis-eQTL signals using <a href="https://stephenslab.github.io/susieR/">SuSiE</a> (Sum of Single Effects), applied to all significant eGenes identified by TensorQTL. For each eGene, SuSiE models the association signal as a sum of independent effects and returns 95% credible sets — sets of SNPs that collectively contain the causal variant with ≥95% posterior probability. These credible sets are the primary output consumed by downstream S-LDSR (pipeline 09) to create the MaxCPP annotation.</p>
+<p>eGenes (q &lt; 0.05) in each of the 23 cell types were fine-mapped with <a href="https://stephenslab.github.io/susieR/">SuSiE</a> to identify credible sets of likely causal variants. High-purity credible sets were passed to S-LDSR (pipeline 11).</p>
 <hr>
 </section>
 <section id="workflow-logic" class="level3">
@@ -649,21 +684,19 @@ ul.task-list li input[type="checkbox"] {
     classDef snazzy fill:#f1f1f1,stroke:#333,stroke-width:2px,color:#000;
     classDef out fill:#e1f5fe,stroke:#01579b,color:#000;
 
-    A[TensorQTL perm output] --&gt; B(get_sig_eGenes)
-    C[Pseudobulk BED] --&gt; D(prep_susie_gene_meta)
-    C --&gt; E(prep_susie_input)
-    F[TensorQTL covariates] --&gt; E
-    G[Final VCF] --&gt; H(vcf_to_dosage)
-    B --&gt; I(run_susie)
-    D --&gt; I
-    E --&gt; I
-    H --&gt; I
-    I --&gt; J(merge_susie)
-    J --&gt; K(sort_susie)
-    K --&gt; L(susie_report)
+    A[Expression BED, covariates · pipeline 05] --&gt; B(prep_susie_gene_meta)
+    A --&gt; C(prep_susie_input)
+    D[Final VCF · pipeline 04] --&gt; E(vcf_to_dosage)
+    F[Permutation eQTL · pipelines 05 and 06] --&gt; G(run_susie)
+    B --&gt; G
+    C --&gt; G
+    E --&gt; G
+    G --&gt; H(merge_susie)
+    H --&gt; I(sort_susie)
+    I --&gt; J(susie_report)
 
-    class A,B,C,D,E,F,G,H,I,J,K snazzy
-    class L out
+    class A,B,C,D,E,F,G,H,I snazzy
+    class J out
 </pre>
 </div>
 <p></p></figure><p></p>
@@ -671,77 +704,21 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 <ol type="1">
-<li><code>get_sig_eGenes</code>: Extracts significant eGenes (FDR &lt; 0.05) from TensorQTL permutation output for each cell type. These define the set of loci to be fine-mapped.</li>
-<li><code>prep_susie_gene_meta</code>: Creates a gene metadata file (chromosome, TSS position, gene ID) from the pseudobulk BED file for each cell type, used by <code>run_susie</code> to define the cis window.</li>
-<li><code>vcf_to_dosage</code>: Converts the imputed VCF to a bgzipped, tabix-indexed allele dosage matrix (CHROM, POS, REF, ALT + per-sample dosage), the genotype format expected by <code>susie_run.R</code>.</li>
-<li><code>prep_susie_input</code>: Subsets the pseudobulk expression BED and covariate file to overlapping samples, and writes a sample list for the fine-mapping run.</li>
-<li><code>run_susie</code>: Runs SuSiE fine-mapping in parallel batches (25 batches per cell type) across a ±1 Mb cis window. Per-gene outputs include credible set SNPs (<code>.cred.txt</code>), high-PIP credible set SNPs (<code>.cred.hp.txt</code>), and full SNP-level posterior statistics (<code>.snp.txt</code>).</li>
-<li><code>merge_susie</code>: Concatenates the 25 per-batch output files into a single merged file for each cell type and output suffix (<code>.cred.hp.txt</code>, <code>.cred.txt</code>, <code>.snp.txt</code>).</li>
-<li><code>sort_susie</code>: Sorts the merged high-PIP credible set file by chromosome and position, then bgzips for efficient downstream access.</li>
-<li><code>susie_report</code>: Renders an RMarkdown HTML report summarising credible set sizes, PIP distributions, and eGene counts per cell type.</li>
+<li><code>prep_susie_gene_meta</code>: Gene TSS and strand were taken from the expression BED and the gene lookup.</li>
+<li><code>vcf_to_dosage</code>: Genotype dosages were extracted from the final VCF.</li>
+<li><code>prep_susie_input</code>: Expression, covariate and sample files were reformatted for SuSiE.</li>
+<li><code>run_susie</code>: For each eGene, expression and cis genotypes (TSS ± 1 Mb) were residualised on the covariates and SuSiE was fitted (L = 10). Variants in credible sets with purity ≥ 0.5 were kept. Genes were split into 25 batches per cell type.</li>
+<li><code>merge_susie</code>, <code>sort_susie</code>: Batches were merged and sorted by position.</li>
+<li><code>susie_report</code>: An HTML report of results, settings and benchmarks was rendered.</li>
 </ol>
 <hr>
 </section>
-<section id="parallelisation-strategy" class="level3">
-<h3 class="anchored" data-anchor-id="parallelisation-strategy">Parallelisation Strategy</h3>
-<p>Fine-mapping is the most computationally intensive step of the pipeline. Each cell type’s eGenes are split into <strong>25 batches</strong> and submitted as independent SLURM jobs, enabling all cell types to be processed in parallel. A ±1 Mb cis window is used for all genes.</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th style="text-align: left;">Phase</th>
-<th style="text-align: center;">Jobs per cell type</th>
-<th style="text-align: center;">Total jobs (19 cell types)</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;"><code>run_susie</code></td>
-<td style="text-align: center;">25</td>
-<td style="text-align: center;">475</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><code>merge_susie</code></td>
-<td style="text-align: center;">3 (one per suffix)</td>
-<td style="text-align: center;">57</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><code>sort_susie</code></td>
-<td style="text-align: center;">1</td>
-<td style="text-align: center;">19</td>
-</tr>
-</tbody>
-</table>
-<hr>
-</section>
-<section id="output-files" class="level3">
-<h3 class="anchored" data-anchor-id="output-files">Output Files</h3>
-<p>For each cell type, three output file types are produced after merging:</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: left;">File</th>
-<th style="text-align: left;">Contents</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;"><code>{cell_type}.mrgd.srtd.susie.cred.hp.txt.gz</code></td>
-<td style="text-align: left;">High-PIP SNPs (one row per credible set, sorted by position) — <strong>primary output for downstream pipelines</strong></td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><code>{cell_type}.mrgd.susie.cred.txt.gz</code></td>
-<td style="text-align: left;">All SNPs in 95% credible sets</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><code>{cell_type}.mrgd.susie.snp.txt.gz</code></td>
-<td style="text-align: left;">Full SNP-level posterior inclusion probabilities</td>
-</tr>
-</tbody>
-</table>
+<section id="key-settings" class="level3">
+<h3 class="anchored" data-anchor-id="key-settings">Key Settings</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">susie</span><span class="kw">:</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">window</span><span class="kw">:</span><span class="at"> </span><span class="dv">1000000</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">susie_batches</span><span class="kw">:</span><span class="at"> </span><span class="dv">25</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">eqtl_fdr</span><span class="kw">:</span><span class="at"> </span><span class="fl">0.05</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <hr>
 </section>
 <section id="technical-requirements" class="level3">
@@ -760,19 +737,23 @@ ul.task-list li input[type="checkbox"] {
 <tbody>
 <tr class="odd">
 <td style="text-align: left;"><strong>Software</strong></td>
-<td style="text-align: left;">SuSiE (<code>susieR</code> v24.01.1)</td>
+<td style="text-align: left;">susieR 0.11.92, BCFtools, HTSlib</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong>Container</strong></td>
-<td style="text-align: left;"><code>susier.sif</code> (<code>run_susie</code>); <code>r_eqtl.sif</code> (prep + report rules)</td>
+<td style="text-align: left;"><code>susier.sif</code> (run_susie); <code>r_eqtl.sif</code> (gene metadata, report)</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><strong>Input</strong></td>
-<td style="text-align: left;">TensorQTL permutation output (05-tensorqtl); pseudobulk BED + covariates (05-tensorqtl); final VCF (04-geno-post)</td>
+<td style="text-align: left;"><strong>Env modules</strong></td>
+<td style="text-align: left;">BCFtools (vcf_to_dosage); HTSlib (merge, sort)</td>
 </tr>
 <tr class="even">
+<td style="text-align: left;"><strong>Input</strong></td>
+<td style="text-align: left;">Final VCF (pipeline 04); expression BED and covariates (pipeline 05); permutation eQTL (pipelines 05 and 06)</td>
+</tr>
+<tr class="odd">
 <td style="text-align: left;"><strong>Output</strong></td>
-<td style="text-align: left;">Per-cell-type sorted, merged credible set files; HTML summary report</td>
+<td style="text-align: left;">Sorted credible sets per cell type; gene metadata; HTML report. Used by pipelines 11, 12, 16 and 18</td>
 </tr>
 </tbody>
 </table>
@@ -791,79 +772,54 @@ ul.task-list li input[type="checkbox"] {
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;"><code>get_sig_eGenes</code></td>
+<td style="text-align: left;"><code>run_susie</code></td>
 <td style="text-align: center;">1</td>
-<td style="text-align: center;">10 GB</td>
-<td style="text-align: center;">30 min</td>
+<td style="text-align: center;">5 GB</td>
+<td style="text-align: center;">0.5h</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><code>vcf_to_dosage</code></td>
+<td style="text-align: left;">Other rules</td>
 <td style="text-align: center;">1</td>
-<td style="text-align: center;">10 GB</td>
+<td style="text-align: center;">5 GB</td>
 <td style="text-align: center;">2h</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><code>prep_susie_input</code></td>
-<td style="text-align: center;">1</td>
-<td style="text-align: center;">10 GB</td>
-<td style="text-align: center;">30 min</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><code>run_susie</code> (per batch)</td>
-<td style="text-align: center;">1</td>
-<td style="text-align: center;">20 GB</td>
-<td style="text-align: center;">4h</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><code>merge_susie</code></td>
-<td style="text-align: center;">1</td>
-<td style="text-align: center;">5 GB</td>
-<td style="text-align: center;">30 min</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><code>sort_susie</code></td>
-<td style="text-align: center;">1</td>
-<td style="text-align: center;">5 GB</td>
-<td style="text-align: center;">30 min</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><code>susie_report</code></td>
-<td style="text-align: center;">1</td>
-<td style="text-align: center;">20 GB</td>
-<td style="text-align: center;">1h</td>
 </tr>
 </tbody>
 </table>
 <hr>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Note
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p><strong>Batch indexing</strong></p>
-<p>SuSiE batch indices run from 1 to <code>susie_batches</code> (currently 25). The <code>run_susie</code> rule passes both the batch index and total batch count to <code>susie_run.R</code>, which internally partitions the eGene list and processes only the assigned slice. This avoids loading all eGenes into memory simultaneously.</p>
-</div>
-</div>
-<hr>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Note
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p><strong>Writing full SNP output</strong></p>
-<p>The <code>write_full_susie</code> config flag (currently <code>TRUE</code>) controls whether the full SNP-level output (<code>.snp.txt</code>) is written for every gene. This substantially increases storage use but is required for post-hoc interrogation of PIP distributions. Set to <code>FALSE</code> to write credible set files only.</p>
-</div>
-</div>
+</section>
+<section id="run-composition" class="level3">
+<h3 class="anchored" data-anchor-id="run-composition">Run Composition</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 30%">
+<col style="width: 38%">
+<col style="width: 30%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Phase</th>
+<th style="text-align: center;">Jobs</th>
+<th style="text-align: left;">Dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>prep_susie_gene_meta</code>, <code>prep_susie_input</code>, <code>merge_susie</code>, <code>sort_susie</code></td>
+<td style="text-align: center;">23 each</td>
+<td style="text-align: left;">23 cell types</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>run_susie</code></td>
+<td style="text-align: center;">575</td>
+<td style="text-align: left;">23 cell types × 25 batches</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>vcf_to_dosage</code></td>
+<td style="text-align: center;">1</td>
+<td style="text-align: left;">All donors</td>
+</tr>
+</tbody>
+</table>
 
 
 </section>
