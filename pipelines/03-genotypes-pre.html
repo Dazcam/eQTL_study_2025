@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>03 · Genotype QC pre-imputation – sc-eQTL Atlas</title>
+<title>03 · Genotypes pre-imputation – sc-eQTL Atlas</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -84,9 +84,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-30e6299cfc54c99e6d12455ecc93afb7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-8c24f96b16660757a0195e9270813bd3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-02053a44406de4deca8109e19b44f633.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-8c24f96b16660757a0195e9270813bd3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-3bc7d4f280dd3bf3901301e11bd2a435.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-4940cd19e6a5d3cdf229e32b13bbe925.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-3bc7d4f280dd3bf3901301e11bd2a435.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -429,7 +429,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/03-genotypes-pre.html">Genotypes</a></li><li class="breadcrumb-item"><a href="../pipelines/03-genotypes-pre.html">03 · Genotype QC pre-imputation</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/03-genotypes-pre.html">Genotypes</a></li><li class="breadcrumb-item"><a href="../pipelines/03-genotypes-pre.html">03 · Genotypes pre-imputation</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -498,7 +498,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../pipelines/03-genotypes-pre.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">03 · Genotype QC pre-imputation</span></a>
+ <span class="menu-text">03 · Genotypes pre-imputation</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -636,9 +636,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul>
   <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
-  <li><a href="#workflow-architecture" id="toc-workflow-architecture" class="nav-link" data-scroll-target="#workflow-architecture">Workflow Architecture</a></li>
+  <li><a href="#workflow-logic" id="toc-workflow-logic" class="nav-link" data-scroll-target="#workflow-logic">Workflow Logic</a></li>
+  <li><a href="#key-settings" id="toc-key-settings" class="nav-link" data-scroll-target="#key-settings">Key Settings</a></li>
   <li><a href="#technical-requirements" id="toc-technical-requirements" class="nav-link" data-scroll-target="#technical-requirements">Technical Requirements</a></li>
   <li><a href="#resource-profile" id="toc-resource-profile" class="nav-link" data-scroll-target="#resource-profile">Resource Profile</a></li>
+  <li><a href="#run-composition" id="toc-run-composition" class="nav-link" data-scroll-target="#run-composition">Run Composition</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/Dazcam/eQTL_study_2025/edit/main/pipelines/03-genotypes-pre.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Dazcam/eQTL_study_2025/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -646,9 +648,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <main class="content" id="quarto-document-content" tabindex="-1">
 
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/03-genotypes-pre.html">Genotypes</a></li><li class="breadcrumb-item"><a href="../pipelines/03-genotypes-pre.html">03 · Genotype QC pre-imputation</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/03-genotypes-pre.html">Genotypes</a></li><li class="breadcrumb-item"><a href="../pipelines/03-genotypes-pre.html">03 · Genotypes pre-imputation</a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title">03 · Genotype QC pre-imputation</h1>
+<h1 class="title">03 · Genotypes pre-imputation</h1>
 </div>
 
 
@@ -667,12 +669,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="overview" class="level3">
 <h3 class="anchored" data-anchor-id="overview">Overview</h3>
-<p>This pipeline prepares raw SNP array genotyping data (PLINK PED/MAP format, hg19) for submission to the TOPMed Imputation Server. It covers format conversion, sample-level QC (sex assignment, heterozygosity check, duplicate removal), SNP-level QC (strand ambiguity, MAF filtering), ancestry inference using 1000 Genomes Project reference data, coordinate liftover to hg38, and chromosome-split VCF output ready for imputation upload.</p>
+<p>SNP array genotypes (PLINK PED/MAP, hg19) were quality controlled with <a href="https://github.com/CardiffMRCPathfinder/GenotypeQCtoHRC">GenotypeQCtoHRC</a>, aligned to the TOPMed reference, lifted over to hg38 and split by chromosome for upload to the TOPMed Imputation Server.</p>
 <hr>
 </section>
-<section id="workflow-architecture" class="level3">
-<h3 class="anchored" data-anchor-id="workflow-architecture">Workflow Architecture</h3>
-<p><a href="https://github.com/CardiffMRCPathfinder/GenotypeQCtoHRC">GenotypeQCtoHRC</a> R suite.</p>
+<section id="workflow-logic" class="level3">
+<h3 class="anchored" data-anchor-id="workflow-logic">Workflow Logic</h3>
 <div class="cell" data-layout-align="default">
 <div class="cell-output-display">
 <div>
@@ -687,18 +688,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     B --&gt; C(add_sex_to_fam)
     C --&gt; D(rm_dup_sample)
     D --&gt; E(check_het)
-    D --&gt; F(make_kgp3_pgen)
+    R[GenotypeQCtoHRC · pipeline 00] --&gt; F(make_kgp3_pgen)
     F --&gt; G(genotype_qc2hrc)
     D --&gt; G
+    R --&gt; G
     G --&gt; H(cat_genotypes)
     H --&gt; I(rm_maf_ambig)
     I --&gt; J(rm_rare_snps)
     J --&gt; K(split_chrs)
     K --&gt; L(gather_stats)
-    L --&gt; M(geno_pre_report)
-    K --&gt; N[(Per-chr VCFs for TOPMED)]
+    E --&gt; M(geno_pre_report)
+    L --&gt; M
+    K --&gt; N[(Per-chromosome VCFs for TOPMed)]
 
-    class A,B,C,D,E,F,G,H,I,J,K,L,M snazzy
+    class A,B,C,D,E,F,G,H,I,J,K,L,M,R snazzy
     class N out
 </pre>
 </div>
@@ -707,20 +710,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <ol type="1">
-<li><code>convert_raw</code>: Converts PED/MAP to PLINK binary format (BED/BIM/FAM) and generates allele frequency report.</li>
-<li><code>add_sex_to_fam</code>: Standardises FAM file and updates sex annotations from a phenotype sheet.</li>
-<li><code>rm_dup_sample</code>: Removes a known duplicate sample (ID 14493) identified during QC.</li>
-<li><code>check_het</code>: Computes autosomal heterozygosity on LD-pruned SNPs for outlier detection.</li>
-<li><code>make_kgp3_pgen</code>: Prepares the 1000 Genomes Project Phase 3 reference panel in PLINK2 PGEN format for ancestry inference.</li>
-<li><code>genotype_qc2hrc</code>: Runs the <a href="https://github.com/CardiffMRCPathfinder/GenotypeQCtoHRC">GenotypeQCtoHRC</a> R pipeline (Singularity container). Performs comprehensive sample and SNP QC, ancestry inference, strand alignment to TOPMed reference, and liftover from hg19 → hg38. Outputs per-chromosome VCFs.</li>
-<li><code>cat_genotypes</code>: Concatenates the 22 per-chromosome VCFs from GenotypeQCtoHRC into a single genome-wide VCF.</li>
-<li><code>rm_maf_ambig</code>: Removes strand-ambiguous SNPs (A/T or C/G) with MAF &gt; 0.4, where strand cannot be reliably resolved.</li>
-<li><code>rm_rare_snps</code>: Removes SNPs with MAF &lt; 0.01.</li>
-<li><code>split_chrs</code>: Converts to VCF and splits by chromosome (chr1–22) for TOPMED upload.</li>
-<li><code>gather_stats</code>: Counts SNPs per chromosome at the GenotypeQCtoHRC and final stages for QC reporting.</li>
-<li><code>geno_pre_report</code>: Renders an RMarkdown HTML QC report summarising all filtering steps.</li>
+<li><code>convert_raw</code>: PED/MAP files were converted to PLINK binary format.</li>
+<li><code>add_sex_to_fam</code>: Family and individual IDs were standardised and sex was added from the sample sheet.</li>
+<li><code>rm_dup_sample</code>: A duplicate sample was removed.</li>
+<li><code>check_het</code>: Autosomal heterozygosity was calculated on LD-pruned SNPs.</li>
+<li><code>make_kgp3_pgen</code>: The 1000 Genomes Phase 3 reference was restricted to the array SNPs for ancestry inference.</li>
+<li><code>genotype_qc2hrc</code>: GenotypeQCtoHRC ran sample and SNP QC (including sex check, relatedness and ancestry inference), aligned alleles to the TOPMed reference and lifted positions from hg19 to hg38, writing one VCF per chromosome.</li>
+<li><code>cat_genotypes</code>: The per-chromosome VCFs were concatenated.</li>
+<li><code>rm_maf_ambig</code>: Strand-ambiguous (A/T, C/G) SNPs with MAF &gt; 0.4 were removed.</li>
+<li><code>rm_rare_snps</code>: SNPs with MAF &lt; 0.01 were removed.</li>
+<li><code>split_chrs</code>: Genotypes were written as one bgzipped VCF per chromosome (1–22) for TOPMed upload.</li>
+<li><code>gather_stats</code>: SNP counts per chromosome were recorded after GenotypeQCtoHRC and after the final filters.</li>
+<li><code>geno_pre_report</code>: An HTML report of results, settings and benchmarks was rendered.</li>
 </ol>
-<hr>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -732,15 +734,25 @@ Note
 </div>
 <div class="callout-body-container callout-body">
 <p><strong>GenotypeQCtoHRC working directory</strong></p>
-<p>The <code>GenotypeQCtoHRC</code> package uses <code>R targets</code> internally and generates all outputs relative to its own repository root. The <code>genotype_qc2hrc</code> rule therefore <code>cd</code>s into the local clone before calling <code>GenotypeQCtoHRC.R</code>:</p>
+<p>GenotypeQCtoHRC writes its outputs relative to its own folder, so <code>genotype_qc2hrc</code> runs from the copy that pipeline 00 cloned into <code>results/03GENOTYPES-PRE/GenotypeQCtoHRC/</code>:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="bu">cd</span> {params.workdir} <span class="kw">&amp;&amp;</span> <span class="ex">Rscript</span> GenotypeQCtoHRC.R <span class="dt">\</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--file</span> {params.prefix_in} <span class="dt">\</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--gh</span> TRUE <span class="at">--gh-ref</span> TopMed <span class="dt">\</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--lo</span> TRUE <span class="at">--lo-in</span> 37 <span class="at">--lo-out</span> 38 <span class="dt">\</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--clean</span> TRUE<span class="kw">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Clone the GenotypeQCtoHRC repository into <code>results/03GENOTYPES-PRE/GenotypeQCtoHRC/</code> before running this pipeline. See the <a href="https://github.com/CardiffMRCPathfinder/GenotypeQCtoHRC">GenotypeQCtoHRC documentation</a> for required reference files.</p>
+<p>GenotypeQCtoHRC also needs a set of reference files, including 1000 Genomes Phase 3, in specific folders; see the <a href="https://github.com/CardiffMRCPathfinder/GenotypeQCtoHRC">GenotypeQCtoHRC repository</a> for its reference requirements.</p>
 </div>
 </div>
+<hr>
+</section>
+<section id="key-settings" class="level3">
+<h3 class="anchored" data-anchor-id="key-settings">Key Settings</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">geno_pre_impute</span><span class="kw">:</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">add_sex_to_fam</span><span class="kw">:</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">sexfile</span><span class="kw">:</span><span class="at"> ../resources/sheets/samples_sex_plink.tsv</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">rm_dup_sample</span><span class="kw">:</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">remove_file</span><span class="kw">:</span><span class="at"> ../config/rm_dup_sample.txt</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The heterozygosity pruning (<code>--indep-pairwise 50 5 0.2</code>), ambiguous SNP (MAF &gt; 0.4) and rare SNP (MAF &lt; 0.01) thresholds are set in the rules.</p>
 <hr>
 </section>
 <section id="technical-requirements" class="level3">
@@ -758,24 +770,24 @@ Note
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;"><strong>Primary tools</strong></td>
-<td style="text-align: left;">PLINK 1.9, PLINK 2.0, BCFtools 1.16</td>
+<td style="text-align: left;"><strong>Software</strong></td>
+<td style="text-align: left;">GenotypeQCtoHRC, PLINK 1.9 and 2, BCFtools</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong>Container</strong></td>
-<td style="text-align: left;"><code>genotype-qc2hrc_latest.sif</code>, <code>seurat5f.sif</code> (R; for report)</td>
+<td style="text-align: left;"><code>genotype-qc2hrc.sif</code> (genotype_qc2hrc); <code>r_eqtl.sif</code> (report)</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><strong>Env modules</strong></td>
-<td style="text-align: left;"><code>plink/1.9</code>, <code>plink/2.0</code>, <code>bcftools/1.16.0</code></td>
+<td style="text-align: left;">PLINK, BCFtools</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong>Input</strong></td>
-<td style="text-align: left;">Raw PED/MAP genotype files (hg19)</td>
+<td style="text-align: left;">Raw PED/MAP genotypes (hg19); sample sex sheet; GenotypeQCtoHRC (pipeline 00) and its 1000 Genomes Phase 3 reference files</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><strong>Output</strong></td>
-<td style="text-align: left;">Per-chromosome hg38 VCFs ready for TOPMed imputation</td>
+<td style="text-align: left;">Per-chromosome hg38 VCFs for TOPMed imputation; sex check used by pipeline 02; HTML report</td>
 </tr>
 </tbody>
 </table>
@@ -790,27 +802,49 @@ Note
 <th style="text-align: center;">Threads</th>
 <th style="text-align: center;">RAM</th>
 <th style="text-align: center;">Walltime</th>
-<th style="text-align: left;">Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">Most rules</td>
-<td style="text-align: center;">1</td>
-<td style="text-align: center;">50 GB</td>
-<td style="text-align: center;">1h</td>
-<td style="text-align: left;">Minimal requirements</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;"><code>genotype_qc2hrc</code></td>
 <td style="text-align: center;">10</td>
 <td style="text-align: center;">100 GB</td>
 <td style="text-align: center;">5h</td>
-<td style="text-align: left;">Full ancestry QC + liftover</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>convert_raw</code>, <code>make_kgp3_pgen</code></td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">50 GB</td>
+<td style="text-align: center;">1h</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Other rules</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">5 GB</td>
+<td style="text-align: center;">2h</td>
 </tr>
 </tbody>
 </table>
 <hr>
+</section>
+<section id="run-composition" class="level3">
+<h3 class="anchored" data-anchor-id="run-composition">Run Composition</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Phase</th>
+<th style="text-align: center;">Jobs</th>
+<th style="text-align: left;">Dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">All rules</td>
+<td style="text-align: center;">1 each</td>
+<td style="text-align: left;">All samples; <code>split_chrs</code> writes 22 VCFs</td>
+</tr>
+</tbody>
+</table>
 
 
 </section>
