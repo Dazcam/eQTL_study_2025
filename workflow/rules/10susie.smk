@@ -91,7 +91,7 @@ rule run_susie:
             cs_out      = SUS["run_susie"]["cs_out"],
             snp_out     = SUS["run_susie"]["snp_out"]
     params: chunk       = lambda w: f"{w.batch_index} {config['susie_batches']}",
-            cis_window  = config["window"],
+            cis_window  = SUS["window"],
             fdr         = config["eqtl_fdr"],
             script      = SUS["run_susie"]["script"]
     singularity: config["containers"]["susie"]
@@ -163,7 +163,7 @@ rule susie_report:
             gene_meta_dir = SUS["susie_report"]["gene_meta_dir"],
             gene_lookup   = lambda wc, input: "../" + input.gene_lookup,
             bmark_dir     = SUS["susie_report"]["bmark_dir"],
-            cis_window    = config["window"],
+            cis_window    = SUS["window"],
             n_batches     = config["susie_batches"],
             eqtl_fdr      = config["eqtl_fdr"],
             output_file   = SUS["susie_report"]["output_file"]

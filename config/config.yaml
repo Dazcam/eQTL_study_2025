@@ -118,7 +118,7 @@ jang_l1_order: ["Ext", "IN", "MG", "OPC", "End", "Ast", "OD"]
 
 eqtl_fdr: 0.05
 
-window: 500000  # cis window (bp) either side of the gene, all pipelines
+window: 500000  # cis window (bp) either side of the gene, all pipelines except SuSiE (susie.window)
 max_frq_diff: 0.2  # SNPs whose frequency differs from 1000G by more than this are dropped (SMR, TWAS weights, cTWAS); 1 = off
 ambig_maf_max: 0.4  # strand-ambiguous (A/T, C/G) SNPs kept only if MAF < this and frequencies agree with 1000G (SMR, TWAS weights, cTWAS)
 
@@ -1085,6 +1085,8 @@ prep_gwas:
 # ------------  Pipeline 10: SuSiE  ------------
 
 susie:
+  window: 1000000
+
   prep_susie_gene_meta:
     output: ../results/10SUSIE/susie_input/{cell_type}_gene_meta.tsv
     log: ../results/00LOG/10SUSIE/prep_susie_gene_meta_{cell_type}.log
