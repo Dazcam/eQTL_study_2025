@@ -49,7 +49,7 @@ In steps 3 and 5, SNPs were checked against 1000G by rsID. SNPs absent from 1000
 ### Key Settings
 
 ```yaml
-exp_pc_map:     # expression PCs per cell type (30–50) used to select the nominal eQTL run
+exp_pc_map:     # expression PCs per cell type (20–50) used to select the nominal eQTL run
 peqtl_smr: 5.0e-8     # top cis-eQTL p value required for a gene to be tested
 smr_n_samples: 134
 ambig_maf_max: 0.4

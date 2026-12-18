@@ -1,10 +1,10 @@
 ---
-title: "05 · TensorQTL eQTL Discovery"
+title: "05 · tensorQTL"
 ---
 
 ### Overview
 
-This pipeline performs cell-type-specific cis-eQTL mapping using [TensorQTL](https://github.com/broadinstitute/tensorqtl), a GPU-accelerated implementation of the FastQTL permutation framework. It runs four mapping modes (nominal, permutation, independent, and trans) across all 19 cell types, preceded by expression and covariate preparation steps.
+cis-eQTL were mapped in each of the 19 cell types (7 L1 and 12 L2) with [tensorQTL](https://github.com/broadinstitute/tensorqtl), using pseudobulk expression, genotypes and covariates. Four expression normalisation methods and a range of expression PCs were compared; the final results used quantile normalisation and a per-cell-type number of expression PCs.
 
 ---
 
@@ -15,96 +15,69 @@ graph TD
     classDef snazzy fill:#f1f1f1,stroke:#333,stroke-width:2px,color:#000;
     classDef out fill:#e1f5fe,stroke:#01579b,color:#000;
 
-    A[Pseudobulk BED + PCA covariates] --> B(prep_tensorQTL_input)
+    A[Pseudobulk counts, sample sex and PCW · pipeline 02] --> B(prep_tensorQTL_input)
+    G[Genotype PCs, final VCF · pipeline 04] --> B
     B --> C(zip_pblk_cnts)
     B --> D(split_covariates)
-    E[Final VCF] --> F(convert_genotypes)
-    C --> G(tensorqtl_nom)
-    D --> G
-    F --> G
+    G --> E(convert_genotypes)
+    C --> F(tensorqtl_nom)
+    D --> F
+    E --> F
     C --> H(tensorqtl_perm)
     D --> H
-    F --> H
+    E --> H
     H --> I(tensorqtl_independent)
     C --> I
     D --> I
-    F --> I
-    C --> J(tensorqtl_trans)
-    D --> J
-    F --> J
-    H --> K(tensorqtl_report)
-    I --> K
-    J --> K
+    E --> I
+    H --> J(tensorqtl_report)
+    I --> J
 
-    class A,B,C,D,E,F,G,H,I,J,K snazzy
-    class G,H,I,J out
+    class A,B,C,D,E,F,G,H,I snazzy
+    class J out
 ```
 
-1. `prep_tensorQTL_input`: Prepares per-cell-type normalised pseudobulk expression matrices (BED format) and covariate files. Merges genotype PCs and expression PCs, and normalises counts (quantile normalisation). Runs via `tensorqtl_prep_input_files.R` in the `r_eqtl` container.
-2. `zip_pblk_cnts`: bgzip-compresses and tabix-indexes the expression BED file required by TensorQTL.
-3. `convert_genotypes`: Converts the final filtered VCF to PLINK2 PGEN format.
-4. `split_covariates`: Generates covariate files for each combination of genotype PC count and expression PC count, enabling parameter sweep optimisation.
-5. `tensorqtl_nom`: Nominal pass — computes all SNP–gene association p-values within a 500 kb cis window. Output stored as per-chromosome Parquet files.
-6. `tensorqtl_perm`: Permutation pass — fits an adaptive permutation model (1,000–10,000 permutations) per gene to derive empirical p-values and FDR-corrected eGene calls.
-7. `tensorqtl_independent`: Stepwise conditional analysis on permutation pass results to identify independent secondary eQTL signals per gene.
-8. `tensorqtl_trans`: Trans eQTL mapping — genome-wide SNP–gene associations.
-9. `tensorqtl_report`: Renders an RMarkdown HTML summary of eQTL discovery results across all cell types.
+1. `prep_tensorQTL_input`: Pseudobulk counts were TMM-normalised to CPM and then normalised and filtered by one of four methods (below). The top 50 expression PCs were calculated and combined with genotype PCs, sex and PCW into a covariate file, and each gene was placed at its TSS.
+2. `zip_pblk_cnts`: Expression BED files were bgzipped and indexed.
+3. `split_covariates`: Covariate files were made with PCW, sex, 4 genotype PCs and 10–50 expression PCs.
+4. `convert_genotypes`: The final VCF was converted to PLINK 2 format.
+5. `tensorqtl_nom`: Nominal associations were calculated for all SNP–gene pairs within 500 kb of the TSS.
+6. `tensorqtl_perm`: Permutation passes gave an empirical p-value and q-value for each gene's lead SNP; eGenes were defined at q < 0.05.
+7. `tensorqtl_independent`: Conditionally independent eQTL were identified for each eGene.
+8. `tensorqtl_report`: An HTML report of results, settings and benchmarks was rendered.
+
+#### Normalisation methods
+
+| Method | Steps |
+| :--- | :--- |
+| `quantile` (final) | log2(CPM + 1); genes removed if log2 CPM < 2 in all samples; quantile normalisation |
+| `fujita` | log2(CPM + 1); genes removed if log2 CPM < 2 in all samples |
+| `bryois` | Genes removed if mean CPM < 1 |
+| `xue` | Genes removed if ≥ 90% zeros; log(CPM + 1); z-score per gene |
+
+The four methods were compared on the L1 cell types; L2 cell types were run with quantile normalisation only. Expression PCs for each cell type (`exp_pc_map`) were selected based on eQTL discovery performance, and the final nominal and independent runs used these values.
 
 ---
 
-::: {.callout-note}
-**Singulairty Container**
-
-TensorQTL runs inside the `tensorqtl.sif` Singularity container and uses PyTorch for GPU-accelerated matrix operations during permutation testing. The permutation pass is the most computationally intensive step; GPU acceleration reduces runtime from days to hours per cell type.
-
-The container is available as a dockerfile [here](https://hub.docker.com/r/francois4/tensorqtl). You can convert it to a `.sif` file by running
-
-```bash
-# From repo root dir
-singularity pull tensorqtl_latest.sif docker://francois4/tensorqtl
-mv tensorqtl*.sif resources/containers/tensorqtl.sif
-```
-:::
-
----
-
-### Wildcard Structure
-
-Each TensorQTL job is parameterised by four wildcards, enabling full factorial exploration of analysis parameters:
-
-| Wildcard | Values | Purpose |
-| :--- | :--- | :--- |
-| `cell_type` | 19 (7 broad + 12 subtypes) | Cell population |
-| `norm_method` | `quantile` | Expression normalisation |
-| `geno_pc` | `4` | Genotype PCs as covariates |
-| `exp_pc` | `40` | Expression PCs as covariates |
-
-Additional values can be uncommented in `config/config.yaml` (e.g. `exp_pcs: [10,20,30,40,50]`) to run a full covariate optimisation sweep.
-
----
-
-### Key Config Parameters
+### Key Settings
 
 ```yaml
 tensorQTL:
-  window: 500000       # Cis window (bp either side of TSS)
-  perm_min: 1000       # Minimum permutations per gene
-  perm_max: 10000      # Maximum permutations per gene
-  geno_pcs: 4          # Genotype PCs included as covariates
-  exp_pcs: [40]        # Expression PCs included as covariates
-  norm_methods: ["quantile"]
+  geno_pcs: 4
+  exp_pcs: [10, 20, 30, 40, 50]
+  norm_methods: [quantile, bryois, fujita, xue]
+window: 500000
+eqtl_fdr: 0.05
+exp_pc_map:
+  Glu-UL: 50
+  Glu-DL: 40
+  NPC: 30
+  GABA: 30
+  Endo-Peri: 30
+  OPC: 30
+  MG: 30
+  # L2 subclusters: 20–50
 ```
-
----
-
-### Output Files
-
-| Rule | Output format | Description |
-| :--- | :--- | :--- |
-| `tensorqtl_nom` | `.cis_qtl_pairs.{chr}.parquet` | All nominal cis associations |
-| `tensorqtl_perm` | `.cis_qtl.txt.gz` | Top eQTL per gene + empirical p-values |
-| `tensorqtl_independent` | `.cis_independent_qtl.txt.gz` | Conditionally independent signals |
-| `tensorqtl_trans` | `.trans_qtl_pairs.txt.gz` | Trans associations |
 
 ---
 
@@ -112,10 +85,11 @@ tensorQTL:
 
 | Category | Detail |
 | :--- | :--- |
-| **eQTL tool** | TensorQTL (PyTorch GPU backend) |
-| **Container** | `tensorqtl.sif` (eQTL runs); `r_eqtl.sif` (input prep); `gtex_eqtl.sif` (bgzip/tabix); `r_eqtl.sif` (report) |
-| **Env modules** | `plink/2.0` (genotype conversion) |
-| **Input** | Pseudobulk BED (from 02-scanpy); filtered VCF + PCA covariates (from 04-geno-post) |
+| **Software** | tensorQTL, R (edgeR, limma), PLINK 2, HTSlib |
+| **Container** | `tensorqtl.sif` (tensorQTL); `r_eqtl.sif` (input prep, covariates, report) |
+| **Env modules** | PLINK (convert_genotypes); HTSlib (zip_pblk_cnts) |
+| **Input** | Pseudobulk counts and sample metadata (pipeline 02); final VCF and genotype PCs (pipeline 04) |
+| **Output** | Expression BEDs, covariates and genotypes; nominal, permutation and independent eQTL; HTML report. Used by pipelines 06–18 |
 
 ---
 
@@ -123,11 +97,17 @@ tensorQTL:
 
 | Rule | Threads | RAM | Walltime |
 | :--- | :---: | :---: | :---: |
-| `prep_tensorQTL_input` | 1 | 6 GB | 5h |
-| `zip_pblk_cnts` | 1 | 5 GB | 1h |
-| `split_covariates` | 1 | 6 GB | 5h |
-| `tensorqtl_nom` | 10 | 100 GB | 5h |
-| `tensorqtl_perm` | 10 | 100 GB | 5h |
-| `tensorqtl_independent` | 10 | 100 GB | 5h |
-| `tensorqtl_trans` | 10 | 100 GB | 5h |
+| `tensorqtl_nom`, `tensorqtl_independent` | 10 | 100 GB | 5h |
+| `tensorqtl_perm` | 10 | 20 GB | 5h |
+| `prep_tensorQTL_input`, `split_covariates` | 1 | 6 GB | 5h |
+| Other rules | 1 | 5 GB | 2h |
 
+---
+
+### Run Composition
+
+| Phase | Jobs | Dimensions |
+| :--- | :---: | :--- |
+| `tensorqtl_perm` | 200 | 7 L1 × 4 methods × 5 expression PCs, and 12 L2 × quantile × 5 expression PCs |
+| `tensorqtl_nom`, `tensorqtl_independent` | 19 each | 19 cell types, quantile, at `exp_pc_map` |
+| `convert_genotypes` | 1 | All donors |
