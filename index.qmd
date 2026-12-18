@@ -21,22 +21,22 @@ The pipelines run in order; each is switched on by its `include:` line in `workf
 | 00 | [Setup](setup.qmd) | Public URLs | Containers, conda envs, tools, references, GWAS, public datasets |
 | 01 | [Parse alignment](pipelines/01-parse.qmd) | Raw FASTQs | Count matrices per plate |
 | 02 | [Scanpy](pipelines/02-scanpy.qmd) | Count matrices | Annotated nuclei (H5AD), pseudobulk counts per cell type |
-| 03 | [Genotypes pre-imputation](pipelines/03-geno-pre.qmd) | Raw PLINK files (hg19) | QC'd VCFs (hg38) for TOPMed imputation |
-| 04 | [Genotypes post-imputation](pipelines/04-geno-post.qmd) | Imputed VCFs | Filtered VCF, genotype PCs |
+| 03 | [Genotypes pre-imputation](pipelines/03-genotypes-pre.qmd) | Raw PLINK files (hg19) | QC'd VCFs (hg38) for TOPMed imputation |
+| 04 | [Genotypes post-imputation](pipelines/04-genotypes-post.qmd) | Imputed VCFs | Filtered VCF, genotype PCs |
 | 05 | [tensorQTL](pipelines/05-tensorqtl.qmd) | Pseudobulk counts, VCF | cis-eQTL (nominal, permutation, independent) |
-| 06 | Pseudotime | Annotated nuclei, VCF | Pseudotime bins, per-bin eQTL |
-| 07 | [Replication (single-cell)](pipelines/06-qtl-replication.qmd) | eQTL, Jang SingleBrain, Ziffra ATAC | π₁, effect correlation, ATAC enrichment |
-| 08 | Replication (bulk) | eQTL, O'Brien bulk eQTL | eGene overlap, isoform eQTL comparison |
-| 09 | [Prep GWAS](pipelines/07-prep-GWAS.qmd) | Five psychiatric GWAS | Standardised hg38 GWAS |
-| 10 | [SuSiE](pipelines/08-susie.qmd) | Nominal eQTL, genotype dosages | Credible sets |
-| 11 | [S-LDSR](pipelines/09-SLDSR.qmd) | Credible sets, GWAS | Heritability enrichment |
-| 12 | [SMR](pipelines/10-SMR.qmd) | Nominal eQTL, GWAS, 1000G EUR | SMR and HEIDI results |
-| 13 | [TWAS weights](pipelines/11-TWAS-weights.qmd) | Pseudobulk expression, genotypes | FUSION weights |
-| 14 | [cTWAS](pipelines/12-cTWAS.qmd) | FUSION weights, GWAS, LD | cTWAS results |
-| 15 | eQTL sharing | eQTL, genotypes, Jang SingleBrain, Li 2023 | Sharing/specificity, heterogeneity, OCR enrichment, effect sizes |
-| 16 | Manuscript tables | Pipeline 02–15 outputs | Main and supplementary tables |
-| 17 | Manuscript figures | Pipeline 02–16 outputs | Main and supplementary figures |
-| 18 | Data sharing | eQTL, credible sets, weights, genotypes | Files for public release |
+| 06 | [Pseudotime](pipelines/06-pseudotime.qmd) | Annotated nuclei, VCF | Pseudotime bins, per-bin eQTL |
+| 07 | [Replication (single-cell)](pipelines/07-replication-sc.qmd) | eQTL, Jang SingleBrain, Ziffra ATAC | π₁, effect correlation, ATAC enrichment |
+| 08 | [Replication (bulk)](pipelines/08-replication-bulk.qmd) | eQTL, O'Brien bulk eQTL | eGene overlap, isoform eQTL comparison |
+| 09 | [Prep GWAS](pipelines/09-prep-gwas.qmd) | Five psychiatric GWAS | Standardised hg38 GWAS |
+| 10 | [SuSiE](pipelines/10-susie.qmd) | Nominal eQTL, genotype dosages | Credible sets |
+| 11 | [S-LDSR](pipelines/11-sldsr.qmd) | Credible sets, GWAS | Heritability enrichment |
+| 12 | [SMR](pipelines/12-smr.qmd) | Nominal eQTL, GWAS, 1000G EUR | SMR and HEIDI results |
+| 13 | [TWAS weights](pipelines/13-twas-weights.qmd) | Pseudobulk expression, genotypes | FUSION weights |
+| 14 | [cTWAS](pipelines/14-ctwas.qmd) | FUSION weights, GWAS, LD | cTWAS results |
+| 15 | [eQTL sharing](pipelines/15-eqtl-sharing.qmd) | eQTL, genotypes, Jang SingleBrain, Li 2023 | Sharing/specificity, heterogeneity, OCR enrichment, effect sizes |
+| 16 | [Manuscript tables](pipelines/16-tables.qmd) | Pipeline 02–15 outputs | Main and supplementary tables |
+| 17 | [Manuscript figures](pipelines/17-figures.qmd) | Pipeline 02–16 outputs | Main and supplementary figures |
+| 18 | [Data sharing](pipelines/18-data-sharing.qmd) | eQTL, credible sets, weights, genotypes | Files for public release |
 
 ---
 

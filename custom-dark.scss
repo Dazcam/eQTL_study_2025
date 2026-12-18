@@ -1,0 +1,87 @@
+/*-- scss:defaults --*/
+
+// Dark theme only (layered after custom.scss in _quarto.yml). Resets the light palette
+// that custom.scss sets, so darkly's dark background and text are kept.
+$body-bg:                      #222;
+$body-color:                   #dee2e6;
+$link-color:                   #6fa8dc;
+$sidebar-bg:                   #1a2535;
+$code-bg:                      #1a2535;
+$code-color:                   #e07b7b;
+$code-block-bg:                #1a2535;
+$code-block-border-left-color: #5d8aa8;
+$table-border-color:           #2c3e50;
+$table-head-bg:                #1e2d3d;
+$table-head-color:             #a8c4dc;
+$table-striped-bg:             rgba(255,255,255,0.03);
+
+/*-- scss:rules --*/
+
+h1, h2, h3, h4, h5, h6 {
+  color: #a8c4dc;
+}
+
+h1 { border-bottom-color: #2c3e50; }
+h2 { border-bottom-color: #2c3e50; }
+
+table thead th {
+  background: #1e2d3d;
+  color: #a8c4dc;
+  border-bottom-color: #3d5a73;
+}
+
+table tbody tr:nth-child(even) {
+  background: rgba(255,255,255,0.03);
+}
+
+table tbody tr:hover {
+  background: rgba(255,255,255,0.06);
+}
+
+table {
+  border-color: #2c3e50;
+}
+
+code:not(pre code) {
+  background: #1a2535;
+  color: #e07b7b;
+}
+
+pre.sourceCode {
+  background: #1a2535;
+}
+
+div.sourceCode::before {
+  background: #1a2535;
+  color: #5d7a96;
+}
+
+.callout-note     { background: #1a2f3f; }
+.callout-warning  { background: #2d2410; }
+.callout-important{ background: #2d1414; }
+.callout-tip      { background: #132d1e; }
+.callout-caution  { background: #2d1f0d; }
+
+.quarto-sidebar {
+  background: #1a2535;
+  border-right-color: #2c3e50;
+}
+
+.nav-footer {
+  border-top-color: #2c3e50 !important;
+  color: #5d7a96;
+}
+
+#TOC {
+  border-left-color: #2c3e50;
+}
+
+hr {
+  border-top-color: #2c3e50;
+}
+
+.sidebar-item.active > .sidebar-item-container .sidebar-link,
+.sidebar-item .sidebar-link.active {
+  color: #a8c4dc !important;
+  background: rgba(255,255,255,0.06);
+}

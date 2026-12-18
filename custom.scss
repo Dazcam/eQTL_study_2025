@@ -15,27 +15,27 @@ $headings-font-weight:     700;
 // Flatly's defaults are close to what we want; we just sharpen a few things
 $primary:        #1a3a5c;    // deep navy — anchor colour
 $secondary:      #5d8aa8;    // steel blue
-$body-color:     #2d3748;    // dark slate, softer than pure black
-$body-bg:        #ffffff;
-$link-color:     #2471a3;
+$body-color:     #2d3748 !default;    // dark slate, softer than pure black
+$body-bg:        #ffffff !default;
+$link-color:     #2471a3 !default;
 $navbar-bg:      #1a3a5c;
 $navbar-fg:      #f0f4f8;
-$sidebar-bg:     #f8fafc;
+$sidebar-bg:     #f8fafc !default;
 
 // ── Code ─────────────────────────────────────────────────────────────────────
-$code-bg:              #f4f7fa;
-$code-color:           #c0392b;   // inline code: muted red, common in API docs
-$code-block-bg:        #f4f7fa;
-$code-block-border-left-color: #1a3a5c;
+$code-bg:              #f4f7fa !default;
+$code-color:           #c0392b !default;   // inline code: muted red, common in API docs
+$code-block-bg:        #f4f7fa !default;
+$code-block-border-left-color: #1a3a5c !default;
 $code-block-border-left-width: 4px;
 
 // ── Tables ───────────────────────────────────────────────────────────────────
 $table-cell-padding-y:  0.65rem;
 $table-cell-padding-x:  0.9rem;
-$table-border-color:    #dce6ef;
-$table-head-bg:         #edf2f7;
-$table-head-color:      #1a3a5c;
-$table-striped-bg:      #f8fafc;
+$table-border-color:    #dce6ef !default;
+$table-head-bg:         #edf2f7 !default;
+$table-head-color:      #1a3a5c !default;
+$table-striped-bg:      #f8fafc !default;
 
 // ── Callouts ─────────────────────────────────────────────────────────────────
 $callout-color-note:      #2471a3;
@@ -281,74 +281,4 @@ div.code-tools-button:hover {
   display: inline-block;
   margin: 0.15rem 0.1rem;
   vertical-align: middle;
-}
-
-// ── Dark mode overrides ────────────────────────────────────────────────────────
-// Quarto's darkly theme handles most of this. We just patch the things
-// that don't look right with our custom variables on top of darkly.
-
-[data-bs-theme="dark"] {
-
-  h1, h2, h3, h4, h5, h6 {
-    color: #a8c4dc;
-  }
-
-  h1 { border-bottom-color: #2c3e50; }
-  h2 { border-bottom-color: #2c3e50; }
-
-  table thead th {
-    background: #1e2d3d;
-    color: #a8c4dc;
-    border-bottom-color: #3d5a73;
-  }
-
-  table tbody tr:nth-child(even) {
-    background: rgba(255,255,255,0.03);
-  }
-
-  table tbody tr:hover {
-    background: rgba(255,255,255,0.06);
-  }
-
-  table {
-    border-color: #2c3e50;
-  }
-
-  code:not(pre code) {
-    background: #1a2535;
-    color: #e07b7b;
-  }
-
-  pre.sourceCode {
-    background: #1a2535;
-  }
-
-  div.sourceCode::before {
-    background: #1a2535;
-    color: #5d7a96;
-  }
-
-  .callout-note     { background: #1a2f3f; }
-  .callout-warning  { background: #2d2410; }
-  .callout-important{ background: #2d1414; }
-  .callout-tip      { background: #132d1e; }
-  .callout-caution  { background: #2d1f0d; }
-
-  .quarto-sidebar {
-    background: #1a2535;
-    border-right-color: #2c3e50;
-  }
-
-  .nav-footer {
-    border-top-color: #2c3e50 !important;
-    color: #5d7a96;
-  }
-
-  #TOC {
-    border-left-color: #2c3e50;
-  }
-
-  hr {
-    border-top-color: #2c3e50;
-  }
 }

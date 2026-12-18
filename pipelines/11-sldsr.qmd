@@ -1,5 +1,5 @@
 ---
-title: "09 · Stratified LD Score Regression (S-LDSR)"
+title: "11 · Stratified LD Score Regression (S-LDSR)"
 ---
 
 ### Overview

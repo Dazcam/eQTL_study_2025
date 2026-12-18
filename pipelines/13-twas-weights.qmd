@@ -1,5 +1,5 @@
 ---
-title: "11 · TWAS Weights (FUSION)"
+title: "13 · TWAS Weights (FUSION)"
 ---
 
 ### Overview

@@ -1,5 +1,5 @@
 ---
-title: "08 · SuSiE Fine-mapping"
+title: "10 · SuSiE Fine-mapping"
 ---
 
 ### Overview

@@ -1,5 +1,5 @@
 ---
-title: "06 · eQTL Replication"
+title: "07 · eQTL Replication"
 ---
 
 ### Overview

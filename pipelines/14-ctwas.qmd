@@ -1,5 +1,5 @@
 ---
-title: "12 · Causal TWAS (cTWAS)"
+title: "14 · Causal TWAS (cTWAS)"
 ---
 
 ### Overview

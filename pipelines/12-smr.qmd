@@ -1,0 +1,93 @@
+---
+title: "12 · SMR"
+---
+
+### Overview
+
+SMR and HEIDI tests were run to identify genes whose expression in a cell type is associated with a psychiatric GWAS trait through a shared causal variant. Each of the 23 cell types was tested against each of the five GWAS, using 1000 Genomes EUR (hg38) as the LD reference.
+
+---
+
+### Workflow Logic
+
+```{mermaid}
+graph TD
+    classDef snazzy fill:#f1f1f1,stroke:#333,stroke-width:2px,color:#000;
+    classDef out fill:#e1f5fe,stroke:#01579b,color:#000;
+
+    A[Final VCF · 04] --> B(calc_geno_freq)
+    C[1000G EUR hg38 · 00] --> D(cat_refs)
+    E[Nominal eQTL · 06] --> F(create_query)
+    G[Genotype .pvar · 05] --> F
+    H[Gene positions · 10] --> F
+    B --> F
+    D --> F
+    F --> I(create_besd)
+    J[Standardised GWAS · 09] --> K(format_gwas)
+    D --> K
+    I --> L(smr)
+    K --> L
+    D --> L
+    L --> M(smr_report)
+
+    class A,B,C,D,E,F,G,H,I,J,K,L snazzy
+    class M out
+```
+
+1. `calc_geno_freq`: ALT allele frequencies were calculated in the final 134 donors (PLINK 2).
+2. `cat_refs`: The per-chromosome 1000G files were merged into one PLINK set, and the merge was checked against the per-chromosome variants and frequencies.
+3. `create_query`: Nominal eQTL for each cell type were converted to an SMR query file. Alleles were taken from the genotype `.pvar` (A1 = ALT) and xMHC genes were removed.
+4. `create_besd`: Query files were converted to SMR BESD format.
+5. `format_gwas`: Each GWAS was converted to SMR `.ma` format.
+6. `smr`: SMR and HEIDI were run for each cell type × GWAS.
+7. `smr_report`: An HTML report of results, logs and benchmarks was rendered.
+
+In steps 3 and 5, SNPs were checked against 1000G by rsID. SNPs absent from 1000G or with different alleles were dropped, as were A/T and C/G SNPs with MAF ≥ 0.4 and SNPs whose frequency differed from 1000G by > 0.2. Each dataset kept its own allele frequencies.
+
+---
+
+### Key Settings
+
+```yaml
+exp_pc_map:     # expression PCs per cell type (30–50) used to select the nominal eQTL run
+peqtl_smr: 5.0e-8     # top cis-eQTL p value required for a gene to be tested
+smr_n_samples: 134
+ambig_maf_max: 0.4
+max_frq_diff: 0.2
+remove_mhc: TRUE      # smr.create_query; xMHC = chr6:25–34 Mb (mhc_region)
+p_smr: 0.05           # report: p_SMR < 0.05 / genes tested
+p_heidi: 0.01         # report: p_HEIDI > 0.01
+```
+
+---
+
+### Technical Requirements
+
+| Category | Detail |
+| :--- | :--- |
+| **Software** | SMR v1.3.2, PLINK 2, PLINK 1.9 |
+| **Container** | `r_eqtl.sif` (create_query, format_gwas, smr_report) |
+| **Env modules** | PLINK (calc_geno_freq, cat_refs) |
+| **Input** | Final VCF (04); `.pvar` (05); nominal eQTL (06); GWAS (09); gene positions (10); 1000G and SMR binary (00) |
+| **Output** | `.smr` file per cell type × GWAS; HTML report. Used by 13, 14 and 16 |
+
+---
+
+### Resource Profile
+
+| Rule | Threads | RAM | Walltime |
+| :--- | :---: | :---: | :---: |
+| `calc_geno_freq` | 1 | 5 GB | 2h |
+| `cat_refs` | 1 | 20 GB | 2h |
+| `create_query` | 1 | 60 GB | 2h |
+| `create_besd`, `format_gwas`, `smr`, `smr_report` | 1 | 20 GB | 2h |
+
+---
+
+### Run Composition
+
+| Phase | Jobs | Dimensions |
+| :--- | :---: | :--- |
+| `create_query`, `create_besd` | 23 each | 23 cell types |
+| `format_gwas` | 5 | 5 GWAS |
+| `smr` | 115 | 23 cell types × 5 GWAS |

@@ -1,0 +1,7 @@
+---
+title: "16 · Manuscript tables"
+---
+
+::: {.callout-note}
+Documentation for this pipeline is being written.
+:::

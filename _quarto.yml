@@ -23,37 +23,42 @@ website:
         href: setup.qmd
       - text: "Pipelines"
         menu:
-          - text: "01 · Parse Alignment"
+          - text: "01 · Parse alignment"
             href: pipelines/01-parse.qmd
-          - text: "02 · Scanpy scRNA-seq"
+          - text: "02 · Scanpy"
             href: pipelines/02-scanpy.qmd
-          - text: "---"
-          - text: "03 · Genotype QC — Pre-imputation"
-            href: pipelines/03-geno-pre.qmd
-          - text: "04 · Genotype QC — Post-imputation"
-            href: pipelines/04-geno-post.qmd
-          - text: "---"
-          - text: "05 · TensorQTL eQTL Discovery"
+          - text: "03 · Genotypes pre-imputation"
+            href: pipelines/03-genotypes-pre.qmd
+          - text: "04 · Genotypes post-imputation"
+            href: pipelines/04-genotypes-post.qmd
+          - text: "05 · tensorQTL"
             href: pipelines/05-tensorqtl.qmd
-          - text: "06 · eQTL Replication"
-            href: pipelines/06-qtl-replication.qmd
-          - text: "---"
-          - text: "07 · Prepare GWAS"
-            href: pipelines/07-prep-GWAS.qmd
-          - text: "08 · SuSiE Fine-mapping"
-            href: pipelines/08-susie.qmd
-          - text: "09 · S-LDSR"
-            href: pipelines/09-SLDSR.qmd
-          - text: "10 · SMR"
-            href: pipelines/10-SMR.qmd
-          - text: "---"
-          - text: "11 · TWAS Weights"
-            href: pipelines/11-TWAS-weights.qmd
-          - text: "12 · cTWAS"
-            href: pipelines/12-cTWAS.qmd
-          - text: "---"
-          - text: "13 · Visualisation"
-            href: pipelines/13-visualisation.qmd
+          - text: "06 · Pseudotime"
+            href: pipelines/06-pseudotime.qmd
+          - text: "07 · Replication (single-cell)"
+            href: pipelines/07-replication-sc.qmd
+          - text: "08 · Replication (bulk)"
+            href: pipelines/08-replication-bulk.qmd
+          - text: "09 · Prep GWAS"
+            href: pipelines/09-prep-gwas.qmd
+          - text: "10 · SuSiE"
+            href: pipelines/10-susie.qmd
+          - text: "11 · S-LDSR"
+            href: pipelines/11-sldsr.qmd
+          - text: "12 · SMR"
+            href: pipelines/12-smr.qmd
+          - text: "13 · TWAS weights"
+            href: pipelines/13-twas-weights.qmd
+          - text: "14 · cTWAS"
+            href: pipelines/14-ctwas.qmd
+          - text: "15 · eQTL sharing"
+            href: pipelines/15-eqtl-sharing.qmd
+          - text: "16 · Manuscript tables"
+            href: pipelines/16-tables.qmd
+          - text: "17 · Manuscript figures"
+            href: pipelines/17-figures.qmd
+          - text: "18 · Data sharing"
+            href: pipelines/18-data-sharing.qmd
     right:
       - text: "<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' style='vertical-align:-3px;margin-right:5px'><circle cx='2.5' cy='12.5' r='1.2' fill='currentColor' opacity='.45'/><circle cx='5.5' cy='9.5' r='1.2' fill='currentColor' opacity='.55'/><circle cx='7' cy='11' r='1.2' fill='currentColor' opacity='.45'/><circle cx='9.5' cy='7' r='1.2' fill='currentColor' opacity='.55'/><circle cx='11.5' cy='9' r='1.2' fill='currentColor' opacity='.45'/><circle cx='13.5' cy='5.5' r='1.2' fill='currentColor' opacity='.55'/><circle cx='8' cy='3.5' r='2' fill='currentColor'/><line x1='8' y1='5.5' x2='8' y2='13' stroke='currentColor' stroke-width='1.2' stroke-dasharray='1.5 1.2' opacity='.6'/></svg> eQTL Browser"
         href: eqtl-browser/index.html
@@ -73,31 +78,36 @@ website:
             href: index.qmd
           - text: "Setup & Configuration"
             href: setup.qmd
-      - section: "Single-cell RNA-seq"
+      - section: "Single-cell"
         contents:
           - pipelines/01-parse.qmd
           - pipelines/02-scanpy.qmd
-      - section: "Genotyping"
+      - section: "Genotypes"
         contents:
-          - pipelines/03-geno-pre.qmd
-          - pipelines/04-geno-post.qmd
-      - section: "eQTL Mapping"
+          - pipelines/03-genotypes-pre.qmd
+          - pipelines/04-genotypes-post.qmd
+      - section: "eQTL mapping"
         contents:
           - pipelines/05-tensorqtl.qmd
-          - pipelines/06-qtl-replication.qmd
-      - section: "Fine-mapping & Heritability"
+          - pipelines/06-pseudotime.qmd
+      - section: "Replication and sharing"
         contents:
-          - pipelines/07-prep-GWAS.qmd
-          - pipelines/08-susie.qmd
-          - pipelines/09-SLDSR.qmd
-          - pipelines/10-SMR.qmd
-      - section: "TWAS"
+          - pipelines/07-replication-sc.qmd
+          - pipelines/08-replication-bulk.qmd
+          - pipelines/15-eqtl-sharing.qmd
+      - section: "GWAS integration"
         contents:
-          - pipelines/11-TWAS-weights.qmd
-          - pipelines/12-cTWAS.qmd
-      - section: "Visualisation"
+          - pipelines/09-prep-gwas.qmd
+          - pipelines/10-susie.qmd
+          - pipelines/11-sldsr.qmd
+          - pipelines/12-smr.qmd
+          - pipelines/13-twas-weights.qmd
+          - pipelines/14-ctwas.qmd
+      - section: "Manuscript outputs"
         contents:
-          - pipelines/13-visualisation.qmd
+          - pipelines/16-tables.qmd
+          - pipelines/17-figures.qmd
+          - pipelines/18-data-sharing.qmd
 
   # ── Navigation & footer ──────────────────────────────────────────────────────
   page-navigation: true
@@ -133,7 +143,7 @@ format:
   html:
     theme:
       light: [flatly, custom.scss]
-      dark:  [darkly,  custom.scss]
+      dark:  [darkly,  custom.scss, custom-dark.scss]
     mainfont: "Inter"
     fontsize: 1.05rem
     linestretch: 1.7
