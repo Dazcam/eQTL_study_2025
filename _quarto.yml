@@ -76,7 +76,7 @@ website:
         contents:
           - text: "Project Overview"
             href: index.qmd
-          - text: "Setup & Configuration"
+          - text: "Setup (pipeline 00)"
             href: setup.qmd
       - section: "Single-cell"
         contents:
