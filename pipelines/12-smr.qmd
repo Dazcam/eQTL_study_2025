@@ -15,15 +15,15 @@ graph TD
     classDef snazzy fill:#f1f1f1,stroke:#333,stroke-width:2px,color:#000;
     classDef out fill:#e1f5fe,stroke:#01579b,color:#000;
 
-    A[Final VCF · 04] --> B(calc_geno_freq)
-    C[1000G EUR hg38 · 00] --> D(cat_refs)
-    E[Nominal eQTL · 06] --> F(create_query)
-    G[Genotype .pvar · 05] --> F
-    H[Gene positions · 10] --> F
+    A[Final VCF · pipeline 04] --> B(calc_geno_freq)
+    C[1000G EUR hg38 · pipeline 00] --> D(cat_refs)
+    E[Nominal eQTL · pipeline 06] --> F(create_query)
+    G[Genotype .pvar · pipeline 05] --> F
+    H[Gene positions · pipeline 10] --> F
     B --> F
     D --> F
     F --> I(create_besd)
-    J[Standardised GWAS · 09] --> K(format_gwas)
+    J[Standardised GWAS · pipeline 09] --> K(format_gwas)
     D --> K
     I --> L(smr)
     K --> L
@@ -68,8 +68,8 @@ p_heidi: 0.01         # report: p_HEIDI > 0.01
 | **Software** | SMR v1.3.2, PLINK 2, PLINK 1.9 |
 | **Container** | `r_eqtl.sif` (create_query, format_gwas, smr_report) |
 | **Env modules** | PLINK (calc_geno_freq, cat_refs) |
-| **Input** | Final VCF (04); `.pvar` (05); nominal eQTL (06); GWAS (09); gene positions (10); 1000G and SMR binary (00) |
-| **Output** | `.smr` file per cell type × GWAS; HTML report. Used by 13, 14 and 16 |
+| **Input** | Final VCF (pipeline 04); `.pvar` (pipeline 05); nominal eQTL (pipeline 06); GWAS (pipeline 09); gene positions (pipeline 10); 1000G and SMR binary (pipeline 00) |
+| **Output** | `.smr` file per cell type × GWAS; HTML report. Used by pipelines 13, 14 and 16 |
 
 ---
 
