@@ -1,10 +1,10 @@
 ---
-title: "09 · Prepare GWAS Summary Statistics"
+title: "09 · Prep GWAS"
 ---
 
 ### Overview
 
-This pipeline downloads, standardises, and processes GWAS summary statistics for six neuropsychiatric traits into formats required by S-LDSR, SMR, and cTWAS. Steps include format normalisation, Z-score generation and sample size addition, coordinate liftover from hg19 to hg38, and final munging for LDSR compatibility.
+Summary statistics for five psychiatric GWAS (schizophrenia, bipolar disorder, major depression, ADHD and OCD) were standardised to one format, lifted over from hg19 to hg38, and munged for LD score regression. Each GWAS kept its own A1 allele frequency for the allele checks in pipelines 12 and 14.
 
 ---
 
@@ -15,96 +15,76 @@ graph TD
     classDef snazzy fill:#f1f1f1,stroke:#333,stroke-width:2px,color:#000;
     classDef out fill:#e1f5fe,stroke:#01579b,color:#000;
 
-    A[PGC / Figshare URLs] --> B(get_gwas_sumstats)
+    A[Raw GWAS · pipeline 00] --> B(extract_gwas_sumstats)
     B --> C(standardise_sumstats)
     C --> D(add_z_score)
     D --> E(add_N)
     E --> F(make_gwas_bed_hg19)
     F --> G(liftover_gwas_to_hg38)
-    E --> H(add_hg38_coords_to_gwas)
-    G --> H
-    H --> I(munge_sumstats)
-    I --> J[(LDSR-ready .sumstats.gz)]
-    H --> K[(hg38 TSV for SMR/cTWAS)]
+    H[Chain file · pipeline 00] --> G
+    G --> I(add_hg38_coords_to_gwas)
+    E --> I
+    I --> J(munge_sumstats)
+    K[HapMap3 SNP list · pipeline 00] --> J
+    J --> L(prep_gwas_report)
 
-    class A,B,C,D,E,F,G,H,I snazzy
-    class J,K out
+    class A,B,C,D,E,F,G,H,I,J,K snazzy
+    class L out
 ```
 
-1. `get_gwas_sumstats`: Downloads raw summary statistics from Figshare/PGC. Each GWAS has bespoke download logic (direct gunzip, or nested unzip for ADHD/PTSD/OCD archives).
-2. `standardise_sumstats`: Normalises column names to a consistent schema (SNP, CHR, BP, PVAL, A1, A2, Z) using `python_convert/sumstats.py`, with GWAS-specific column renames handled by `run:` blocks.
-3. `add_z_score`: Adds a Z-score column to summary statistics that lack it.
-4. `add_N`: Adds a total sample size column (N = NCAS + NCON for case/control studies).
-5. `make_gwas_bed_hg19`: Creates a BED file (hg19 coordinates) for LiftOver input.
-6. `liftover_gwas_to_hg38`: Lifts SNP coordinates from hg19 to hg38 using the UCSC LiftOver binary and chain file.
-7. `add_hg38_coords_to_gwas`: Merges hg38 coordinates back into the full summary statistics table using `add_hg38_coords_to_gwas.py`.
-8. `munge_sumstats`: Runs LDSR `munge_sumstats.py` to produce final `.sumstats.gz` files compatible with stratified LD score regression.
+1. `extract_gwas_sumstats`: Raw files were decompressed and header comment lines removed.
+2. `standardise_sumstats`: Column names were edited where needed and files were standardised with `python_convert`, keeping the A1 frequency column (`FRQ`) and case and control counts.
+3. `add_z_score`: Z was kept if present, otherwise calculated from BETA/SE, log(OR)/SE, or from P with the sign of the effect.
+4. `add_N`: N was added as cases plus controls.
+5. `make_gwas_bed_hg19`, `liftover_gwas_to_hg38`: SNP positions were lifted over from hg19 to hg38 with UCSC liftOver.
+6. `add_hg38_coords_to_gwas`: hg38 positions were joined back to the summary statistics; SNPs that failed liftover were dropped.
+7. `munge_sumstats`: Files were munged with LDSC `munge_sumstats.py`, restricted to HapMap3 SNPs (MHC excluded); munge's default MAF > 0.01 filter used the `FRQ` column.
+8. `prep_gwas_report`: An HTML report of results, settings and benchmarks was rendered.
 
 ---
 
-### GWAS Traits
+### Key Settings
 
-| Trait | Source | PMID | Notes |
-| :--- | :--- | :--- | :--- |
-| Schizophrenia (SCZ) | [PGC Figshare](https://figshare.com/ndownloader/files/34517828) | 35396580 | EUR only, PGC3 wave 3 |
-| Bipolar Disorder (BPD) | [PGC Figshare](https://figshare.com/ndownloader/files/49760772) | 39843750 | 2024 release |
-| Major Depressive Disorder (MDD) | [PGC Figshare](https://figshare.com/ndownloader/files/51487022) | 39814019 | 2025 release, no 23andMe/UKBB |
-| ADHD | [Figshare](https://figshare.com/ndownloader/files/40036684) | 36702997 | iPSYCH + deCODE + PGC |
-| OCD | [Figshare](https://figshare.com/ndownloader/files/53357735) | 40360802 | no 23andMe |
-
-Download URLs are specified in `config/config.yaml` under the `gwas:` block and are passed as Snakemake wildcards, so adding a new GWAS requires only a new URL entry.
-
----
-
-::: {.callout-note}
-**LDSR environment activation**
-
-The `munge_sumstats` rule requires the `ldsr` conda environment, which contains a Python 2.7 installation needed by the original LDSC software. This is activated inside the shell block using an eval hook to avoid conflicts with the Snakemake environment:
-
-```bash
-eval "$(/apps/languages/miniforge3/24.3.0-0/bin/conda shell.bash hook)"
-conda activate ldsr
+```yaml
+gwas:                 # A1 is the effect allele in all GWAS
+  scz:  {frq_col: FCON}              # PMID:35396580
+  bpd:  {frq_col: HRC_FRQ_A1}        # PMID:39843750
+  mdd:  {frq_col: FCON}              # PMID:39814019
+  adhd: {frq_col: FRQ_U_186843}      # PMID:36702997
+  ocd:  {frq_col: FRQ_U_1114613}     # PMID:40360802
+prep_gwas:
+  munge_sumstats:
+    chunksize: 500000   # the 5M default took >1 day per GWAS
 ```
-:::
+
+Each GWAS entry also holds its download URL, md5, header edits and the case and control columns kept.
 
 ---
-
-::: {.callout-note}
-**GWAS-specific standardisation**
-
-Because each PGC consortium uses different column naming conventions, the `standardise_sumstats` and `add_N` rules use Python `run:` blocks with `if/elif` branching per GWAS wildcard value to apply the correct column renames before passing to `python_convert`.
-:::
-
----
-
-::: {.callout-note}
-**Singularity container**
-
-```bash
-# From repo root directory
-singularity pull ubuntu_22.04.sif docker://ubuntu:22.04
-mv ubuntu_22.04.sif to resources/containers/
-```
-:::
 
 ### Technical Requirements
 
 | Category | Detail |
 | :--- | :--- |
-| **Key tools** | UCSC LiftOver binary, LDSC `munge_sumstats.py`, `python_convert` |
-| **Container** | `ubuntu_22.04.sif` (LiftOver) |
-| **Environment** | `ldsr` conda (munge step only) |
-| **Reference** | hg19→hg38 UCSC chain file; HapMap3 SNP list (hg38) |
-| **Input** | Raw GWAS summary stats (downloaded by pipeline) |
-| **Output** | `{gwas}_hg38.tsv` (for SMR/cTWAS); `{gwas}_hg38_ldsr_ready.sumstats.gz` (for LDSR) |
+| **Software** | `python_convert` (precimed), UCSC liftOver, LDSC `munge_sumstats.py` |
+| **Conda env** | `eqtl_study` (standardise, Z, hg38 coordinates); `ldsr` (munge) |
+| **Container** | `ubuntu_22.04.sif` (liftOver); `r_eqtl.sif` (report) |
+| **Env modules** | Miniforge (munge) |
+| **Input** | Raw GWAS, hg19-to-hg38 chain file, tools and HapMap3 SNP list (pipeline 00) |
+| **Output** | Standardised hg38 GWAS; LDSC-ready summary statistics; HTML report. Used by pipelines 11, 12 and 14 |
 
 ---
 
 ### Resource Profile
 
-All rules are lightweight. The most resource-intensive step is `add_hg38_coords_to_gwas`, which joins large TSVs in Python:
-
 | Rule | Threads | RAM | Walltime |
 | :--- | :---: | :---: | :---: |
-| Most rules | 1 | 5 GB | <30 min |
-| `add_hg38_coords_to_gwas` | 5 | 20 GB | 5h |
+| `add_hg38_coords_to_gwas` | 1 | 8 GB | 1h |
+| Other rules | 1 | 5 GB | 2h |
+
+---
+
+### Run Composition
+
+| Phase | Jobs | Dimensions |
+| :--- | :---: | :--- |
+| Each rule except the report | 5 | 5 GWAS |
