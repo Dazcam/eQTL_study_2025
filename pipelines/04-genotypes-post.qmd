@@ -1,10 +1,10 @@
 ---
-title: "04 · Genotype QC (Post-imputation)"
+title: "04 · Genotypes post-imputation"
 ---
 
 ### Overview
 
-This pipeline processes the imputed VCF files returned by the TOPMed Imputation Server into a final analysis-ready genotype dataset. It handles password-protected zip extraction, imputation quality assessment, rsID annotation from dbSNP, multi-chromosome concatenation, quality filtering, reference validation, and PCA-based genotype covariate generation for TensorQTL.
+Imputed genotypes returned by the TOPMed Imputation Server were checked, filtered on imputation quality, allele frequency and Hardy–Weinberg equilibrium, validated against the GRCh38 reference, and used to calculate genotype principal components for eQTL mapping.
 
 ---
 
@@ -15,58 +15,55 @@ graph TD
     classDef snazzy fill:#f1f1f1,stroke:#333,stroke-width:2px,color:#000;
     classDef out fill:#e1f5fe,stroke:#01579b,color:#000;
 
-    A[TOPMED Imputed ZIPs chr1–22+X] --> B(impute_check)
+    A[TOPMed imputed zips, chr1–22 and X] --> B(impute_check)
     B --> C(impute_check_cat)
-    D[dbSNP build 157 VCF] --> E(dwnld_dbsnp_ref)
-    B --> F(add_rsID)
-    E --> F
-    F --> G(vcf_cat)
-    G --> H(filter_tags)
-    H --> I(check_VCF)
-    I --> J(exclude_SNPs)
-    J --> K(idx_vcf)
-    K --> L(get_sample_list)
-    J --> M(vcf_to_plink)
-    M --> N(get_ld_pruned_snps)
-    N --> O(prune_genotypes)
-    O --> P(calc_genotype_pcs)
-    C --> Q(create_combined_log)
-    G --> Q
-    H --> Q
-    I --> Q
-    J --> Q
-    P --> R[(Final VCF + PLINK + PCA covariates)]
+    D[dbSNP build 157 · pipeline 00] --> E(add_rsID)
+    B --> E
+    E --> F(vcf_cat)
+    F --> G(filter_tags)
+    G --> H(check_VCF)
+    R[GRCh38 FASTA · pipeline 00] --> H
+    H --> I(exclude_SNPs)
+    G --> I
+    I --> J(idx_vcf)
+    I --> K(get_sample_list)
+    I --> L(vcf_to_plink)
+    L --> M(get_ld_pruned_snps)
+    M --> N(prune_genotypes)
+    N --> O(calc_genotype_pcs)
+    C --> P(geno_post_report)
+    O --> P
 
-    class A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q snazzy
-    class R out
+    class A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,R snazzy
+    class P out
 ```
 
-1. `impute_check`: Extracts per-chromosome imputed VCFs from password-protected TOPMed zip files, parses the `.info` files, and summarises SNP counts by MAF (< / ≥ 0.05) and imputation R² (< / ≥ 0.8).
-2. `impute_check_cat`: Concatenates per-chromosome imputation QC summaries into a single TSV.
-3. `dwnld_dbsnp_ref`: Downloads the dbSNP build 157 VCF (hg38) for rsID annotation.
-4. `add_rsID`: Annotates each imputed chromosome VCF with dbSNP rsIDs using `bcftools annotate`.
-5. `vcf_cat`: Concatenates all rsID-annotated per-chromosome VCFs into a genome-wide VCF.
-6. `filter_tags`: Computes HWE p-values with `bcftools +fill-tags` and filters to retain SNPs with MAF ≥ 0.05, R² ≥ 0.8, and HWE p-value ≥ 0.0001.
-7. `check_VCF`: Validates the filtered VCF against the hg38 reference using `checkVCF.py`, generating an exclusion list of problematic variants.
-8. `exclude_SNPs`: Removes variants flagged by `check_VCF`.
-9. `idx_vcf`: Creates a tabix index on the final VCF.
-10. `get_sample_list`: Extracts the final list of sample IDs from the VCF.
-11. `vcf_to_plink`: Converts the final VCF to PLINK binary format.
-12. `get_ld_pruned_snps`: Performs LD pruning (window 250 SNPs, step 5, r² threshold 0.2) for PCA.
-13. `prune_genotypes`: Extracts the LD-pruned SNP set into a new PLINK binary file.
-14. `calc_genotype_pcs`: Computes the top 10 genotype principal components. The first 4 are used as covariates in TensorQTL.
-15. `create_combined_log`: Aggregates per-step SNP counts and QC summaries into a single combined processing log.
+1. `impute_check`: Each chromosome's VCF was extracted from the password-protected TOPMed zip, and SNPs were counted by MAF (< or ≥ 0.05) and imputation R² (< or ≥ 0.8).
+2. `impute_check_cat`: Per-chromosome counts were combined into one table.
+3. `add_rsID`: Genotypes were aligned to dbSNP build 157.
+4. `vcf_cat`: Chromosomes were concatenated into one VCF.
+5. `filter_tags`: HWE p-values were added with `bcftools +fill-tags`, and SNPs with HWE p < 0.0001, MAF < 0.05 or R² < 0.8 were removed.
+6. `check_VCF`, `exclude_SNPs`: The VCF was checked against the GRCh38 reference with `checkVCF.py`, and flagged variants were removed.
+7. `idx_vcf`, `get_sample_list`: The final VCF was indexed and its sample list written.
+8. `vcf_to_plink`, `get_ld_pruned_snps`, `prune_genotypes`: The final VCF was converted to PLINK format and LD-pruned (`--indep-pairwise 250 5 0.2`).
+9. `calc_genotype_pcs`: Ten genotype principal components were calculated on the pruned SNPs.
+10. `geno_post_report`: An HTML report of results, settings and benchmarks was rendered.
 
 ---
 
-### Filtering Thresholds
+### Key Settings
 
-| Filter | Threshold | Tool |
-| :--- | :--- | :--- |
-| MAF | ≥ 0.05 | BCFtools |
-| Imputation R² | ≥ 0.8 | BCFtools |
-| HWE p-value | ≥ 0.0001 | BCFtools +fill-tags |
-| Reference validation | checkVCF exclusion list | checkVCF.py |
+```yaml
+geno_post_impute:
+  filter_tags:
+    hwe: 0.0001
+    maf: 0.05
+    rsq: 0.8
+  calc_genotype_pcs:
+    pcs: 10
+tensorQTL:
+  geno_pcs: 4
+```
 
 ---
 
@@ -74,14 +71,25 @@ graph TD
 
 | Category | Detail |
 | :--- | :--- |
-| **Primary tools** | BCFtools, PLINK 1.9, PLINK 2.0, tabix, samtools |
-| **Env modules** | `bcftools`, `plink/1.9`, `samtools` |
-| **Reference** | dbSNP build 157 (hg38); GRCh38 primary assembly FASTA |
-| **Input** | TOPMed imputed zip archives (chr1–22, X) |
-| **Output** | `chrALL_final.filt.vcf.gz` (indexed); PLINK binary set; `pca.eigenvec` |
+| **Software** | BCFtools, PLINK 1.9, SAMtools, `checkVCF.py` |
+| **Container** | `r_eqtl.sif` (report) |
+| **Env modules** | BCFtools, PLINK, SAMtools |
+| **Input** | TOPMed imputed zips (chr1–22 and X) and the results password; dbSNP build 157 and GRCh38 FASTA (pipeline 00) |
+| **Output** | Final filtered VCF and sample list; PLINK files; genotype PCs; HTML report. Used by pipelines 02, 05, 06, 10, 12, 13, 15, 17 and 18 |
 
 ---
 
 ### Resource Profile
 
-Most rules are I/O-bound and require minimal compute. The pipeline runs efficiently with default resources (1 thread, 5 GB RAM) for the majority of steps. The `filter_tags` and `vcf_cat` rules on a genome-wide VCF may require up to 20 GB RAM depending on chromosome X size.
+| Rule | Threads | RAM | Walltime |
+| :--- | :---: | :---: | :---: |
+| All rules | 1 | 5 GB | 2h |
+
+---
+
+### Run Composition
+
+| Phase | Jobs | Dimensions |
+| :--- | :---: | :--- |
+| `impute_check`, `add_rsID` | 23 each | Chromosomes 1–22 and X |
+| All other rules | 1 each | All samples |
