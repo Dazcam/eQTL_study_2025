@@ -2,6 +2,30 @@
 title: "18 · Data sharing"
 ---
 
-::: {.callout-note}
-Documentation for this pipeline is being written.
-:::
+### Overview
+
+Summary statistics, credible sets and TWAS weights were packaged for public release, using the manuscript cell type names (see pipeline 16). A genotype VCF for the final donors was also written.
+
+---
+
+### Outputs
+
+| Rule | File | Contents | From |
+| :--- | :--- | :--- | :--- |
+| `data_perm`, `data_nominal` | `{cell_type}_cis_eQTL_perm.tsv.gz`, `{cell_type}_cis_eQTL_nominal.tsv.gz` | Permutation and nominal eQTL per cell type | Pipelines 05 and 06 |
+| `mk_eqtl_tar` | `nbray_2026_dev_brain_eqtl.tar.gz` | All eQTL files | This pipeline |
+| `data_susie`, `data_susie_mk_tar` | `eqtl_atlas_susie_credible_sets.tar` | SuSiE credible sets per cell type | Pipeline 10 |
+| `data_weights` | `fusion_weights.tar.gz` | FUSION weights per cell type | Pipeline 13 (as copied for pipeline 14) |
+| `final_genotypes` | `eqtl_atlas_genotypes.vcf.gz` | Genotypes for the final donors | Pipeline 04 |
+
+All files are written to `results/18DATA-SHARING/`.
+
+---
+
+### Technical Requirements
+
+| Category | Detail |
+| :--- | :--- |
+| **Software** | R, BCFtools, pigz |
+| **Container** | `r_eqtl.sif` (eQTL and credible set files) |
+| **Env modules** | pigz (tarballs); BCFtools (final_genotypes) |

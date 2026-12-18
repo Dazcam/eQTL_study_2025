@@ -2,6 +2,46 @@
 title: "16 · Manuscript tables"
 ---
 
-::: {.callout-note}
-Documentation for this pipeline is being written.
-:::
+### Overview
+
+The supplementary tables, and two source tables for main figures, were built from the outputs of pipelines 02–15. Cell types were relabelled to their manuscript names at this stage (see Key Settings).
+
+---
+
+### Outputs
+
+| Rule | Manuscript item | Contents | From |
+| :--- | :--- | :--- | :--- |
+| `diff_exp_tbl` | Supp Table 1 | Differential expression for L1, L2 and pseudotime bin cell types | Pipelines 02 and 06 |
+| `eqtl_tbl` | Supp Table 2 | Significant eQTL per cell type | Pipelines 05 and 06 |
+| `subcluster_specific_tbl` | Supp Table 3 | Subcluster- and supercluster-specific eGenes | Pipeline 15 |
+| `eqtl_specificity_tbl` | Supp Table 4 | Shared and fetal-specific eQTL | Pipeline 15 |
+| `eqtl_heterogeneity_tbl` | Supp Table 5 | Fetal vs adult heterogeneity tests | Pipeline 15 |
+| `isoform_tbl` | Supp Table 7 | Isoform-level comparison with bulk eQTL | Pipeline 08 |
+| `ldsr_tbl` | Supp Table 8 | S-LDSR results | Pipeline 11 |
+| `smr_sig_tbl` | Supp Table 9 | Significant SMR genes | Pipeline 12 |
+| `ctwas_sig_tbl` | Supp Table 10 | Significant cTWAS genes | Pipeline 14 |
+| `susie_diag_tbl` | Supp Table 11 | SuSiE credible set summary | Pipeline 10 |
+| `smr_ctwas_venn_tbl` | Fig 6 | SMR and cTWAS gene lists | Pipelines 12 and 14 |
+| `cell_counts_tbl` | Fig 2B | Nuclei counts per cell type | Pipelines 02 and 06 |
+
+---
+
+### Key Settings
+
+```yaml
+manuscript_labels:
+  "Glu-UL": "Glu-A"
+  "Glu-DL": "Glu-B"
+  "-Q4-": "-"
+```
+
+---
+
+### Technical Requirements
+
+| Category | Detail |
+| :--- | :--- |
+| **Software** | R, Python (Scanpy) |
+| **Conda env** | `eqtl_study` (diff_exp_tbl, cell_counts_tbl) |
+| **Container** | `r_eqtl.sif` (other rules) |
