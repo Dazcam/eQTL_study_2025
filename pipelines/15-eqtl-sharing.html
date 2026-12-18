@@ -26,6 +26,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -49,9 +84,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-30e6299cfc54c99e6d12455ecc93afb7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-6ee43d4521fcb6283fbc19c8b9443b3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-cff12cb568cd9310c51e101745945441.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-6ee43d4521fcb6283fbc19c8b9443b3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-8c24f96b16660757a0195e9270813bd3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-02053a44406de4deca8109e19b44f633.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-8c24f96b16660757a0195e9270813bd3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -80,6 +115,9 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
+<script src="../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 <meta property="og:title" content="sc-eQTL Atlas — Developing Human Brain">
@@ -592,8 +630,19 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
+  <li><a href="#workflow-logic" id="toc-workflow-logic" class="nav-link" data-scroll-target="#workflow-logic">Workflow Logic</a></li>
+  <li><a href="#key-settings" id="toc-key-settings" class="nav-link" data-scroll-target="#key-settings">Key Settings</a></li>
+  <li><a href="#technical-requirements" id="toc-technical-requirements" class="nav-link" data-scroll-target="#technical-requirements">Technical Requirements</a></li>
+  <li><a href="#resource-profile" id="toc-resource-profile" class="nav-link" data-scroll-target="#resource-profile">Resource Profile</a></li>
+  <li><a href="#run-composition" id="toc-run-composition" class="nav-link" data-scroll-target="#run-composition">Run Composition</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/Dazcam/eQTL_study_2025/edit/main/pipelines/15-eqtl-sharing.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Dazcam/eQTL_study_2025/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -618,21 +667,200 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
+<section id="overview" class="level3">
+<h3 class="anchored" data-anchor-id="overview">Overview</h3>
+<p>Lead eQTL from the 19 cell types (pseudotime bins excluded) were classified as shared with, or specific to, the fetal brain by comparison with adult brain eQTL from <a href="https://www.nature.com/articles/s41588-026-02541-x">Jang et al.&nbsp;2026</a>. Fetal-specific eQTL were tested for heterogeneity with adult effects and, with shared eQTL, for overlap with adult cortical open chromatin from <a href="https://doi.org/10.1126/science.adf7044">Li et al.&nbsp;2023</a>. Effect sizes were also compared across fetal cell types and with adult cell types.</p>
+<hr>
+</section>
+<section id="workflow-logic" class="level3">
+<h3 class="anchored" data-anchor-id="workflow-logic">Workflow Logic</h3>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">graph TD
+    classDef snazzy fill:#f1f1f1,stroke:#333,stroke-width:2px,color:#000;
+    classDef out fill:#e1f5fe,stroke:#01579b,color:#000;
+
+    IN[eQTL, genotypes, Jang SingleBrain, Li 2023 · pipelines 00 and 04–06] --&gt; B(extract_eqtl_universe)
+    IN --&gt; C(classify_eqtl_specificity)
+    IN --&gt; M(eqtl_effect_replication)
+    B --&gt; C
+    C --&gt; D(heterogeneity_test)
+    B --&gt; E(prep_ld_clump_input)
+    E --&gt; F(run_ld_clump)
+    F --&gt; H(parse_ld_clump)
+    H --&gt; I(ocr_enrich)
+    D --&gt; I
+    H --&gt; K(glm_enrich)
+    B --&gt; L(eqtl_effect_sizes)
+    I --&gt; N(eqtl_sharing_report)
+    K --&gt; N
+    L --&gt; N
+    M --&gt; N
+
+    class IN,B,C,D,E,F,H,I,K,L,M snazzy
+    class N out
+</pre>
 </div>
-<div class="callout-title-container flex-fill">
-Note
+<p></p></figure><p></p>
 </div>
 </div>
-<div class="callout-body-container callout-body">
-<p>Documentation for this pipeline is being written.</p>
 </div>
-</div>
+<ol type="1">
+<li><code>extract_eqtl_universe</code>: The lead eSNP of every eGene (q &lt; 0.05) was collected for each L1 and L2 cell type and matched to a Jang L1 cell type through its L1 parent (none for NPC).</li>
+<li><code>classify_eqtl_specificity</code>: Each eGene–eSNP pair was classed as testable if the gene was expressed and the SNP tested in any Jang cell type, and as shared if its Jang P passed a Bonferroni threshold (0.05 / Jang cell types / testable pairs) in any Jang cell type; otherwise fetal-specific.</li>
+<li><code>heterogeneity_test</code>: Fetal-specific pairs were compared with each Jang cell type by Cochran’s Q, after allele alignment (A/T and C/G pairs dropped) and rescaling fetal effects to the Jang scale (per allele per SD of expression). Pairs were called heterogeneous at BH FDR &lt; 0.05 in all adult comparisons.</li>
+<li><code>prep_ld_clump_input</code>, <code>run_ld_clump</code>, <code>parse_ld_clump</code>: eSNPs of genes with more than one eSNP were clumped (PLINK, 1 Mb, r² 0.1) to give an LD-independent SNP set.</li>
+<li><code>ocr_enrich</code>: Fetal-specific, shared, heterogeneous and not-expressed SNP sets were tested for overlap with Li et al.&nbsp;2023 adult cortical cCREs against a block-bootstrap null (1,000 iterations, 500 kb blocks).</li>
+<li><code>glm_enrich</code>: Overlap rates of fetal-specific and shared SNPs were compared by logistic regression.</li>
+<li><code>eqtl_effect_sizes</code>: Effect sizes of each pair were collected across fetal and Jang cell types, and subcluster- and supercluster-specific eGenes were identified.</li>
+<li><code>eqtl_effect_replication</code>: Effect sizes of each cell type’s lead pairs were correlated with the same pairs in every other fetal cell type and in each Jang L1 cell type, with fetal effects on the Jang scale for the adult comparisons.</li>
+<li><code>eqtl_sharing_report</code>: An HTML report of results, settings and benchmarks was rendered.</li>
+</ol>
+<hr>
+</section>
+<section id="key-settings" class="level3">
+<h3 class="anchored" data-anchor-id="key-settings">Key Settings</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">eqtl_fdr</span><span class="kw">:</span><span class="at"> </span><span class="fl">0.05</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">eqtl_sharing</span><span class="kw">:</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">extract_universe</span><span class="kw">:</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">jang_label_match</span><span class="kw">:</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">Glu-UL</span><span class="kw">:</span><span class="at"> Ext</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">Glu-DL</span><span class="kw">:</span><span class="at"> Ext</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">GABA</span><span class="kw">:</span><span class="at"> IN</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">NPC</span><span class="kw">:</span><span class="at"> </span><span class="ch">null</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">MG</span><span class="kw">:</span><span class="at"> MG</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">OPC</span><span class="kw">:</span><span class="at"> OPC</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">Endo-Peri</span><span class="kw">:</span><span class="at"> End</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">heterogeneity_test</span><span class="kw">:</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">fdr_thresh</span><span class="kw">:</span><span class="at"> </span><span class="fl">0.05</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">run_ld_clump</span><span class="kw">:</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">clump_kb</span><span class="kw">:</span><span class="at"> </span><span class="dv">1000</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">clump_r2</span><span class="kw">:</span><span class="at"> </span><span class="fl">0.1</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">ocr_enrich</span><span class="kw">:</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">seed</span><span class="kw">:</span><span class="at"> </span><span class="dv">1234</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<hr>
+</section>
+<section id="technical-requirements" class="level3">
+<h3 class="anchored" data-anchor-id="technical-requirements">Technical Requirements</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Category</th>
+<th style="text-align: left;">Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Software</strong></td>
+<td style="text-align: left;">R, PLINK</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Container</strong></td>
+<td style="text-align: left;"><code>r_eqtl.sif</code> (all R rules)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Env modules</strong></td>
+<td style="text-align: left;">PLINK (run_ld_clump)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Input</strong></td>
+<td style="text-align: left;">Genotypes (pipeline 04); permutation and nominal eQTL, expression BED (pipelines 05 and 06); Jang SingleBrain v2 and Li et al.&nbsp;2023 cCREs (pipeline 00)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Output</strong></td>
+<td style="text-align: left;">Specificity, heterogeneity, enrichment and effect-size tables; HTML report. Used by pipelines 16 and 17</td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+<section id="resource-profile" class="level3">
+<h3 class="anchored" data-anchor-id="resource-profile">Resource Profile</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 21%">
+<col style="width: 26%">
+<col style="width: 26%">
+<col style="width: 26%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Rule</th>
+<th style="text-align: center;">Threads</th>
+<th style="text-align: center;">RAM</th>
+<th style="text-align: center;">Walltime</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>classify_eqtl_specificity</code></td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">80 GB</td>
+<td style="text-align: center;">3h</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>eqtl_effect_replication</code></td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">40 GB</td>
+<td style="text-align: center;">2h</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>eqtl_effect_sizes</code></td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">32 GB</td>
+<td style="text-align: center;">1h</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ocr_enrich</code></td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">16 GB</td>
+<td style="text-align: center;">2h</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>heterogeneity_test</code>, <code>glm_enrich</code>, <code>eqtl_sharing_report</code></td>
+<td style="text-align: center;">1–2</td>
+<td style="text-align: center;">8 GB</td>
+<td style="text-align: center;">0.33h</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Other rules</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">5 GB</td>
+<td style="text-align: center;">0.25–2h</td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+<section id="run-composition" class="level3">
+<h3 class="anchored" data-anchor-id="run-composition">Run Composition</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Phase</th>
+<th style="text-align: center;">Jobs</th>
+<th style="text-align: left;">Dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">All rules</td>
+<td style="text-align: center;">1 each</td>
+<td style="text-align: left;">Single jobs across the 19 cell types</td>
+</tr>
+</tbody>
+</table>
 
 
+</section>
 
 <a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1190,7 +1418,7 @@ Note
 </a>
   </li>  
 </ul>
-    <div class="toc-actions"><ul><li><a href="https://github.com/Dazcam/eQTL_study_2025/edit/main/pipelines/15-eqtl-sharing.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Dazcam/eQTL_study_2025/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/Dazcam/eQTL_study_2025/edit/main/pipelines/15-eqtl-sharing.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Dazcam/eQTL_study_2025/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
 <p>Built with <a href="https://quarto.org">Quarto</a> &nbsp;·&nbsp; <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 </div>
