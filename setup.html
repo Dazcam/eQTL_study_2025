@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Project Setup - Beta – sc-eQTL Atlas</title>
+<title>Setup (pipeline 00) – sc-eQTL Atlas</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -84,9 +84,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-30e6299cfc54c99e6d12455ecc93afb7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-8c24f96b16660757a0195e9270813bd3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-02053a44406de4deca8109e19b44f633.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-8c24f96b16660757a0195e9270813bd3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-3bc7d4f280dd3bf3901301e11bd2a435.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-4940cd19e6a5d3cdf229e32b13bbe925.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-3bc7d4f280dd3bf3901301e11bd2a435.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -426,7 +426,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./index.html">Getting Started</a></li><li class="breadcrumb-item"><a href="./setup.html">Setup &amp; Configuration</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./index.html">Getting Started</a></li><li class="breadcrumb-item"><a href="./setup.html">Setup (pipeline 00)</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -461,7 +461,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./setup.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">Setup &amp; Configuration</span></a>
+ <span class="menu-text">Setup (pipeline 00)</span></a>
   </div>
 </li>
       </ul>
@@ -632,25 +632,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#prerequisites" id="toc-prerequisites" class="nav-link active" data-scroll-target="#prerequisites">Prerequisites</a></li>
-  <li><a href="#obtaining-the-data" id="toc-obtaining-the-data" class="nav-link" data-scroll-target="#obtaining-the-data">Obtaining the Data</a>
-  <ul class="collapse">
-  <li><a href="#raw-sequencing-data-snrna-seq" id="toc-raw-sequencing-data-snrna-seq" class="nav-link" data-scroll-target="#raw-sequencing-data-snrna-seq">Raw Sequencing Data (snRNA-seq)</a></li>
-  <li><a href="#genotype-data" id="toc-genotype-data" class="nav-link" data-scroll-target="#genotype-data">Genotype Data</a></li>
-  <li><a href="#public-datasets" id="toc-public-datasets" class="nav-link" data-scroll-target="#public-datasets">Public Datasets</a></li>
-  </ul></li>
-  <li><a href="#cloning-the-repository" id="toc-cloning-the-repository" class="nav-link" data-scroll-target="#cloning-the-repository">Cloning the Repository</a></li>
-  <li><a href="#configuring-the-pipeline" id="toc-configuring-the-pipeline" class="nav-link" data-scroll-target="#configuring-the-pipeline">Configuring the Pipeline</a>
-  <ul class="collapse">
-  <li><a href="#root-directory" id="toc-root-directory" class="nav-link" data-scroll-target="#root-directory">Root Directory</a></li>
-  <li><a href="#container-paths" id="toc-container-paths" class="nav-link" data-scroll-target="#container-paths">Container Paths</a></li>
-  <li><a href="#cell-types" id="toc-cell-types" class="nav-link" data-scroll-target="#cell-types">Cell Types</a></li>
-  <li><a href="#slurm-profile" id="toc-slurm-profile" class="nav-link" data-scroll-target="#slurm-profile">SLURM Profile</a></li>
-  </ul></li>
-  <li><a href="#configuring-fastq-manifests" id="toc-configuring-fastq-manifests" class="nav-link" data-scroll-target="#configuring-fastq-manifests">Configuring FASTQ Manifests</a></li>
-  <li><a href="#installing-conda-environments" id="toc-installing-conda-environments" class="nav-link" data-scroll-target="#installing-conda-environments">Installing Conda Environments</a></li>
-  <li><a href="#running-the-pipeline" id="toc-running-the-pipeline" class="nav-link" data-scroll-target="#running-the-pipeline">Running the Pipeline</a></li>
-  <li><a href="#directory-structure" id="toc-directory-structure" class="nav-link" data-scroll-target="#directory-structure">Directory Structure</a></li>
+  <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
+  <li><a href="#requirements" id="toc-requirements" class="nav-link" data-scroll-target="#requirements">Requirements</a></li>
+  <li><a href="#configuration" id="toc-configuration" class="nav-link" data-scroll-target="#configuration">Configuration</a></li>
+  <li><a href="#what-pipeline-00-provides" id="toc-what-pipeline-00-provides" class="nav-link" data-scroll-target="#what-pipeline-00-provides">What pipeline 00 provides</a></li>
+  <li><a href="#access-and-manual-steps" id="toc-access-and-manual-steps" class="nav-link" data-scroll-target="#access-and-manual-steps">Access and manual steps</a></li>
+  <li><a href="#running-a-pipeline" id="toc-running-a-pipeline" class="nav-link" data-scroll-target="#running-a-pipeline">Running a pipeline</a></li>
+  <li><a href="#output-layout" id="toc-output-layout" class="nav-link" data-scroll-target="#output-layout">Output layout</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/Dazcam/eQTL_study_2025/edit/main/setup.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Dazcam/eQTL_study_2025/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -658,9 +646,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <main class="content" id="quarto-document-content" tabindex="-1">
 
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./index.html">Getting Started</a></li><li class="breadcrumb-item"><a href="./setup.html">Setup &amp; Configuration</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./index.html">Getting Started</a></li><li class="breadcrumb-item"><a href="./setup.html">Setup (pipeline 00)</a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title">Project Setup - Beta</h1>
+<h1 class="title">Setup (pipeline 00)</h1>
 </div>
 
 
@@ -677,299 +665,225 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>This page covers everything needed to configure and run the pipeline from scratch: obtaining the data, installing software dependencies, and configuring the environment.</p>
+<section id="overview" class="level3">
+<h3 class="anchored" data-anchor-id="overview">Overview</h3>
+<p>Pipeline 00 built the software environments and downloaded the references, GWAS and public datasets used by pipelines 01–18. This page also covers the configuration needed before any pipeline is run.</p>
 <hr>
-<section id="prerequisites" class="level2">
-<h2 class="anchored" data-anchor-id="prerequisites">Prerequisites</h2>
-<p>The pipeline is designed to run on a SLURM HPC cluster with access to Conda and Singularity. The following must be available on your system before proceeding:</p>
+</section>
+<section id="requirements" class="level3">
+<h3 class="anchored" data-anchor-id="requirements">Requirements</h3>
 <table class="caption-top table">
 <thead>
 <tr class="header">
 <th style="text-align: left;">Requirement</th>
 <th style="text-align: left;">Version</th>
-<th style="text-align: left;">Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Snakemake</td>
-<td style="text-align: left;">≥ 8.0</td>
-<td style="text-align: left;">Workflow manager</td>
+<td style="text-align: left;">9.16.2</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Conda / Mamba</td>
-<td style="text-align: left;">Any</td>
-<td style="text-align: left;">For Python environments</td>
+<td style="text-align: left;">Apptainer</td>
+<td style="text-align: left;">1.5.4</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Singularity</td>
-<td style="text-align: left;">≥ 3.x</td>
-<td style="text-align: left;">For R and specialist containers</td>
+<td style="text-align: left;">Miniforge (conda)</td>
+<td style="text-align: left;">any</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">SLURM</td>
-<td style="text-align: left;">Any</td>
-<td style="text-align: left;">Job scheduler</td>
+<td style="text-align: left;">any</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Python</td>
-<td style="text-align: left;">3.12</td>
-<td style="text-align: left;">Within the Conda environment</td>
+<td style="text-align: left;">Lmod environment modules</td>
+<td style="text-align: left;">any</td>
 </tr>
 </tbody>
 </table>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Note
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>The pipeline has been developed and tested on the Hawk HPC system (Cardiff University, ARCCA), using the <code>c_compute_neuro1</code> partition. Resource parameters in <code>config/profile/config.yaml</code> may need adjustment for other systems.</p>
-</div>
-</div>
 <hr>
 </section>
-<section id="obtaining-the-data" class="level2">
-<h2 class="anchored" data-anchor-id="obtaining-the-data">Obtaining the Data</h2>
-<section id="raw-sequencing-data-snrna-seq" class="level3">
-<h3 class="anchored" data-anchor-id="raw-sequencing-data-snrna-seq">Raw Sequencing Data (snRNA-seq)</h3>
-<p>Raw FASTQ files are stored on restricted institutional storage and are not publicly available due to donor consent constraints. Access to the raw data can be requested by contacting Nick Bray.</p>
-<p>The snRNA-seq data were generated using the <a href="https://www.parsebiosciences.com/">Parse Biosciences</a> split-pool ligation-based combinatorial indexing (SPLiT-seq) protocol across three sequencing plates:</p>
+<section id="configuration" class="level3">
+<h3 class="anchored" data-anchor-id="configuration">Configuration</h3>
+<p>Before running, the following were set for the cluster:</p>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
 <thead>
 <tr class="header">
-<th style="text-align: left;">Plate</th>
-<th style="text-align: left;">Sublibraries</th>
-<th style="text-align: left;">Approx. Size</th>
+<th style="text-align: left;">File</th>
+<th style="text-align: left;">Setting</th>
+<th style="text-align: left;">Purpose</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">Plate 1</td>
-<td style="text-align: left;">15</td>
-<td style="text-align: left;">~1 TB</td>
+<td style="text-align: left;"><code>config/config.yaml</code></td>
+<td style="text-align: left;"><code>fastq</code></td>
+<td style="text-align: left;">FASTQ directories for each plate</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Plate 2</td>
-<td style="text-align: left;">16</td>
-<td style="text-align: left;">~1 TB</td>
+<td style="text-align: left;"><code>config/config.yaml</code></td>
+<td style="text-align: left;"><code>envmodules</code></td>
+<td style="text-align: left;">Module names for PLINK, BCFtools, HTSlib, SAMtools, pigz and Miniforge</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Plate 3</td>
-<td style="text-align: left;">12</td>
-<td style="text-align: left;">~1 TB</td>
+<td style="text-align: left;"><code>config/profile/config.yaml</code></td>
+<td style="text-align: left;"><code>--account</code>, <code>partition</code>, <code>qos</code></td>
+<td style="text-align: left;">SLURM account and default partition and QOS</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>config/profile/config.yaml</code></td>
+<td style="text-align: left;"><code>singularity-args</code></td>
+<td style="text-align: left;"><code>--bind</code> paths for the project and shared software directories</td>
 </tr>
 </tbody>
 </table>
-<p>Raw FASTQs consist of 4 lanes × multiple sequencing runs × 2 reads (R1, R2) per sublibrary. Before running the pipeline, the FASTQ manifest JSONs must be generated (see <a href="#configuring-fastq-manifests">Configuring FASTQ Manifests</a> below).</p>
+<hr>
 </section>
-<section id="genotype-data" class="level3">
-<h3 class="anchored" data-anchor-id="genotype-data">Genotype Data</h3>
-<p>Raw genotype data (PLINK format, hg19) were generated by genome-wide SNP array genotyping and are subject to the same access restrictions as the sequencing data. Post-imputation VCFs (TOPMED imputation server, hg38) are also available on request.</p>
-</section>
-<section id="public-datasets" class="level3">
-<h3 class="anchored" data-anchor-id="public-datasets">Public Datasets</h3>
-<p>All public datasets used in the pipeline are downloaded automatically by Snakemake rules. URLs are specified in <code>config/config.yaml</code>:</p>
-<p><strong>GWAS summary statistics</strong> (downloaded by pipeline <code>07-prep-GWAS</code>):</p>
+<section id="what-pipeline-00-provides" class="level3">
+<h3 class="anchored" data-anchor-id="what-pipeline-00-provides">What pipeline 00 provides</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Group</th>
+<th style="text-align: left;">Rules</th>
+<th style="text-align: left;">Provides</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Sample sheets</td>
+<td style="text-align: left;"><code>create_parse_json</code></td>
+<td style="text-align: left;">FASTQ manifest (JSON) for each plate</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Containers</td>
+<td style="text-align: left;"><code>get_container</code></td>
+<td style="text-align: left;"><code>genotype-qc2hrc</code>, <code>r_eqtl</code>, <code>susier</code>, <code>ubuntu_22.04</code>, <code>twas</code> and <code>tensorqtl</code> images from <a href="https://quay.io/user/dazcam1/">quay.io/dazcam1</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Conda envs</td>
+<td style="text-align: left;"><code>build_env</code></td>
+<td style="text-align: left;"><code>eqtl_study</code>, <code>pseudotime</code>, <code>ldsr</code> and <code>spipe-1.3.1</code> (Parse split-pipe)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Tools</td>
+<td style="text-align: left;"><code>get_liftover</code>, <code>get_ldsc</code>, <code>get_fusion</code>, <code>get_python_convert</code>, <code>get_genotypeqc2hrc</code>, <code>get_smr_binary</code>, <code>get_gemma</code></td>
+<td style="text-align: left;">UCSC liftOver and chain file, LDSC, FUSION, python_convert, GenotypeQCtoHRC, SMR, GEMMA</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">References</td>
+<td style="text-align: left;"><code>get_refs</code>, <code>get_dbsnp_ref</code>, <code>get_mitocarta</code>, <code>get_hg38_refs</code>, <code>get_hg19_refs</code>, <code>make_hm3_snplist</code></td>
+<td style="text-align: left;">Ensembl GRCh38 release 113 FASTA and GTF; dbSNP build 157; MitoCarta 3.0; 1000G EUR LDSC references (hg38 and hg19); HapMap3 SNP list</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">GWAS</td>
+<td style="text-align: left;"><code>get_gwas_sumstats</code></td>
+<td style="text-align: left;">Summary statistics for the five GWAS below</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Public datasets</td>
+<td style="text-align: left;"><code>get_jang_singlebrain</code>, <code>get_obrien_supp</code>, <code>get_obrien_eqtl</code>, <code>get_obrien_eqtl_gene</code>, <code>get_ziffra</code>, <code>get_li_2023</code></td>
+<td style="text-align: left;">Jang et al.&nbsp;2026 SingleBrain v2; O’Brien et al.&nbsp;2018 tables and eQTL; Ziffra et al.&nbsp;2021 peaks; Li et al.&nbsp;2023 cCREs</td>
+</tr>
+</tbody>
+</table>
+<p>All downloads were checked against md5 sums in the config.</p>
+<section id="gwas" class="level4">
+<h4 class="anchored" data-anchor-id="gwas">GWAS</h4>
 <table class="caption-top table">
 <thead>
 <tr class="header">
 <th style="text-align: left;">Trait</th>
-<th style="text-align: left;">Source</th>
 <th style="text-align: left;">PMID</th>
+<th style="text-align: left;">Summary statistics</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Schizophrenia</td>
-<td style="text-align: left;">Figshare</td>
-<td style="text-align: left;">35396580</td>
+<td style="text-align: left;"><a href="https://pubmed.ncbi.nlm.nih.gov/35396580/">35396580</a></td>
+<td style="text-align: left;"><code>PGC3_SCZ_wave3.european.autosome.public.v3.vcf.tsv.gz</code></td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Bipolar Disorder</td>
-<td style="text-align: left;">Figshare</td>
-<td style="text-align: left;">39843750</td>
+<td style="text-align: left;">Bipolar disorder</td>
+<td style="text-align: left;"><a href="https://pubmed.ncbi.nlm.nih.gov/39843750/">39843750</a></td>
+<td style="text-align: left;"><code>bip2024_eur_no23andMe.gz</code></td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Major Depressive Disorder</td>
-<td style="text-align: left;">Figshare</td>
-<td style="text-align: left;">39814019</td>
+<td style="text-align: left;">Major depression</td>
+<td style="text-align: left;"><a href="https://pubmed.ncbi.nlm.nih.gov/39814019/">39814019</a></td>
+<td style="text-align: left;"><code>pgc-mdd2025_no23andMe-noUKBB_eur_v3-49-24-11.tsv.gz</code></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">ADHD</td>
-<td style="text-align: left;">Figshare</td>
-<td style="text-align: left;">36702997</td>
+<td style="text-align: left;"><a href="https://pubmed.ncbi.nlm.nih.gov/36702997/">36702997</a></td>
+<td style="text-align: left;"><code>ADHD2022_iPSYCH_deCODE_PGC.meta.gz</code></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">OCD</td>
-<td style="text-align: left;">Figshare</td>
-<td style="text-align: left;">40360802</td>
+<td style="text-align: left;"><a href="https://pubmed.ncbi.nlm.nih.gov/40360802/">40360802</a></td>
+<td style="text-align: left;"><code>daner_OCD_full_wo23andMe_190522.gz</code></td>
 </tr>
 </tbody>
 </table>
-<p><strong>eQTL replication datasets</strong> (downloaded by pipeline <code>06-qtl-replication</code>):</p>
+<hr>
+</section>
+</section>
+<section id="access-and-manual-steps" class="level3">
+<h3 class="anchored" data-anchor-id="access-and-manual-steps">Access and manual steps</h3>
 <ul>
-<li><a href="https://doi.org/10.1038/s41593-022-01128-z">Bryois et al.&nbsp;2022</a> — adult single-cell eQTLs</li>
-<li><a href="https://doi.org/10.1038/s41586-021-03209-8">Ziffra et al.&nbsp;2021</a> — fetal snATAC-seq peaks</li>
-<li><a href="https://doi.org/10.1038/s41588-024-01834-7">Wen et al.&nbsp;2024</a> — developmental bulk brain eQTLs</li>
-<li><a href="https://doi.org/10.1038/s41588-018-0160-6">O’Brien et al.&nbsp;2018</a> — adult bulk brain eQTLs</li>
-</ul>
-<p><strong>Reference files</strong> (downloaded by pipeline <code>01-parse</code>):</p>
-<ul>
-<li>Ensembl GRCh38 release 113 FASTA and GTF (for Parse alignment reference)</li>
-<li>dbSNP build 157 VCF (for rsID annotation of imputed genotypes)</li>
-<li>S-LDSR hg38 baseline v1.2 reference files (1000 Genomes, HapMap3)</li>
+<li>Raw snRNA-seq and genotype data are human fetal tissue data held under controlled access and are not public.</li>
+<li>The GWAS and O’Brien eQTL downloads need a figshare token in <code>config/passwords/figshare_token</code>.</li>
+<li>Genotypes were imputed on the TOPMed Imputation Server between pipelines 03 and 04; the results password goes in <code>config/passwords/topmed.txt</code>.</li>
+<li>The Li et al.&nbsp;2023 tables cannot be downloaded by script; they were downloaded by hand and <code>get_li_2023</code> checks them.</li>
 </ul>
 <hr>
 </section>
-</section>
-<section id="cloning-the-repository" class="level2">
-<h2 class="anchored" data-anchor-id="cloning-the-repository">Cloning the Repository</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/Dazcam/eQTL_study_2025.git</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> eQTL_study_2025</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="running-a-pipeline" class="level3">
+<h3 class="anchored" data-anchor-id="running-a-pipeline">Running a pipeline</h3>
+<p>Each pipeline is switched on by uncommenting its <code>include:</code> line in <code>workflow/Snakefile</code>. From <code>workflow/</code>, a dry run was used to check the jobs before submitting with the launch script:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">snakemake</span> <span class="at">-np</span> <span class="at">--profile</span> ../config/profile/</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./snakemake.sh</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <hr>
 </section>
-<section id="configuring-the-pipeline" class="level2">
-<h2 class="anchored" data-anchor-id="configuring-the-pipeline">Configuring the Pipeline</h2>
-<p>All configuration is centralised in <code>config/config.yaml</code>. Before running, update the following sections:</p>
-<section id="root-directory" class="level3">
-<h3 class="anchored" data-anchor-id="root-directory">Root Directory</h3>
-<p>Set <code>root_dir</code> to the absolute path of your working directory on scratch storage:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">root_dir</span><span class="kw">:</span><span class="at"> /path/to/your/scratch/eQTL_study_2025/</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="container-paths" class="level3">
-<h3 class="anchored" data-anchor-id="container-paths">Container Paths</h3>
-<p>Update the <code>containers</code> block to point to your local Singularity image files (<code>.sif</code>). The pipeline uses eight containers:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">containers</span><span class="kw">:</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">tensorqtl</span><span class="kw">:</span><span class="at"> /path/to/containers/tensorqtl.sif</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">genotype-qc2hrc</span><span class="kw">:</span><span class="at"> /path/to/containers/genotype-qc2hrc.sif</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">r_eqtl</span><span class="kw">:</span><span class="at"> /path/to/containers/r_eqtl.sif</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">susie</span><span class="kw">:</span><span class="at"> /path/to/containers/susier.sif</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">ubuntu</span><span class="kw">:</span><span class="at"> /path/to/containers/ubuntu.sif</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">twas</span><span class="kw">:</span><span class="at"> /path/to/containers/twas.sif</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Containers can be built from their respective definition files (available on request) or pulled from the project’s <a href="https://quay.io/user/dazcam1/?tab=repos">container registry</a>.</p>
-</section>
-<section id="cell-types" class="level3">
-<h3 class="anchored" data-anchor-id="cell-types">Cell Types</h3>
-<p>The <code>cell_types</code> list controls which cell type-specific eQTL analyses are run. By default, 7 broad and 12 subtype labels are included. To run a subset, comment out entries as needed:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cell_types</span><span class="kw">:</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="st">"Glu-UL"</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="st">"Glu-DL"</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="st">"NPC"</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="st">"GABA"</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="st">"Endo-Peri"</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="st">"OPC"</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="st">"MG"</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co">  # subtypes below</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="st">"Glu-UL-0"</span></span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="co">  # ...</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="slurm-profile" class="level3">
-<h3 class="anchored" data-anchor-id="slurm-profile">SLURM Profile</h3>
-<p>The cluster submission profile is in <code>config/profile/config.yaml</code>. Update the <code>--account</code> and <code>--partition</code> fields for your HPC system:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cluster-generic-submit-cmd</span><span class="kw">: </span><span class="ch">&gt;</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  sbatch</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    --account=YOUR_ACCOUNT</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    --partition=YOUR_PARTITION</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    ...</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Default resource allocations are set under <code>default-resources</code> and can be overridden per rule within each <code>.smk</code> file.</p>
-<hr>
-</section>
-</section>
-<section id="configuring-fastq-manifests" class="level2">
-<h2 class="anchored" data-anchor-id="configuring-fastq-manifests">Configuring FASTQ Manifests</h2>
-<p>The pipeline uses JSON manifests to map sample IDs to their FASTQ file paths. These must be generated before running pipeline <code>01-parse</code>.</p>
-<p>Use the provided script to crawl your FASTQ directories and produce a manifest for each plate:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> workflow/scripts/create_parse_json.py <span class="dt">\</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--fastq_dirs</span> /path/to/plate1_run1 /path/to/plate1_run2 <span class="dt">\</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--plate</span> plate1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>This produces <code>samples_plate1.json</code> with the structure:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"10_plate1"</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"R1"</span><span class="fu">:</span> <span class="ot">[</span><span class="st">"/path/to/10_S8_L001_R1_001.fastq.gz"</span><span class="ot">,</span> <span class="er">...</span><span class="ot">]</span><span class="fu">,</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"R2"</span><span class="fu">:</span> <span class="ot">[</span><span class="st">"/path/to/10_S8_L001_R2_001.fastq.gz"</span><span class="ot">,</span> <span class="er">...</span><span class="ot">]</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">},</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="er">...</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The script automatically:</p>
-<ul>
-<li>Walks all provided directories recursively</li>
-<li>Matches files using the Parse filename convention (<code>{sample}_S{n}_{lane}_{read}_001.fastq.gz</code>)</li>
-<li>Sorts R1/R2 files consistently across lanes and runs</li>
-<li>Appends the plate identifier to each sample name to ensure uniqueness across plates</li>
-</ul>
-<p>Repeat for each plate and update <code>MERGE_FQ_JSON</code> in <code>config/config.yaml</code> to point to the relevant manifest before running.</p>
-<p>A second JSON (<code>config/bam_files.json</code>) maps sample IDs to their processed BAM file paths for genotype-aware steps. This is generated after pipeline <code>01-parse</code> completes using <code>workflow/scripts/create_bam_json.py</code>.</p>
-<hr>
-</section>
-<section id="installing-conda-environments" class="level2">
-<h2 class="anchored" data-anchor-id="installing-conda-environments">Installing Conda Environments</h2>
-<p>The Python-based Scanpy pipeline uses a pinned Conda environment. Install it with:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> env create <span class="at">-f</span> workflow/envs/eqtl_study.yml</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>This environment includes Scanpy 1.10, Jupyter, Papermill (for notebook execution), doublet detection tools (Scrublet, DoubletDetection), and all dependencies pinned to exact build hashes for full reproducibility.</p>
-<p>Two additional lightweight environments are required for genotype-aware steps:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> env create <span class="at">-f</span> workflow/envs/cellsnp_lite.yml</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> env create <span class="at">-f</span> workflow/envs/vireo.yml</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Note
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Snakemake will activate the correct environment automatically for each rule when running with <code>--use-conda</code>. Manual activation is only needed for interactive development.</p>
-</div>
-</div>
-<hr>
-</section>
-<section id="running-the-pipeline" class="level2">
-<h2 class="anchored" data-anchor-id="running-the-pipeline">Running the Pipeline</h2>
-<p>From the <code>workflow/</code> directory:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> snakemake.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>This invokes Snakemake with the SLURM cluster profile, captures the full run log to a date-stamped file, and sends an email on completion.</p>
-<p>To run a dry-run first (recommended for new configurations):</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">snakemake</span> <span class="at">--profile</span> ../config/profile/ <span class="at">-n</span> <span class="at">--quiet</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>To run a specific pipeline module only, use the rule name or target output file:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">snakemake</span> <span class="at">--profile</span> ../config/profile/ results/02SCANPY/scanpy_clustering.html</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Warning
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Ensure <code>root_dir</code> in <code>config/config.yaml</code> points to a scratch filesystem with sufficient space (~20 TB for the full run). Home directories on most HPC systems will not have sufficient quota.</p>
-</div>
-</div>
-<hr>
-</section>
-<section id="directory-structure" class="level2">
-<h2 class="anchored" data-anchor-id="directory-structure">Directory Structure</h2>
-<pre><code>eQTL_study_2025/
-├── config/
-│   ├── config.yaml              # Master configuration
-│   ├── profile/config.yaml      # SLURM cluster profile
-│   ├── samples_plate{1,3}.json  # FASTQ manifests (per plate)
-│   └── bam_files.json           # BAM path manifest
-├── workflow/
-│   ├── Snakefile                # Top-level workflow entry point
-│   ├── rules/                   # 13 modular rule files (one per pipeline)
-│   ├── scripts/                 # Python and R analysis scripts
-│   ├── envs/                    # Pinned Conda environment YAMLs
-│   └── snakemake.sh             # Launch script
-├── pipelines/                   # Quarto documentation pages
-├── _quarto.yml                  # Quarto site configuration
-└── .github/workflows/           # GitHub Actions CI/CD (auto-publish docs)</code></pre>
+<section id="output-layout" class="level3">
+<h3 class="anchored" data-anchor-id="output-layout">Output layout</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Folder</th>
+<th style="text-align: left;">Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>results/NNNAME/</code></td>
+<td style="text-align: left;">Outputs for each pipeline (e.g.&nbsp;<code>results/12SMR/</code>)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>results/00LOG/</code></td>
+<td style="text-align: left;">Rule logs and SLURM job logs</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>workflow/reports/</code></td>
+<td style="text-align: left;">HTML reports and benchmark files</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>resources/</code></td>
+<td style="text-align: left;">Containers, envs, tools, references and public datasets from pipeline 00</td>
+</tr>
+</tbody>
+</table>
 
 
 </section>
