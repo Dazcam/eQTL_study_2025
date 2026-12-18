@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>02 · scRNAseq analysis – sc-eQTL Atlas</title>
+<title>02 · Scanpy – sc-eQTL Atlas</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -429,7 +429,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/01-parse.html">Single-cell</a></li><li class="breadcrumb-item"><a href="../pipelines/02-scanpy.html">02 · scRNAseq analysis</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/01-parse.html">Single-cell</a></li><li class="breadcrumb-item"><a href="../pipelines/02-scanpy.html">02 · Scanpy</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -484,7 +484,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../pipelines/02-scanpy.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">02 · scRNAseq analysis</span></a>
+ <span class="menu-text">02 · Scanpy</span></a>
   </div>
 </li>
       </ul>
@@ -637,9 +637,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul>
   <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
   <li><a href="#workflow-logic" id="toc-workflow-logic" class="nav-link" data-scroll-target="#workflow-logic">Workflow Logic</a></li>
-  <li><a href="#technical-requirements" id="toc-technical-requirements" class="nav-link" data-scroll-target="#technical-requirements">Technical Requirements</a></li>
   <li><a href="#cell-types-produced" id="toc-cell-types-produced" class="nav-link" data-scroll-target="#cell-types-produced">Cell Types Produced</a></li>
+  <li><a href="#key-settings" id="toc-key-settings" class="nav-link" data-scroll-target="#key-settings">Key Settings</a></li>
+  <li><a href="#technical-requirements" id="toc-technical-requirements" class="nav-link" data-scroll-target="#technical-requirements">Technical Requirements</a></li>
   <li><a href="#resource-profile" id="toc-resource-profile" class="nav-link" data-scroll-target="#resource-profile">Resource Profile</a></li>
+  <li><a href="#run-composition" id="toc-run-composition" class="nav-link" data-scroll-target="#run-composition">Run Composition</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/Dazcam/eQTL_study_2025/edit/main/pipelines/02-scanpy.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Dazcam/eQTL_study_2025/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -647,9 +649,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <main class="content" id="quarto-document-content" tabindex="-1">
 
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/01-parse.html">Single-cell</a></li><li class="breadcrumb-item"><a href="../pipelines/02-scanpy.html">02 · scRNAseq analysis</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/01-parse.html">Single-cell</a></li><li class="breadcrumb-item"><a href="../pipelines/02-scanpy.html">02 · Scanpy</a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title">02 · scRNAseq analysis</h1>
+<h1 class="title">02 · Scanpy</h1>
 </div>
 
 
@@ -666,10 +668,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<hr>
 <section id="overview" class="level3">
 <h3 class="anchored" data-anchor-id="overview">Overview</h3>
-<p>This pipeline transitions raw per-plate DGE matrices (H5AD format) into biologically annotated cell clusters and pseudobulk expression matrices ready for eQTL mapping. Analysis is implemented in a series of Jupyter notebooks executed non-interactively by [Papermill] (https://papermill.readthedocs.io), with each rule producing a rendered HTML report alongside the notebook output.</p>
+<p>The three plate count matrices from pipeline 01 were quality controlled, merged, batch corrected, clustered and annotated in <a href="https://scanpy.readthedocs.io">Scanpy</a>. Pseudobulk counts were then made for each sample and cell type for eQTL mapping. Each step is executed in a Jupyter notebook run by <a href="https://papermill.readthedocs.io">Papermill</a>, and the notebook is saved as an HTML report.</p>
 <hr>
 </section>
 <section id="workflow-logic" class="level3">
@@ -684,13 +685,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     classDef snazzy fill:#f1f1f1,stroke:#333,stroke-width:2px,color:#000;
     classDef out fill:#e1f5fe,stroke:#01579b,color:#000;
 
-    A[(Plate 1–3 H5AD)] --&gt; B(scanpy_qc)
+    A[Plate count matrices · pipeline 01] --&gt; B(scanpy_qc)
+    M[MitoCarta 3.0 · pipeline 00] --&gt; B
     B --&gt; C(scanpy_clustering)
-    C --&gt; D(scanpy_subclustering)
-    C --&gt; E(scanpy_annotation)
-    C --&gt; F(scanpy_cell_label_and_pseudobulk)
+    S[Sample sheet; genotype sex check · pipeline 03] --&gt; C
+    C --&gt; D(scanpy_clustering2)
+    D --&gt; E(scanpy_clustering3)
+    E --&gt; F(scanpy_annotation)
+    E --&gt; G(scanpy_pseudobulk)
+    E --&gt; H(scanpy_subclustering)
+    E --&gt; I(scanpy_lisi)
+    P[Genotyped samples · pipeline 04] --&gt; G
+    P --&gt; H
 
-    class A,B,C,D,E,F snazzy
+    class A,B,C,D,E,F,G,H,I,M,P,S snazzy
 </pre>
 </div>
 <p></p></figure><p></p>
@@ -698,67 +706,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <ol type="1">
-<li><code>scanpy_qc</code>: Per-plate quality control — filters cells by mitochondrial read fraction, minimum gene count, and UMI count thresholds etc. Runs in parallel across the three plates.</li>
-<li><code>scanpy_clustering</code>: Iterative dimensionality reduction and clustering across three sequential rounds. Each round performs PCA, UMAP, and Leiden graph clustering at increasing resolution, with manual inspection between rounds to remove low-quality cells / clusters.</li>
-<li><code>scanpy_subclustering</code>: Generates fine-grained subclusters for the four most abundant level-1 populations (Glu-UL, Glu-DL, GABA, NPC), producing the 13 subtype labels used for eQTL mapping.</li>
-<li><code>scanpy_annotation</code>: Cell-type labelling using canonical marker gene expression.</li>
-<li><code>scanpy_cell_label_and_pseudobulk</code>: Transfers final cell labels, then sum-aggregates single-cell counts per donor per cell type to produce pseudobulk matrices for TensorQTL.</li>
+<li><code>scanpy_qc</code>: For each plate, nuclei were filtered on genes and counts per nucleus, cells per gene and per sample, mitochondrial and ribosomal percentage, and Scrublet doublets (per sublibrary). MitoCarta genes and <em>MALAT1</em> were removed.</li>
+<li><code>scanpy_clustering</code>: Plates were merged and genes kept if they had at least 10 reads in at least 100 samples. Sex was assigned to each sample from the metadata sheet, expression and genotypes, and samples that failed QC were removed. Data were normalised, then highly variable genes, PCA, Harmony, neighbours, Leiden and UMAP were run.</li>
+<li><code>scanpy_clustering2</code>: Ambiguous clusters at Leiden resolution 1.0 were identified from marker genes and differential expression, and removed.</li>
+<li><code>scanpy_clustering3</code>: The remaining nuclei were reclustered from raw counts with the same steps as <code>scanpy_clustering</code>.</li>
+<li><code>scanpy_annotation</code>: The seven L1 cell types were assigned from the Harmony Leiden clusters at resolution 0.2 using marker genes, and nuclei per cell type were counted.</li>
+<li><code>scanpy_pseudobulk</code>: Raw counts were summed per sample for each L1 cell type, for genotyped samples only.</li>
+<li><code>scanpy_subclustering</code>: Glu-UL, Glu-DL, NPC and GABA were each reclustered (with Harmony) into three subclusters, and raw counts were summed per sample for each subcluster, for genotyped samples only.</li>
+<li><code>scanpy_lisi</code>: Batch mixing (iLISI, before and after Harmony) and cell type separation (cLISI) were measured with LISI.</li>
 </ol>
-<hr>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Note
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p><strong>Notebook execution pattern</strong></p>
-<p>Every rule uses <a href="https://papermill.readthedocs.io">Papermill</a> to execute the notebook non-interactively, passing a <code>plate</code> parameter to parameterise the run. The executed notebook is then converted to HTML by <code>jupyter nbconvert</code> for QC review:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">papermill</span> {input.nb} {params.nb_out} <span class="at">-p</span> plate {wildcards.plate}</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">jupyter</span> nbconvert <span class="at">--to</span> html {params.nb_out} <span class="at">--output</span> {params.html_out}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</div>
-<hr>
-</section>
-<section id="technical-requirements" class="level3">
-<h3 class="anchored" data-anchor-id="technical-requirements">Technical Requirements</h3>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: left;">Category</th>
-<th style="text-align: left;">Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;"><strong>Environment</strong></td>
-<td style="text-align: left;"><code>eqtl_study</code> conda (Scanpy 1.10, Papermill, Jupyter)</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong>Container</strong></td>
-<td style="text-align: left;">— (conda only for this pipeline)</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong>Key packages</strong></td>
-<td style="text-align: left;"><code>scanpy</code>, <code>anndata</code>, <code>leidenalg</code>, <code>umap-learn</code>, <code>scrublet</code></td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong>Input</strong></td>
-<td style="text-align: left;">Per-plate H5AD from <code>01PARSE/combine_{plate}/all-sample/DGE_filtered/anndata.h5ad</code>)</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong>Output</strong></td>
-<td style="text-align: left;">Annotated AnnData object; per-cell-type pseudobulk BED files</td>
-</tr>
-</tbody>
-</table>
 <hr>
 </section>
 <section id="cell-types-produced" class="level3">
@@ -776,35 +732,74 @@ Note
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;"><strong>Level 1 (broad)</strong></td>
+<td style="text-align: left;"><strong>L1 (broad)</strong></td>
 <td style="text-align: left;">Glu-UL, Glu-DL, NPC, GABA, Endo-Peri, OPC, MG</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><strong>Level 2 (subtypes)</strong></td>
-<td style="text-align: left;">Glu-UL-0/1/2, Glu-DL-0/1/2, GABA-0/1/2, NPC-0/1/2</td>
+<td style="text-align: left;"><strong>L2 (subclusters)</strong></td>
+<td style="text-align: left;">Glu-UL-0/1/2, Glu-DL-0/1/2, NPC-0/1/2, GABA-0/1/2</td>
 </tr>
 </tbody>
 </table>
-<p>All 19 labels are propagated automatically through the downstream pipelines via the <code>cell_types</code> list in <code>config/config.yaml</code>.</p>
+<p>These 19 cell types, with the four pseudotime bins from pipeline 06, make up the 23 cell types in <code>cell_types</code> in <code>config/config.yaml</code>.</p>
+<hr>
+</section>
+<section id="key-settings" class="level3">
+<h3 class="anchored" data-anchor-id="key-settings">Key Settings</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">scanpy</span><span class="kw">:</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">env</span><span class="kw">:</span><span class="at"> eqtl_study</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">lisi</span><span class="kw">:</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">batch_col</span><span class="kw">:</span><span class="at"> sample</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">cell_type_col</span><span class="kw">:</span><span class="at"> cell_type</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">random_seed</span><span class="kw">:</span><span class="at"> </span><span class="dv">1234</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">perplexity</span><span class="kw">:</span><span class="at"> </span><span class="dv">30</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">fetal_l1_types</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">Glu-UL</span><span class="kw">,</span><span class="at"> Glu-DL</span><span class="kw">,</span><span class="at"> GABA</span><span class="kw">,</span><span class="at"> NPC</span><span class="kw">,</span><span class="at"> OPC</span><span class="kw">,</span><span class="at"> MG</span><span class="kw">,</span><span class="at"> Endo-Peri</span><span class="kw">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>QC thresholds, clustering resolutions and cluster annotations are set in the notebooks.</p>
+<hr>
+</section>
+<section id="technical-requirements" class="level3">
+<h3 class="anchored" data-anchor-id="technical-requirements">Technical Requirements</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Category</th>
+<th style="text-align: left;">Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Software</strong></td>
+<td style="text-align: left;">Scanpy, Harmony, Scrublet, Papermill, Jupyter</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Conda env</strong></td>
+<td style="text-align: left;"><code>eqtl_study</code> (all rules)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Input</strong></td>
+<td style="text-align: left;">Plate count matrices (pipeline 01); MitoCarta 3.0 (pipeline 00); sample metadata sheet; genotype sex check (pipeline 03); genotyped sample list (pipeline 04)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Output</strong></td>
+<td style="text-align: left;">Clustered and subclustered objects; pseudobulk counts per cell type; sample metadata; nuclei counts; LISI scores; HTML reports. Used by pipelines 05, 06, 08, 16 and 17</td>
+</tr>
+</tbody>
+</table>
 <hr>
 </section>
 <section id="resource-profile" class="level3">
 <h3 class="anchored" data-anchor-id="resource-profile">Resource Profile</h3>
 <table class="caption-top table">
-<colgroup>
-<col style="width: 17%">
-<col style="width: 21%">
-<col style="width: 21%">
-<col style="width: 21%">
-<col style="width: 17%">
-</colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Rule</th>
 <th style="text-align: center;">Threads</th>
 <th style="text-align: center;">RAM</th>
 <th style="text-align: center;">Walltime</th>
-<th style="text-align: left;">Notes</th>
 </tr>
 </thead>
 <tbody>
@@ -813,39 +808,76 @@ Note
 <td style="text-align: center;">16</td>
 <td style="text-align: center;">160 GB</td>
 <td style="text-align: center;">3h</td>
-<td style="text-align: left;">Per-plate parallel execution</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>scanpy_clustering</code></td>
 <td style="text-align: center;">16</td>
 <td style="text-align: center;">380 GB</td>
-<td style="text-align: center;">3d</td>
-<td style="text-align: left;">Full dataset; iterative</td>
+<td style="text-align: center;">10h</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><code>scanpy_subclustering</code></td>
+<td style="text-align: left;"><code>scanpy_clustering2</code></td>
 <td style="text-align: center;">16</td>
-<td style="text-align: center;">380 GB</td>
-<td style="text-align: center;">3d</td>
-<td style="text-align: left;">Subsets of clustering output</td>
+<td style="text-align: center;">210 GB</td>
+<td style="text-align: center;">2h</td>
 </tr>
 <tr class="even">
+<td style="text-align: left;"><code>scanpy_clustering3</code></td>
+<td style="text-align: center;">16</td>
+<td style="text-align: center;">380 GB</td>
+<td style="text-align: center;">1d</td>
+</tr>
+<tr class="odd">
 <td style="text-align: left;"><code>scanpy_annotation</code></td>
 <td style="text-align: center;">10</td>
 <td style="text-align: center;">200 GB</td>
-<td style="text-align: center;">3d</td>
-<td style="text-align: left;">Interactive-style notebook</td>
+<td style="text-align: center;">1h</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>scanpy_pseudobulk</code></td>
+<td style="text-align: center;">10</td>
+<td style="text-align: center;">160 GB</td>
+<td style="text-align: center;">1h</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><code>scanpy_cell_label_and_pseudobulk</code></td>
+<td style="text-align: left;"><code>scanpy_subclustering</code></td>
+<td style="text-align: center;">8</td>
+<td style="text-align: center;">220 GB</td>
+<td style="text-align: center;">5h</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>scanpy_lisi</code></td>
 <td style="text-align: center;">10</td>
-<td style="text-align: center;">100 GB</td>
-<td style="text-align: center;">3d</td>
-<td style="text-align: left;">Sum aggregation per donor/cell type</td>
+<td style="text-align: center;">200 GB</td>
+<td style="text-align: center;">2h</td>
 </tr>
 </tbody>
 </table>
 <hr>
+</section>
+<section id="run-composition" class="level3">
+<h3 class="anchored" data-anchor-id="run-composition">Run Composition</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Phase</th>
+<th style="text-align: center;">Jobs</th>
+<th style="text-align: left;">Dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>scanpy_qc</code></td>
+<td style="text-align: center;">3</td>
+<td style="text-align: left;">3 plates</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">All other rules</td>
+<td style="text-align: center;">1 each</td>
+<td style="text-align: left;">Merged dataset</td>
+</tr>
+</tbody>
+</table>
 
 
 </section>
