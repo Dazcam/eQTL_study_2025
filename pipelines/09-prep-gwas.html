@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>09 · Prepare GWAS Summary Statistics – sc-eQTL Atlas</title>
+<title>09 · Prep GWAS – sc-eQTL Atlas</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -84,9 +84,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-30e6299cfc54c99e6d12455ecc93afb7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-8c24f96b16660757a0195e9270813bd3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-02053a44406de4deca8109e19b44f633.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-8c24f96b16660757a0195e9270813bd3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-6ee43d4521fcb6283fbc19c8b9443b3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-cff12cb568cd9310c51e101745945441.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-6ee43d4521fcb6283fbc19c8b9443b3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -429,7 +429,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/09-prep-gwas.html">GWAS integration</a></li><li class="breadcrumb-item"><a href="../pipelines/09-prep-gwas.html">09 · Prepare GWAS Summary Statistics</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/09-prep-gwas.html">GWAS integration</a></li><li class="breadcrumb-item"><a href="../pipelines/09-prep-gwas.html">09 · Prep GWAS</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -564,7 +564,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../pipelines/09-prep-gwas.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">09 · Prepare GWAS Summary Statistics</span></a>
+ <span class="menu-text">09 · Prep GWAS</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -637,9 +637,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul>
   <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
   <li><a href="#workflow-logic" id="toc-workflow-logic" class="nav-link" data-scroll-target="#workflow-logic">Workflow Logic</a></li>
-  <li><a href="#gwas-traits" id="toc-gwas-traits" class="nav-link" data-scroll-target="#gwas-traits">GWAS Traits</a></li>
+  <li><a href="#key-settings" id="toc-key-settings" class="nav-link" data-scroll-target="#key-settings">Key Settings</a></li>
   <li><a href="#technical-requirements" id="toc-technical-requirements" class="nav-link" data-scroll-target="#technical-requirements">Technical Requirements</a></li>
   <li><a href="#resource-profile" id="toc-resource-profile" class="nav-link" data-scroll-target="#resource-profile">Resource Profile</a></li>
+  <li><a href="#run-composition" id="toc-run-composition" class="nav-link" data-scroll-target="#run-composition">Run Composition</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/Dazcam/eQTL_study_2025/edit/main/pipelines/09-prep-gwas.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Dazcam/eQTL_study_2025/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -647,9 +648,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <main class="content" id="quarto-document-content" tabindex="-1">
 
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/09-prep-gwas.html">GWAS integration</a></li><li class="breadcrumb-item"><a href="../pipelines/09-prep-gwas.html">09 · Prepare GWAS Summary Statistics</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/09-prep-gwas.html">GWAS integration</a></li><li class="breadcrumb-item"><a href="../pipelines/09-prep-gwas.html">09 · Prep GWAS</a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title">09 · Prepare GWAS Summary Statistics</h1>
+<h1 class="title">09 · Prep GWAS</h1>
 </div>
 
 
@@ -668,7 +669,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="overview" class="level3">
 <h3 class="anchored" data-anchor-id="overview">Overview</h3>
-<p>This pipeline downloads, standardises, and processes GWAS summary statistics for six neuropsychiatric traits into formats required by S-LDSR, SMR, and cTWAS. Steps include format normalisation, Z-score generation and sample size addition, coordinate liftover from hg19 to hg38, and final munging for LDSR compatibility.</p>
+<p>Summary statistics for five psychiatric GWAS (schizophrenia, bipolar disorder, major depression, ADHD and OCD) were standardised to one format, lifted over from hg19 to hg38, and munged for LD score regression. Each GWAS kept its own A1 allele frequency for the allele checks in pipelines 12 and 14.</p>
 <hr>
 </section>
 <section id="workflow-logic" class="level3">
@@ -683,20 +684,21 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     classDef snazzy fill:#f1f1f1,stroke:#333,stroke-width:2px,color:#000;
     classDef out fill:#e1f5fe,stroke:#01579b,color:#000;
 
-    A[PGC / Figshare URLs] --&gt; B(get_gwas_sumstats)
+    A[Raw GWAS · pipeline 00] --&gt; B(extract_gwas_sumstats)
     B --&gt; C(standardise_sumstats)
     C --&gt; D(add_z_score)
     D --&gt; E(add_N)
     E --&gt; F(make_gwas_bed_hg19)
     F --&gt; G(liftover_gwas_to_hg38)
-    E --&gt; H(add_hg38_coords_to_gwas)
-    G --&gt; H
-    H --&gt; I(munge_sumstats)
-    I --&gt; J[(LDSR-ready .sumstats.gz)]
-    H --&gt; K[(hg38 TSV for SMR/cTWAS)]
+    H[Chain file · pipeline 00] --&gt; G
+    G --&gt; I(add_hg38_coords_to_gwas)
+    E --&gt; I
+    I --&gt; J(munge_sumstats)
+    K[HapMap3 SNP list · pipeline 00] --&gt; J
+    J --&gt; L(prep_gwas_report)
 
-    class A,B,C,D,E,F,G,H,I snazzy
-    class J,K out
+    class A,B,C,D,E,F,G,H,I,J,K snazzy
+    class L out
 </pre>
 </div>
 <p></p></figure><p></p>
@@ -704,111 +706,30 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <ol type="1">
-<li><code>get_gwas_sumstats</code>: Downloads raw summary statistics from Figshare/PGC. Each GWAS has bespoke download logic (direct gunzip, or nested unzip for ADHD/PTSD/OCD archives).</li>
-<li><code>standardise_sumstats</code>: Normalises column names to a consistent schema (SNP, CHR, BP, PVAL, A1, A2, Z) using <code>python_convert/sumstats.py</code>, with GWAS-specific column renames handled by <code>run:</code> blocks.</li>
-<li><code>add_z_score</code>: Adds a Z-score column to summary statistics that lack it.</li>
-<li><code>add_N</code>: Adds a total sample size column (N = NCAS + NCON for case/control studies).</li>
-<li><code>make_gwas_bed_hg19</code>: Creates a BED file (hg19 coordinates) for LiftOver input.</li>
-<li><code>liftover_gwas_to_hg38</code>: Lifts SNP coordinates from hg19 to hg38 using the UCSC LiftOver binary and chain file.</li>
-<li><code>add_hg38_coords_to_gwas</code>: Merges hg38 coordinates back into the full summary statistics table using <code>add_hg38_coords_to_gwas.py</code>.</li>
-<li><code>munge_sumstats</code>: Runs LDSR <code>munge_sumstats.py</code> to produce final <code>.sumstats.gz</code> files compatible with stratified LD score regression.</li>
+<li><code>extract_gwas_sumstats</code>: Raw files were decompressed and header comment lines removed.</li>
+<li><code>standardise_sumstats</code>: Column names were edited where needed and files were standardised with <code>python_convert</code>, keeping the A1 frequency column (<code>FRQ</code>) and case and control counts.</li>
+<li><code>add_z_score</code>: Z was kept if present, otherwise calculated from BETA/SE, log(OR)/SE, or from P with the sign of the effect.</li>
+<li><code>add_N</code>: N was added as cases plus controls.</li>
+<li><code>make_gwas_bed_hg19</code>, <code>liftover_gwas_to_hg38</code>: SNP positions were lifted over from hg19 to hg38 with UCSC liftOver.</li>
+<li><code>add_hg38_coords_to_gwas</code>: hg38 positions were joined back to the summary statistics; SNPs that failed liftover were dropped.</li>
+<li><code>munge_sumstats</code>: Files were munged with LDSC <code>munge_sumstats.py</code>, restricted to HapMap3 SNPs (MHC excluded); munge’s default MAF &gt; 0.01 filter used the <code>FRQ</code> column.</li>
+<li><code>prep_gwas_report</code>: An HTML report of results, settings and benchmarks was rendered.</li>
 </ol>
 <hr>
 </section>
-<section id="gwas-traits" class="level3">
-<h3 class="anchored" data-anchor-id="gwas-traits">GWAS Traits</h3>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th style="text-align: left;">Trait</th>
-<th style="text-align: left;">Source</th>
-<th style="text-align: left;">PMID</th>
-<th style="text-align: left;">Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">Schizophrenia (SCZ)</td>
-<td style="text-align: left;"><a href="https://figshare.com/ndownloader/files/34517828">PGC Figshare</a></td>
-<td style="text-align: left;">35396580</td>
-<td style="text-align: left;">EUR only, PGC3 wave 3</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Bipolar Disorder (BPD)</td>
-<td style="text-align: left;"><a href="https://figshare.com/ndownloader/files/49760772">PGC Figshare</a></td>
-<td style="text-align: left;">39843750</td>
-<td style="text-align: left;">2024 release</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Major Depressive Disorder (MDD)</td>
-<td style="text-align: left;"><a href="https://figshare.com/ndownloader/files/51487022">PGC Figshare</a></td>
-<td style="text-align: left;">39814019</td>
-<td style="text-align: left;">2025 release, no 23andMe/UKBB</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">ADHD</td>
-<td style="text-align: left;"><a href="https://figshare.com/ndownloader/files/40036684">Figshare</a></td>
-<td style="text-align: left;">36702997</td>
-<td style="text-align: left;">iPSYCH + deCODE + PGC</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">OCD</td>
-<td style="text-align: left;"><a href="https://figshare.com/ndownloader/files/53357735">Figshare</a></td>
-<td style="text-align: left;">40360802</td>
-<td style="text-align: left;">no 23andMe</td>
-</tr>
-</tbody>
-</table>
-<p>Download URLs are specified in <code>config/config.yaml</code> under the <code>gwas:</code> block and are passed as Snakemake wildcards, so adding a new GWAS requires only a new URL entry.</p>
+<section id="key-settings" class="level3">
+<h3 class="anchored" data-anchor-id="key-settings">Key Settings</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">gwas</span><span class="kw">:</span><span class="co">                 # A1 is the effect allele in all GWAS</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">scz</span><span class="kw">:</span><span class="at">  </span><span class="kw">{</span><span class="fu">frq_col</span><span class="kw">:</span><span class="at"> FCON</span><span class="kw">}</span><span class="co">              # PMID:35396580</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">bpd</span><span class="kw">:</span><span class="at">  </span><span class="kw">{</span><span class="fu">frq_col</span><span class="kw">:</span><span class="at"> HRC_FRQ_A1</span><span class="kw">}</span><span class="co">        # PMID:39843750</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">mdd</span><span class="kw">:</span><span class="at">  </span><span class="kw">{</span><span class="fu">frq_col</span><span class="kw">:</span><span class="at"> FCON</span><span class="kw">}</span><span class="co">              # PMID:39814019</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">adhd</span><span class="kw">:</span><span class="at"> </span><span class="kw">{</span><span class="fu">frq_col</span><span class="kw">:</span><span class="at"> FRQ_U_186843</span><span class="kw">}</span><span class="co">      # PMID:36702997</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">ocd</span><span class="kw">:</span><span class="at">  </span><span class="kw">{</span><span class="fu">frq_col</span><span class="kw">:</span><span class="at"> FRQ_U_1114613</span><span class="kw">}</span><span class="co">     # PMID:40360802</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">prep_gwas</span><span class="kw">:</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">munge_sumstats</span><span class="kw">:</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">chunksize</span><span class="kw">:</span><span class="at"> </span><span class="dv">500000</span><span class="co">   # the 5M default took &gt;1 day per GWAS</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Each GWAS entry also holds its download URL, md5, header edits and the case and control columns kept.</p>
 <hr>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Note
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p><strong>LDSR environment activation</strong></p>
-<p>The <code>munge_sumstats</code> rule requires the <code>ldsr</code> conda environment, which contains a Python 2.7 installation needed by the original LDSC software. This is activated inside the shell block using an eval hook to avoid conflicts with the Snakemake environment:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">eval</span> <span class="st">"</span><span class="va">$(</span><span class="ex">/apps/languages/miniforge3/24.3.0-0/bin/conda</span> shell.bash hook<span class="va">)</span><span class="st">"</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> activate ldsr</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</div>
-<hr>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Note
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p><strong>GWAS-specific standardisation</strong></p>
-<p>Because each PGC consortium uses different column naming conventions, the <code>standardise_sumstats</code> and <code>add_N</code> rules use Python <code>run:</code> blocks with <code>if/elif</code> branching per GWAS wildcard value to apply the correct column renames before passing to <code>python_convert</code>.</p>
-</div>
-</div>
-<hr>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Note
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p><strong>Singularity container</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># From repo root directory</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">singularity</span> pull ubuntu_22.04.sif docker://ubuntu:22.04</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mv</span> ubuntu_22.04.sif to resources/containers/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</div>
 </section>
 <section id="technical-requirements" class="level3">
 <h3 class="anchored" data-anchor-id="technical-requirements">Technical Requirements</h3>
@@ -825,28 +746,28 @@ Note
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;"><strong>Key tools</strong></td>
-<td style="text-align: left;">UCSC LiftOver binary, LDSC <code>munge_sumstats.py</code>, <code>python_convert</code></td>
+<td style="text-align: left;"><strong>Software</strong></td>
+<td style="text-align: left;"><code>python_convert</code> (precimed), UCSC liftOver, LDSC <code>munge_sumstats.py</code></td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><strong>Container</strong></td>
-<td style="text-align: left;"><code>ubuntu_22.04.sif</code> (LiftOver)</td>
+<td style="text-align: left;"><strong>Conda env</strong></td>
+<td style="text-align: left;"><code>eqtl_study</code> (standardise, Z, hg38 coordinates); <code>ldsr</code> (munge)</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><strong>Environment</strong></td>
-<td style="text-align: left;"><code>ldsr</code> conda (munge step only)</td>
+<td style="text-align: left;"><strong>Container</strong></td>
+<td style="text-align: left;"><code>ubuntu_22.04.sif</code> (liftOver); <code>r_eqtl.sif</code> (report)</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><strong>Reference</strong></td>
-<td style="text-align: left;">hg19→hg38 UCSC chain file; HapMap3 SNP list (hg38)</td>
+<td style="text-align: left;"><strong>Env modules</strong></td>
+<td style="text-align: left;">Miniforge (munge)</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><strong>Input</strong></td>
-<td style="text-align: left;">Raw GWAS summary stats (downloaded by pipeline)</td>
+<td style="text-align: left;">Raw GWAS, hg19-to-hg38 chain file, tools and HapMap3 SNP list (pipeline 00)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong>Output</strong></td>
-<td style="text-align: left;"><code>{gwas}_hg38.tsv</code> (for SMR/cTWAS); <code>{gwas}_hg38_ldsr_ready.sumstats.gz</code> (for LDSR)</td>
+<td style="text-align: left;">Standardised hg38 GWAS; LDSC-ready summary statistics; HTML report. Used by pipelines 11, 12 and 14</td>
 </tr>
 </tbody>
 </table>
@@ -854,7 +775,6 @@ Note
 </section>
 <section id="resource-profile" class="level3">
 <h3 class="anchored" data-anchor-id="resource-profile">Resource Profile</h3>
-<p>All rules are lightweight. The most resource-intensive step is <code>add_hg38_coords_to_gwas</code>, which joins large TSVs in Python:</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -866,16 +786,36 @@ Note
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">Most rules</td>
+<td style="text-align: left;"><code>add_hg38_coords_to_gwas</code></td>
 <td style="text-align: center;">1</td>
-<td style="text-align: center;">5 GB</td>
-<td style="text-align: center;">&lt;30 min</td>
+<td style="text-align: center;">8 GB</td>
+<td style="text-align: center;">1h</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><code>add_hg38_coords_to_gwas</code></td>
+<td style="text-align: left;">Other rules</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">5 GB</td>
+<td style="text-align: center;">2h</td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+<section id="run-composition" class="level3">
+<h3 class="anchored" data-anchor-id="run-composition">Run Composition</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Phase</th>
+<th style="text-align: center;">Jobs</th>
+<th style="text-align: left;">Dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Each rule except the report</td>
 <td style="text-align: center;">5</td>
-<td style="text-align: center;">20 GB</td>
-<td style="text-align: center;">5h</td>
+<td style="text-align: left;">5 GWAS</td>
 </tr>
 </tbody>
 </table>
