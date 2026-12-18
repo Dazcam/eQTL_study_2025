@@ -575,7 +575,7 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../pipelines/17-figures.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">13 · Manuscript Plots, Tables &amp; Data Sharing</span></a>
+ <span class="menu-text">17 · Manuscript figures</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -591,8 +591,16 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
+  <li><a href="#outputs" id="toc-outputs" class="nav-link" data-scroll-target="#outputs">Outputs</a></li>
+  <li><a href="#technical-requirements" id="toc-technical-requirements" class="nav-link" data-scroll-target="#technical-requirements">Technical Requirements</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/Dazcam/eQTL_study_2025/edit/main/pipelines/18-data-sharing.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Dazcam/eQTL_study_2025/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -617,21 +625,91 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Note
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Documentation for this pipeline is being written.</p>
-</div>
-</div>
+<section id="overview" class="level3">
+<h3 class="anchored" data-anchor-id="overview">Overview</h3>
+<p>Summary statistics, credible sets and TWAS weights were packaged for public release, using the manuscript cell type names (see pipeline 16). A genotype VCF for the final donors was also written.</p>
+<hr>
+</section>
+<section id="outputs" class="level3">
+<h3 class="anchored" data-anchor-id="outputs">Outputs</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Rule</th>
+<th style="text-align: left;">File</th>
+<th style="text-align: left;">Contents</th>
+<th style="text-align: left;">From</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>data_perm</code>, <code>data_nominal</code></td>
+<td style="text-align: left;"><code>{cell_type}_cis_eQTL_perm.tsv.gz</code>, <code>{cell_type}_cis_eQTL_nominal.tsv.gz</code></td>
+<td style="text-align: left;">Permutation and nominal eQTL per cell type</td>
+<td style="text-align: left;">Pipelines 05 and 06</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>mk_eqtl_tar</code></td>
+<td style="text-align: left;"><code>nbray_2026_dev_brain_eqtl.tar.gz</code></td>
+<td style="text-align: left;">All eQTL files</td>
+<td style="text-align: left;">This pipeline</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>data_susie</code>, <code>data_susie_mk_tar</code></td>
+<td style="text-align: left;"><code>eqtl_atlas_susie_credible_sets.tar</code></td>
+<td style="text-align: left;">SuSiE credible sets per cell type</td>
+<td style="text-align: left;">Pipeline 10</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>data_weights</code></td>
+<td style="text-align: left;"><code>fusion_weights.tar.gz</code></td>
+<td style="text-align: left;">FUSION weights per cell type</td>
+<td style="text-align: left;">Pipeline 13 (as copied for pipeline 14)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>final_genotypes</code></td>
+<td style="text-align: left;"><code>eqtl_atlas_genotypes.vcf.gz</code></td>
+<td style="text-align: left;">Genotypes for the final donors</td>
+<td style="text-align: left;">Pipeline 04</td>
+</tr>
+</tbody>
+</table>
+<p>All files are written to <code>results/18DATA-SHARING/</code>.</p>
+<hr>
+</section>
+<section id="technical-requirements" class="level3">
+<h3 class="anchored" data-anchor-id="technical-requirements">Technical Requirements</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Category</th>
+<th style="text-align: left;">Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Software</strong></td>
+<td style="text-align: left;">R, BCFtools, pigz</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Container</strong></td>
+<td style="text-align: left;"><code>r_eqtl.sif</code> (eQTL and credible set files)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Env modules</strong></td>
+<td style="text-align: left;">pigz (tarballs); BCFtools (final_genotypes)</td>
+</tr>
+</tbody>
+</table>
 
 
+</section>
 
 <a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1160,8 +1238,8 @@ Note
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="../pipelines/17-figures.html" class="pagination-link" aria-label="13 · Manuscript Plots, Tables &amp; Data Sharing">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">13 · Manuscript Plots, Tables &amp; Data Sharing</span>
+      <a href="../pipelines/17-figures.html" class="pagination-link" aria-label="17 · Manuscript figures">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">17 · Manuscript figures</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
@@ -1186,7 +1264,7 @@ Note
 </a>
   </li>  
 </ul>
-    <div class="toc-actions"><ul><li><a href="https://github.com/Dazcam/eQTL_study_2025/edit/main/pipelines/18-data-sharing.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Dazcam/eQTL_study_2025/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/Dazcam/eQTL_study_2025/edit/main/pipelines/18-data-sharing.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Dazcam/eQTL_study_2025/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
 <p>Built with <a href="https://quarto.org">Quarto</a> &nbsp;·&nbsp; <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 </div>

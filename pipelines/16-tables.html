@@ -26,6 +26,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -576,7 +611,7 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../pipelines/17-figures.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">13 · Manuscript Plots, Tables &amp; Data Sharing</span></a>
+ <span class="menu-text">17 · Manuscript figures</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -592,8 +627,17 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
+  <li><a href="#outputs" id="toc-outputs" class="nav-link" data-scroll-target="#outputs">Outputs</a></li>
+  <li><a href="#key-settings" id="toc-key-settings" class="nav-link" data-scroll-target="#key-settings">Key Settings</a></li>
+  <li><a href="#technical-requirements" id="toc-technical-requirements" class="nav-link" data-scroll-target="#technical-requirements">Technical Requirements</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/Dazcam/eQTL_study_2025/edit/main/pipelines/16-tables.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Dazcam/eQTL_study_2025/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -618,21 +662,140 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Note
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Documentation for this pipeline is being written.</p>
-</div>
-</div>
+<section id="overview" class="level3">
+<h3 class="anchored" data-anchor-id="overview">Overview</h3>
+<p>The supplementary tables, and two source tables for main figures, were built from the outputs of pipelines 02–15. Cell types were relabelled to their manuscript names at this stage (see Key Settings).</p>
+<hr>
+</section>
+<section id="outputs" class="level3">
+<h3 class="anchored" data-anchor-id="outputs">Outputs</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Rule</th>
+<th style="text-align: left;">Manuscript item</th>
+<th style="text-align: left;">Contents</th>
+<th style="text-align: left;">From</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>diff_exp_tbl</code></td>
+<td style="text-align: left;">Supp Table 1</td>
+<td style="text-align: left;">Differential expression for L1, L2 and pseudotime bin cell types</td>
+<td style="text-align: left;">Pipelines 02 and 06</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>eqtl_tbl</code></td>
+<td style="text-align: left;">Supp Table 2</td>
+<td style="text-align: left;">Significant eQTL per cell type</td>
+<td style="text-align: left;">Pipelines 05 and 06</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>subcluster_specific_tbl</code></td>
+<td style="text-align: left;">Supp Table 3</td>
+<td style="text-align: left;">Subcluster- and supercluster-specific eGenes</td>
+<td style="text-align: left;">Pipeline 15</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>eqtl_specificity_tbl</code></td>
+<td style="text-align: left;">Supp Table 4</td>
+<td style="text-align: left;">Shared and fetal-specific eQTL</td>
+<td style="text-align: left;">Pipeline 15</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>eqtl_heterogeneity_tbl</code></td>
+<td style="text-align: left;">Supp Table 5</td>
+<td style="text-align: left;">Fetal vs adult heterogeneity tests</td>
+<td style="text-align: left;">Pipeline 15</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>isoform_tbl</code></td>
+<td style="text-align: left;">Supp Table 7</td>
+<td style="text-align: left;">Isoform-level comparison with bulk eQTL</td>
+<td style="text-align: left;">Pipeline 08</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ldsr_tbl</code></td>
+<td style="text-align: left;">Supp Table 8</td>
+<td style="text-align: left;">S-LDSR results</td>
+<td style="text-align: left;">Pipeline 11</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>smr_sig_tbl</code></td>
+<td style="text-align: left;">Supp Table 9</td>
+<td style="text-align: left;">Significant SMR genes</td>
+<td style="text-align: left;">Pipeline 12</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ctwas_sig_tbl</code></td>
+<td style="text-align: left;">Supp Table 10</td>
+<td style="text-align: left;">Significant cTWAS genes</td>
+<td style="text-align: left;">Pipeline 14</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>susie_diag_tbl</code></td>
+<td style="text-align: left;">Supp Table 11</td>
+<td style="text-align: left;">SuSiE credible set summary</td>
+<td style="text-align: left;">Pipeline 10</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>smr_ctwas_venn_tbl</code></td>
+<td style="text-align: left;">Fig 6</td>
+<td style="text-align: left;">SMR and cTWAS gene lists</td>
+<td style="text-align: left;">Pipelines 12 and 14</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>cell_counts_tbl</code></td>
+<td style="text-align: left;">Fig 2B</td>
+<td style="text-align: left;">Nuclei counts per cell type</td>
+<td style="text-align: left;">Pipelines 02 and 06</td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+<section id="key-settings" class="level3">
+<h3 class="anchored" data-anchor-id="key-settings">Key Settings</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">manuscript_labels</span><span class="kw">:</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">"Glu-UL"</span><span class="kw">:</span><span class="at"> </span><span class="st">"Glu-A"</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">"Glu-DL"</span><span class="kw">:</span><span class="at"> </span><span class="st">"Glu-B"</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">"-Q4-"</span><span class="kw">:</span><span class="at"> </span><span class="st">"-"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<hr>
+</section>
+<section id="technical-requirements" class="level3">
+<h3 class="anchored" data-anchor-id="technical-requirements">Technical Requirements</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Category</th>
+<th style="text-align: left;">Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Software</strong></td>
+<td style="text-align: left;">R, Python (Scanpy)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Conda env</strong></td>
+<td style="text-align: left;"><code>eqtl_study</code> (diff_exp_tbl, cell_counts_tbl)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Container</strong></td>
+<td style="text-align: left;"><code>r_eqtl.sif</code> (other rules)</td>
+</tr>
+</tbody>
+</table>
 
 
+</section>
 
 <a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1166,8 +1329,8 @@ Note
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="../pipelines/17-figures.html" class="pagination-link" aria-label="13 · Manuscript Plots, Tables &amp; Data Sharing">
-        <span class="nav-page-text">13 · Manuscript Plots, Tables &amp; Data Sharing</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="../pipelines/17-figures.html" class="pagination-link" aria-label="17 · Manuscript figures">
+        <span class="nav-page-text">17 · Manuscript figures</span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>
@@ -1190,7 +1353,7 @@ Note
 </a>
   </li>  
 </ul>
-    <div class="toc-actions"><ul><li><a href="https://github.com/Dazcam/eQTL_study_2025/edit/main/pipelines/16-tables.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Dazcam/eQTL_study_2025/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/Dazcam/eQTL_study_2025/edit/main/pipelines/16-tables.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Dazcam/eQTL_study_2025/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
 <p>Built with <a href="https://quarto.org">Quarto</a> &nbsp;·&nbsp; <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 </div>

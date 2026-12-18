@@ -2,82 +2,82 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://Dazcam.github.io/eQTL_study_2025/setup.html</loc>
-    <lastmod>2026-12-18T13:30:34.753Z</lastmod>
+    <lastmod>2026-12-18T13:42:41.058Z</lastmod>
   </url>
   <url>
     <loc>https://Dazcam.github.io/eQTL_study_2025/pipelines/17-figures.html</loc>
-    <lastmod>2026-12-18T13:30:34.626Z</lastmod>
+    <lastmod>2026-12-18T13:42:40.932Z</lastmod>
   </url>
   <url>
     <loc>https://Dazcam.github.io/eQTL_study_2025/pipelines/15-eqtl-sharing.html</loc>
-    <lastmod>2026-12-18T13:30:34.626Z</lastmod>
+    <lastmod>2026-12-18T13:42:40.932Z</lastmod>
   </url>
   <url>
     <loc>https://Dazcam.github.io/eQTL_study_2025/pipelines/13-twas-weights.html</loc>
-    <lastmod>2026-12-18T13:30:34.626Z</lastmod>
+    <lastmod>2026-12-18T13:42:40.932Z</lastmod>
   </url>
   <url>
     <loc>https://Dazcam.github.io/eQTL_study_2025/pipelines/11-sldsr.html</loc>
-    <lastmod>2026-12-18T13:30:34.626Z</lastmod>
+    <lastmod>2026-12-18T13:42:40.932Z</lastmod>
   </url>
   <url>
     <loc>https://Dazcam.github.io/eQTL_study_2025/pipelines/09-prep-gwas.html</loc>
-    <lastmod>2026-12-18T13:30:34.626Z</lastmod>
+    <lastmod>2026-12-18T13:42:40.932Z</lastmod>
   </url>
   <url>
     <loc>https://Dazcam.github.io/eQTL_study_2025/pipelines/07-replication-sc.html</loc>
-    <lastmod>2026-12-18T13:30:34.626Z</lastmod>
+    <lastmod>2026-12-18T13:42:40.932Z</lastmod>
   </url>
   <url>
     <loc>https://Dazcam.github.io/eQTL_study_2025/pipelines/05-tensorqtl.html</loc>
-    <lastmod>2026-12-18T13:30:34.626Z</lastmod>
+    <lastmod>2026-12-18T13:42:40.932Z</lastmod>
   </url>
   <url>
     <loc>https://Dazcam.github.io/eQTL_study_2025/pipelines/03-genotypes-pre.html</loc>
-    <lastmod>2026-12-18T13:30:34.626Z</lastmod>
+    <lastmod>2026-12-18T13:42:40.932Z</lastmod>
   </url>
   <url>
     <loc>https://Dazcam.github.io/eQTL_study_2025/pipelines/01-parse.html</loc>
-    <lastmod>2026-12-18T13:30:34.625Z</lastmod>
+    <lastmod>2026-12-18T13:42:40.931Z</lastmod>
   </url>
   <url>
     <loc>https://Dazcam.github.io/eQTL_study_2025/index.html</loc>
-    <lastmod>2026-12-18T13:30:34.625Z</lastmod>
+    <lastmod>2026-12-18T13:42:40.931Z</lastmod>
   </url>
   <url>
     <loc>https://Dazcam.github.io/eQTL_study_2025/pipelines/02-scanpy.html</loc>
-    <lastmod>2026-12-18T13:30:34.626Z</lastmod>
+    <lastmod>2026-12-18T13:42:40.932Z</lastmod>
   </url>
   <url>
     <loc>https://Dazcam.github.io/eQTL_study_2025/pipelines/04-genotypes-post.html</loc>
-    <lastmod>2026-12-18T13:30:34.626Z</lastmod>
+    <lastmod>2026-12-18T13:42:40.932Z</lastmod>
   </url>
   <url>
     <loc>https://Dazcam.github.io/eQTL_study_2025/pipelines/06-pseudotime.html</loc>
-    <lastmod>2026-12-18T13:30:34.626Z</lastmod>
+    <lastmod>2026-12-18T13:42:40.932Z</lastmod>
   </url>
   <url>
     <loc>https://Dazcam.github.io/eQTL_study_2025/pipelines/08-replication-bulk.html</loc>
-    <lastmod>2026-12-18T13:30:34.626Z</lastmod>
+    <lastmod>2026-12-18T13:42:40.932Z</lastmod>
   </url>
   <url>
     <loc>https://Dazcam.github.io/eQTL_study_2025/pipelines/10-susie.html</loc>
-    <lastmod>2026-12-18T13:30:34.626Z</lastmod>
+    <lastmod>2026-12-18T13:42:40.932Z</lastmod>
   </url>
   <url>
     <loc>https://Dazcam.github.io/eQTL_study_2025/pipelines/12-smr.html</loc>
-    <lastmod>2026-12-18T13:30:34.626Z</lastmod>
+    <lastmod>2026-12-18T13:42:40.932Z</lastmod>
   </url>
   <url>
     <loc>https://Dazcam.github.io/eQTL_study_2025/pipelines/14-ctwas.html</loc>
-    <lastmod>2026-12-18T13:30:34.626Z</lastmod>
+    <lastmod>2026-12-18T13:42:40.932Z</lastmod>
   </url>
   <url>
     <loc>https://Dazcam.github.io/eQTL_study_2025/pipelines/16-tables.html</loc>
-    <lastmod>2026-12-18T13:30:34.626Z</lastmod>
+    <lastmod>2026-12-18T13:42:40.932Z</lastmod>
   </url>
   <url>
     <loc>https://Dazcam.github.io/eQTL_study_2025/pipelines/18-data-sharing.html</loc>
-    <lastmod>2026-12-18T13:30:34.626Z</lastmod>
+    <lastmod>2026-12-18T13:42:40.932Z</lastmod>
   </url>
 </urlset>
