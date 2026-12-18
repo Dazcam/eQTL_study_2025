@@ -2,6 +2,82 @@
 title: "08 · Replication (bulk)"
 ---
 
-::: {.callout-note}
-Documentation for this pipeline is being written.
-:::
+### Overview
+
+eGenes from all 23 cell types were compared with bulk prenatal brain eQTL from [O'Brien et al. 2018](https://doi.org/10.1186/s13059-018-1567-1), at gene and transcript level. Overlap was tested for enrichment, and lead eSNPs were checked for transcript-level (isoform-specific) effects in the bulk data.
+
+---
+
+### Workflow Logic
+
+```{mermaid}
+graph TD
+    classDef snazzy fill:#f1f1f1,stroke:#333,stroke-width:2px,color:#000;
+    classDef out fill:#e1f5fe,stroke:#01579b,color:#000;
+
+    A[Permutation eQTL · pipelines 05 and 06] --> B(extract_unique_egenes)
+    O[O'Brien tables and eQTL, GTF · pipeline 00]
+    B --> C(overlap_obrien)
+    O --> C
+    B --> D(isoform_eqtl_comparison)
+    O --> D
+    O --> E(bulk_tested_genes)
+    A --> F(bulk_enrichment)
+    B --> F
+    E --> F
+    O --> F
+    C --> G(repl_bulk_report)
+    D --> G
+    F --> G
+
+    class A,B,C,D,E,F,O snazzy
+    class G out
+```
+
+1. `extract_unique_egenes`: eGenes (q < 0.05) and their lead eSNPs were collected for all 23 cell types.
+2. `overlap_obrien`: Each eGene was flagged for overlap with O'Brien gene-level eGenes (Table S2) and with genes that have at least one significant transcript (Table S3).
+3. `isoform_eqtl_comparison`: For each eGene and lead eSNP, the O'Brien transcript-level results at the same SNP were classified as not in bulk, none significant, all significant or isoform-specific (p < 0.05).
+4. `bulk_tested_genes`: Genes tested in the O'Brien data were listed at gene and transcript level, as the background for step 5.
+5. `bulk_enrichment`: For each cell type and level, enrichment of eGenes among bulk hits was tested with a two-sided Fisher's exact test over genes tested in both datasets, with BH correction across cell types.
+6. `repl_bulk_report`: An HTML report of results, settings and benchmarks was rendered.
+
+---
+
+### Key Settings
+
+```yaml
+eqtl_fdr: 0.05
+replication_bulk:
+  isoform_eqtl:
+    nominal_threshold: 0.05   # p value for a significant bulk transcript
+```
+
+---
+
+### Technical Requirements
+
+| Category | Detail |
+| :--- | :--- |
+| **Software** | R, Python (pandas) |
+| **Conda env** | `eqtl_study` (isoform_eqtl_comparison) |
+| **Container** | `r_eqtl.sif` (other R rules, report) |
+| **Input** | Permutation eQTL (pipelines 05 and 06); O'Brien supplementary tables, gene- and transcript-level eQTL, and GTF (pipeline 00) |
+| **Output** | eGenes per cell type; overlap, isoform and enrichment tables; HTML report. Used by pipelines 16 and 17 |
+
+---
+
+### Resource Profile
+
+| Rule | Threads | RAM | Walltime |
+| :--- | :---: | :---: | :---: |
+| `isoform_eqtl_comparison` | 8 | 48 GB | 3h |
+| `bulk_tested_genes` | 1 | 8 GB | 2h |
+| Other rules | 1 | 5 GB | 2h |
+
+---
+
+### Run Composition
+
+| Phase | Jobs | Dimensions |
+| :--- | :---: | :--- |
+| All rules | 1 each | Single jobs across all 23 cell types |

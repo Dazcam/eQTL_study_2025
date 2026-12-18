@@ -4,7 +4,7 @@ title: "07 · Replication (single-cell)"
 
 ### Overview
 
-eQTL were compared between the atlas cell types, with adult brain single-nucleus eQTL from Jang et al. 2026 (SingleBrain), and with prenatal snATAC-seq peaks from Ziffra et al. 2021. Replication was measured with π₁ and with the direction and size of effects; peak overlap was tested against a block-bootstrap null.
+eQTL were compared between the atlas cell types, with adult brain single-nucleus eQTL from [Jang et al. 2026](https://www.nature.com/articles/s41588-026-02541-x) (SingleBrain; [Zenodo v2](https://doi.org/10.5281/zenodo.14908182)), and with prenatal snATAC-seq peaks from [Ziffra et al. 2021](https://doi.org/10.1038/s41586-021-03209-8). Replication was measured with π₁ and with the direction and size of effects; peak overlap was tested against a block-bootstrap null.
 
 ---
 
