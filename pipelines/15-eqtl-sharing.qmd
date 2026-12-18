@@ -2,6 +2,104 @@
 title: "15 · eQTL sharing"
 ---
 
-::: {.callout-note}
-Documentation for this pipeline is being written.
-:::
+### Overview
+
+Lead eQTL from the 19 cell types (pseudotime bins excluded) were classified as shared with, or specific to, the fetal brain by comparison with adult brain eQTL from [Jang et al. 2026](https://www.nature.com/articles/s41588-026-02541-x). Fetal-specific eQTL were tested for heterogeneity with adult effects and, with shared eQTL, for overlap with adult cortical open chromatin from [Li et al. 2023](https://doi.org/10.1126/science.adf7044). Effect sizes were also compared across fetal cell types and with adult cell types.
+
+---
+
+### Workflow Logic
+
+```{mermaid}
+graph TD
+    classDef snazzy fill:#f1f1f1,stroke:#333,stroke-width:2px,color:#000;
+    classDef out fill:#e1f5fe,stroke:#01579b,color:#000;
+
+    IN[eQTL, genotypes, Jang SingleBrain, Li 2023 · pipelines 00 and 04–06] --> B(extract_eqtl_universe)
+    IN --> C(classify_eqtl_specificity)
+    IN --> M(eqtl_effect_replication)
+    B --> C
+    C --> D(heterogeneity_test)
+    B --> E(prep_ld_clump_input)
+    E --> F(run_ld_clump)
+    F --> H(parse_ld_clump)
+    H --> I(ocr_enrich)
+    D --> I
+    H --> K(glm_enrich)
+    B --> L(eqtl_effect_sizes)
+    I --> N(eqtl_sharing_report)
+    K --> N
+    L --> N
+    M --> N
+
+    class IN,B,C,D,E,F,H,I,K,L,M snazzy
+    class N out
+```
+
+1. `extract_eqtl_universe`: The lead eSNP of every eGene (q < 0.05) was collected for each L1 and L2 cell type and matched to a Jang L1 cell type through its L1 parent (none for NPC).
+2. `classify_eqtl_specificity`: Each eGene–eSNP pair was classed as testable if the gene was expressed and the SNP tested in any Jang cell type, and as shared if its Jang P passed a Bonferroni threshold (0.05 / Jang cell types / testable pairs) in any Jang cell type; otherwise fetal-specific.
+3. `heterogeneity_test`: Fetal-specific pairs were compared with each Jang cell type by Cochran's Q, after allele alignment (A/T and C/G pairs dropped) and rescaling fetal effects to the Jang scale (per allele per SD of expression). Pairs were called heterogeneous at BH FDR < 0.05 in all adult comparisons.
+4. `prep_ld_clump_input`, `run_ld_clump`, `parse_ld_clump`: eSNPs of genes with more than one eSNP were clumped (PLINK, 1 Mb, r² 0.1) to give an LD-independent SNP set.
+5. `ocr_enrich`: Fetal-specific, shared, heterogeneous and not-expressed SNP sets were tested for overlap with Li et al. 2023 adult cortical cCREs against a block-bootstrap null (1,000 iterations, 500 kb blocks).
+6. `glm_enrich`: Overlap rates of fetal-specific and shared SNPs were compared by logistic regression.
+7. `eqtl_effect_sizes`: Effect sizes of each pair were collected across fetal and Jang cell types, and subcluster- and supercluster-specific eGenes were identified.
+8. `eqtl_effect_replication`: Effect sizes of each cell type's lead pairs were correlated with the same pairs in every other fetal cell type and in each Jang L1 cell type, with fetal effects on the Jang scale for the adult comparisons.
+9. `eqtl_sharing_report`: An HTML report of results, settings and benchmarks was rendered.
+
+---
+
+### Key Settings
+
+```yaml
+eqtl_fdr: 0.05
+eqtl_sharing:
+  extract_universe:
+    jang_label_match:
+      Glu-UL: Ext
+      Glu-DL: Ext
+      GABA: IN
+      NPC: null
+      MG: MG
+      OPC: OPC
+      Endo-Peri: End
+  heterogeneity_test:
+    fdr_thresh: 0.05
+  run_ld_clump:
+    clump_kb: 1000
+    clump_r2: 0.1
+  ocr_enrich:
+    seed: 1234
+```
+
+---
+
+### Technical Requirements
+
+| Category | Detail |
+| :--- | :--- |
+| **Software** | R, PLINK |
+| **Container** | `r_eqtl.sif` (all R rules) |
+| **Env modules** | PLINK (run_ld_clump) |
+| **Input** | Genotypes (pipeline 04); permutation and nominal eQTL, expression BED (pipelines 05 and 06); Jang SingleBrain v2 and Li et al. 2023 cCREs (pipeline 00) |
+| **Output** | Specificity, heterogeneity, enrichment and effect-size tables; HTML report. Used by pipelines 16 and 17 |
+
+---
+
+### Resource Profile
+
+| Rule | Threads | RAM | Walltime |
+| :--- | :---: | :---: | :---: |
+| `classify_eqtl_specificity` | 4 | 80 GB | 3h |
+| `eqtl_effect_replication` | 4 | 40 GB | 2h |
+| `eqtl_effect_sizes` | 4 | 32 GB | 1h |
+| `ocr_enrich` | 4 | 16 GB | 2h |
+| `heterogeneity_test`, `glm_enrich`, `eqtl_sharing_report` | 1–2 | 8 GB | 0.33h |
+| Other rules | 1 | 5 GB | 0.25–2h |
+
+---
+
+### Run Composition
+
+| Phase | Jobs | Dimensions |
+| :--- | :---: | :--- |
+| All rules | 1 each | Single jobs across the 19 cell types |
