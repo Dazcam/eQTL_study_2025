@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>13 · TWAS Weights (FUSION) – sc-eQTL Atlas</title>
+<title>13 · TWAS weights – sc-eQTL Atlas</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -84,9 +84,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-30e6299cfc54c99e6d12455ecc93afb7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-8c24f96b16660757a0195e9270813bd3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-02053a44406de4deca8109e19b44f633.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-8c24f96b16660757a0195e9270813bd3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-6ee43d4521fcb6283fbc19c8b9443b3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-cff12cb568cd9310c51e101745945441.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-6ee43d4521fcb6283fbc19c8b9443b3c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -429,7 +429,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/09-prep-gwas.html">GWAS integration</a></li><li class="breadcrumb-item"><a href="../pipelines/13-twas-weights.html">13 · TWAS Weights (FUSION)</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/09-prep-gwas.html">GWAS integration</a></li><li class="breadcrumb-item"><a href="../pipelines/13-twas-weights.html">13 · TWAS weights</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -588,13 +588,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../pipelines/13-twas-weights.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">13 · TWAS Weights (FUSION)</span></a>
+ <span class="menu-text">13 · TWAS weights</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../pipelines/14-ctwas.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">14 · Causal TWAS (cTWAS)</span></a>
+ <span class="menu-text">14 · cTWAS</span></a>
   </div>
 </li>
       </ul>
@@ -637,8 +637,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul>
   <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
   <li><a href="#workflow-logic" id="toc-workflow-logic" class="nav-link" data-scroll-target="#workflow-logic">Workflow Logic</a></li>
+  <li><a href="#key-settings" id="toc-key-settings" class="nav-link" data-scroll-target="#key-settings">Key Settings</a></li>
   <li><a href="#technical-requirements" id="toc-technical-requirements" class="nav-link" data-scroll-target="#technical-requirements">Technical Requirements</a></li>
   <li><a href="#resource-profile" id="toc-resource-profile" class="nav-link" data-scroll-target="#resource-profile">Resource Profile</a></li>
+  <li><a href="#run-composition" id="toc-run-composition" class="nav-link" data-scroll-target="#run-composition">Run Composition</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/Dazcam/eQTL_study_2025/edit/main/pipelines/13-twas-weights.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Dazcam/eQTL_study_2025/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -646,9 +648,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <main class="content" id="quarto-document-content" tabindex="-1">
 
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/09-prep-gwas.html">GWAS integration</a></li><li class="breadcrumb-item"><a href="../pipelines/13-twas-weights.html">13 · TWAS Weights (FUSION)</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/09-prep-gwas.html">GWAS integration</a></li><li class="breadcrumb-item"><a href="../pipelines/13-twas-weights.html">13 · TWAS weights</a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title">13 · TWAS Weights (FUSION)</h1>
+<h1 class="title">13 · TWAS weights</h1>
 </div>
 
 
@@ -667,7 +669,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="overview" class="level3">
 <h3 class="anchored" data-anchor-id="overview">Overview</h3>
-<p>This pipeline computes gene expression prediction models (TWAS weights) for all expressed genes across each cell type using the <a href="http://gusevlab.org/projects/fusion/">FUSION</a> framework. These weights encode the heritable component of gene expression and are used as input to cTWAS (pipeline 12). Weight models are trained using LASSO, elastic net, and top-1 SNP methods with GEMMA cross-validation.</p>
+<p><a href="http://gusevlab.org/projects/fusion/">FUSION</a> expression weights were computed for every gene in each of the 23 cell types, using cis SNPs within 500 kb of the TSS. The weights were used by cTWAS (pipeline 14).</p>
 <hr>
 </section>
 <section id="workflow-logic" class="level3">
@@ -682,20 +684,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     classDef snazzy fill:#f1f1f1,stroke:#333,stroke-width:2px,color:#000;
     classDef out fill:#e1f5fe,stroke:#01579b,color:#000;
 
-    A[Pseudobulk BED quantile] --&gt; B(prep_exp_data)
-    C[Final VCF] --&gt; D(convert_vcf)
-    E[1000G hg38 BIM files] --&gt; F(get_ldref_snplist)
-    G[TensorQTL covariates] --&gt; H(prepare_covar)
-    B --&gt; I(compute_weights)
-    D --&gt; I
-    F --&gt; I
-    H --&gt; I
-    J(get_gemma) --&gt; I
-    I --&gt; K(make_pos_file)
-    K --&gt; L(twas_weights_report)
+    A[Expression BED, covariates · pipeline 05] --&gt; B(prep_exp_data)
+    A --&gt; C(prepare_covar)
+    D[Final VCF · pipeline 04] --&gt; E(convert_vcf)
+    F[Donor frequencies, 1000G · pipeline 12] --&gt; G(make_snplist)
+    B --&gt; H(compute_weights)
+    C --&gt; H
+    E --&gt; H
+    G --&gt; H
+    H --&gt; I(make_pos_file)
+    I --&gt; J(twas_weights_report)
 
-    class A,B,C,D,E,F,G,H,I,J,K snazzy
-    class L out
+    class A,B,C,D,E,F,G,H,I snazzy
+    class J out
 </pre>
 </div>
 <p></p></figure><p></p>
@@ -703,51 +704,28 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <ol type="1">
-<li><code>get_gemma</code>: Downloads the GEMMA v0.98.5 binary (required by FUSION for heritability estimation via mixed model).</li>
-<li><code>prep_exp_data</code>: Converts the quantile-normalised pseudobulk expression matrix into PLINK-compatible format and generates a gene coordinate file (chr, start, end, gene_id).</li>
-<li><code>convert_vcf</code>: Converts the final filtered VCF to PLINK2 BED format.</li>
-<li><code>get_ldref_snplist</code>: Extracts all SNP IDs present across the 1000G hg38 BIM files to define the LD reference SNP universe for cis-window extraction.</li>
-<li><code>prepare_covar</code>: Reformats TensorQTL covariate files (genotype PC 4, expression PC 40, quantile normalisation) for FUSION input.</li>
-<li><code>compute_weights</code>: The core rule — iterates over all expressed genes in a cell type, extracts cis-window genotypes (±500 kb from TSS), and runs <code>FUSION.compute_weights.R</code> for each gene. Models tested: <code>top1</code>, <code>lasso</code>, <code>enet</code>. Empty weight files (genes skipped due to insufficient cis-SNPs or heritability) are created as zero-byte stubs to satisfy Snakemake tracking.</li>
-<li><code>make_pos_file</code>: Scans the weights directory for successfully computed <code>.wgt.RDat</code> files and generates a FUSION <code>.pos</code> index file listing each gene and its weight file path.</li>
-<li><code>twas_weights_report</code>: Renders an HTML report summarising weight computation success rates and model performance across cell types.</li>
+<li><code>prep_exp_data</code>: Expression was converted to PLINK phenotype format, and a TSS coordinate was written for each gene.</li>
+<li><code>prepare_covar</code>: Covariates (genotype and expression PCs, as used for tensorQTL) were converted to PLINK covariate format.</li>
+<li><code>convert_vcf</code>: Autosomal genotypes were converted to PLINK binary format.</li>
+<li><code>make_snplist</code>: SNPs were checked against 1000G as in pipeline 12. Duplicated rsIDs, SNPs absent from 1000G or with different alleles, A/T and C/G SNPs with MAF ≥ 0.4, and SNPs whose donor frequency differed from 1000G by &gt; 0.2 were dropped.</li>
+<li><code>compute_weights</code>: For each gene, cis SNPs (TSS ± 500 kb) passing step 4 were extracted, and FUSION weights were fitted with top1, lasso and elastic net models, 5-fold cross-validation, and a heritability p-value threshold of 0.01.</li>
+<li><code>make_pos_file</code>: A FUSION <code>.pos</code> file listing the genes with weights was written for each cell type.</li>
+<li><code>twas_weights_report</code>: An HTML report of results, settings and benchmarks was rendered.</li>
 </ol>
 <hr>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Note
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p><strong>Gene-level batching inside a single rule</strong></p>
-<p>Rather than one Snakemake job per gene (which would require thousands of jobs), <code>compute_weights</code> loops over all genes in a single SLURM job per cell type, processing them sequentially in a shell <code>while</code> loop reading from the coordinate file. Intermediate per-gene cis-genotype files are removed after each gene to manage scratch disk usage.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="bu">read</span> <span class="va">CHR</span> <span class="va">START</span> <span class="va">END</span> <span class="va">GENE</span><span class="kw">;</span> <span class="cf">do</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Extract cis SNPs with plink2</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Run FUSION.compute_weights.R</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Touch stub if weight file absent</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rm</span> <span class="at">-rf</span> <span class="va">$WORKDIR</span>   <span class="co"># Clean up immediately</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span> <span class="op">&lt;</span> <span class="op">&lt;(</span><span class="fu">tail</span> <span class="at">-n</span> +2 <span class="va">$COORD</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</div>
-<hr>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Note
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p><strong>Stub file handling</strong></p>
-<p>FUSION skips genes with low cis-SNP heritability (h² p-value &gt; 0.01). For these genes, an empty <code>.wgt.RDat</code> stub is created so Snakemake considers the gene processed. The downstream <code>copy_fusion_weights</code> rule in pipeline 12 filters out zero-byte stubs before passing weights to cTWAS.</p>
-</div>
-</div>
+</section>
+<section id="key-settings" class="level3">
+<h3 class="anchored" data-anchor-id="key-settings">Key Settings</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">window</span><span class="kw">:</span><span class="at"> </span><span class="dv">500000</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">twas_weights</span><span class="kw">:</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">prep_exp_data</span><span class="kw">:</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">coord_mode</span><span class="kw">:</span><span class="at"> tss</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">compute_weights</span><span class="kw">:</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">hsq_p</span><span class="kw">:</span><span class="at"> </span><span class="fl">0.01</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">crossval</span><span class="kw">:</span><span class="at"> </span><span class="dv">5</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">models</span><span class="kw">:</span><span class="at"> top1,lasso,enet</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">ambig_maf_max</span><span class="kw">:</span><span class="at"> </span><span class="fl">0.4</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">max_frq_diff</span><span class="kw">:</span><span class="at"> </span><span class="fl">0.2</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <hr>
 </section>
 <section id="technical-requirements" class="level3">
@@ -766,23 +744,23 @@ Note
 <tbody>
 <tr class="odd">
 <td style="text-align: left;"><strong>Software</strong></td>
-<td style="text-align: left;">FUSION <code>FUSION.compute_weights.R</code>; GEMMA v0.98.5; GCTA</td>
+<td style="text-align: left;">FUSION, GCTA, PLINK 1.9 and 2</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong>Container</strong></td>
-<td style="text-align: left;"><code>twas.sif</code> (compute_weights); <code>r_eqtl.sif</code> (prepare_covar); <code>seurat5f.sif</code> (prep_exp_data)</td>
+<td style="text-align: left;"><code>twas.sif</code> (compute_weights); <code>r_eqtl.sif</code> (input prep, SNP list, report)</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><strong>Env modules</strong></td>
-<td style="text-align: left;"><code>plink/2.0</code> (convert_vcf, get_ldref_snplist)</td>
+<td style="text-align: left;">PLINK (convert_vcf)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong>Input</strong></td>
-<td style="text-align: left;">Pseudobulk BED (02-scanpy); final VCF (04-geno-post); TensorQTL covariates (05-tensorqtl)</td>
+<td style="text-align: left;">Final VCF (pipeline 04); expression BED and covariates (pipeline 05); donor allele frequencies and merged 1000G <code>.frq</code> (pipeline 12); FUSION and GCTA (pipeline 00)</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><strong>Output</strong></td>
-<td style="text-align: left;">Per-gene <code>.wgt.RDat</code> files; per-cell-type <code>.pos</code> index; HTML report</td>
+<td style="text-align: left;"><code>.wgt.RDat</code> weights and a <code>.pos</code> file per cell type; HTML report. Used by pipeline 14</td>
 </tr>
 </tbody>
 </table>
@@ -791,57 +769,62 @@ Note
 <section id="resource-profile" class="level3">
 <h3 class="anchored" data-anchor-id="resource-profile">Resource Profile</h3>
 <table class="caption-top table">
-<colgroup>
-<col style="width: 17%">
-<col style="width: 21%">
-<col style="width: 21%">
-<col style="width: 21%">
-<col style="width: 17%">
-</colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Rule</th>
 <th style="text-align: center;">Threads</th>
 <th style="text-align: center;">RAM</th>
 <th style="text-align: center;">Walltime</th>
-<th style="text-align: left;">Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;"><code>prep_exp_data</code></td>
-<td style="text-align: center;">1</td>
-<td style="text-align: center;">5 GB</td>
-<td style="text-align: center;">1h</td>
-<td style="text-align: left;">Per cell type</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><code>convert_vcf</code></td>
-<td style="text-align: center;">1</td>
-<td style="text-align: center;">5 GB</td>
-<td style="text-align: center;">1h</td>
-<td style="text-align: left;">Once</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><code>prepare_covar</code></td>
-<td style="text-align: center;">1</td>
-<td style="text-align: center;">5 GB</td>
-<td style="text-align: center;">1h</td>
-<td style="text-align: left;">Per cell type</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;"><code>compute_weights</code></td>
+<td style="text-align: center;">16</td>
+<td style="text-align: center;">32 GB</td>
+<td style="text-align: center;">24h</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>make_snplist</code></td>
 <td style="text-align: center;">1</td>
-<td style="text-align: center;">50 GB</td>
-<td style="text-align: center;">variable</td>
-<td style="text-align: left;">Per cell type; hours–days depending on gene count</td>
+<td style="text-align: center;">30 GB</td>
+<td style="text-align: center;">2h</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><code>make_pos_file</code></td>
+<td style="text-align: left;">Other rules</td>
 <td style="text-align: center;">1</td>
 <td style="text-align: center;">5 GB</td>
-<td style="text-align: center;">30 min</td>
-<td style="text-align: left;">Per cell type</td>
+<td style="text-align: center;">2h</td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+<section id="run-composition" class="level3">
+<h3 class="anchored" data-anchor-id="run-composition">Run Composition</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 30%">
+<col style="width: 38%">
+<col style="width: 30%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Phase</th>
+<th style="text-align: center;">Jobs</th>
+<th style="text-align: left;">Dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>prep_exp_data</code>, <code>prepare_covar</code>, <code>compute_weights</code>, <code>make_pos_file</code></td>
+<td style="text-align: center;">23 each</td>
+<td style="text-align: left;">23 cell types</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>convert_vcf</code>, <code>make_snplist</code></td>
+<td style="text-align: center;">1 each</td>
+<td style="text-align: left;">All donors</td>
 </tr>
 </tbody>
 </table>
@@ -1381,8 +1364,8 @@ Note
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="../pipelines/14-ctwas.html" class="pagination-link" aria-label="14 · Causal TWAS (cTWAS)">
-        <span class="nav-page-text">14 · Causal TWAS (cTWAS)</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="../pipelines/14-ctwas.html" class="pagination-link" aria-label="14 · cTWAS">
+        <span class="nav-page-text">14 · cTWAS</span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>
