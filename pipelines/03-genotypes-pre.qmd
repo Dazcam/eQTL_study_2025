@@ -1,16 +1,14 @@
 ---
-title: "03 · Genotype QC pre-imputation"
+title: "03 · Genotypes pre-imputation"
 ---
 
 ### Overview
 
-This pipeline prepares raw SNP array genotyping data (PLINK PED/MAP format, hg19) for submission to the TOPMed Imputation Server. It covers format conversion, sample-level QC (sex assignment, heterozygosity check, duplicate removal), SNP-level QC (strand ambiguity, MAF filtering), ancestry inference using 1000 Genomes Project reference data, coordinate liftover to hg38, and chromosome-split VCF output ready for imputation upload.
+SNP array genotypes (PLINK PED/MAP, hg19) were quality controlled with [GenotypeQCtoHRC](https://github.com/CardiffMRCPathfinder/GenotypeQCtoHRC), aligned to the TOPMed reference, lifted over to hg38 and split by chromosome for upload to the TOPMed Imputation Server.
 
 ---
 
-### Workflow Architecture
-
-[GenotypeQCtoHRC](https://github.com/CardiffMRCPathfinder/GenotypeQCtoHRC) R suite.
+### Workflow Logic
 
 ```{mermaid}
 graph TD
@@ -21,40 +19,40 @@ graph TD
     B --> C(add_sex_to_fam)
     C --> D(rm_dup_sample)
     D --> E(check_het)
-    D --> F(make_kgp3_pgen)
+    R[GenotypeQCtoHRC · pipeline 00] --> F(make_kgp3_pgen)
     F --> G(genotype_qc2hrc)
     D --> G
+    R --> G
     G --> H(cat_genotypes)
     H --> I(rm_maf_ambig)
     I --> J(rm_rare_snps)
     J --> K(split_chrs)
     K --> L(gather_stats)
-    L --> M(geno_pre_report)
-    K --> N[(Per-chr VCFs for TOPMED)]
+    E --> M(geno_pre_report)
+    L --> M
+    K --> N[(Per-chromosome VCFs for TOPMed)]
 
-    class A,B,C,D,E,F,G,H,I,J,K,L,M snazzy
+    class A,B,C,D,E,F,G,H,I,J,K,L,M,R snazzy
     class N out
 ```
 
-1. `convert_raw`: Converts PED/MAP to PLINK binary format (BED/BIM/FAM) and generates allele frequency report.
-2. `add_sex_to_fam`: Standardises FAM file and updates sex annotations from a phenotype sheet.
-3. `rm_dup_sample`: Removes a known duplicate sample (ID 14493) identified during QC.
-4. `check_het`: Computes autosomal heterozygosity on LD-pruned SNPs for outlier detection.
-5. `make_kgp3_pgen`: Prepares the 1000 Genomes Project Phase 3 reference panel in PLINK2 PGEN format for ancestry inference.
-6. `genotype_qc2hrc`: Runs the [GenotypeQCtoHRC](https://github.com/CardiffMRCPathfinder/GenotypeQCtoHRC) R pipeline (Singularity container). Performs comprehensive sample and SNP QC, ancestry inference, strand alignment to TOPMed reference, and liftover from hg19 → hg38. Outputs per-chromosome VCFs.
-7. `cat_genotypes`: Concatenates the 22 per-chromosome VCFs from GenotypeQCtoHRC into a single genome-wide VCF.
-8. `rm_maf_ambig`: Removes strand-ambiguous SNPs (A/T or C/G) with MAF > 0.4, where strand cannot be reliably resolved.
-9. `rm_rare_snps`: Removes SNPs with MAF < 0.01.
-10. `split_chrs`: Converts to VCF and splits by chromosome (chr1–22) for TOPMED upload.
-11. `gather_stats`: Counts SNPs per chromosome at the GenotypeQCtoHRC and final stages for QC reporting.
-12. `geno_pre_report`: Renders an RMarkdown HTML QC report summarising all filtering steps.
-
----
+1. `convert_raw`: PED/MAP files were converted to PLINK binary format.
+2. `add_sex_to_fam`: Family and individual IDs were standardised and sex was added from the sample sheet.
+3. `rm_dup_sample`: A duplicate sample was removed.
+4. `check_het`: Autosomal heterozygosity was calculated on LD-pruned SNPs.
+5. `make_kgp3_pgen`: The 1000 Genomes Phase 3 reference was restricted to the array SNPs for ancestry inference.
+6. `genotype_qc2hrc`: GenotypeQCtoHRC ran sample and SNP QC (including sex check, relatedness and ancestry inference), aligned alleles to the TOPMed reference and lifted positions from hg19 to hg38, writing one VCF per chromosome.
+7. `cat_genotypes`: The per-chromosome VCFs were concatenated.
+8. `rm_maf_ambig`: Strand-ambiguous (A/T, C/G) SNPs with MAF > 0.4 were removed.
+9. `rm_rare_snps`: SNPs with MAF < 0.01 were removed.
+10. `split_chrs`: Genotypes were written as one bgzipped VCF per chromosome (1–22) for TOPMed upload.
+11. `gather_stats`: SNP counts per chromosome were recorded after GenotypeQCtoHRC and after the final filters.
+12. `geno_pre_report`: An HTML report of results, settings and benchmarks was rendered.
 
 ::: {.callout-note}
 **GenotypeQCtoHRC working directory**
 
-The `GenotypeQCtoHRC` package uses `R targets` internally and generates all outputs relative to its own repository root. The `genotype_qc2hrc` rule therefore `cd`s into the local clone before calling `GenotypeQCtoHRC.R`:
+GenotypeQCtoHRC writes its outputs relative to its own folder, so `genotype_qc2hrc` runs from the copy that pipeline 00 cloned into `results/03GENOTYPES-PRE/GenotypeQCtoHRC/`:
 
 ```bash
 (cd {params.workdir} && Rscript GenotypeQCtoHRC.R \
@@ -64,8 +62,22 @@ The `GenotypeQCtoHRC` package uses `R targets` internally and generates all outp
   --clean TRUE)
 ```
 
-Clone the GenotypeQCtoHRC repository into `results/03GENOTYPES-PRE/GenotypeQCtoHRC/` before running this pipeline. See the [GenotypeQCtoHRC documentation](https://github.com/CardiffMRCPathfinder/GenotypeQCtoHRC) for required reference files.
+GenotypeQCtoHRC also needs a set of reference files, including 1000 Genomes Phase 3, in specific folders; see the [GenotypeQCtoHRC repository](https://github.com/CardiffMRCPathfinder/GenotypeQCtoHRC) for its reference requirements.
 :::
+
+---
+
+### Key Settings
+
+```yaml
+geno_pre_impute:
+  add_sex_to_fam:
+    sexfile: ../resources/sheets/samples_sex_plink.tsv
+  rm_dup_sample:
+    remove_file: ../config/rm_dup_sample.txt
+```
+
+The heterozygosity pruning (`--indep-pairwise 50 5 0.2`), ambiguous SNP (MAF > 0.4) and rare SNP (MAF < 0.01) thresholds are set in the rules.
 
 ---
 
@@ -73,20 +85,26 @@ Clone the GenotypeQCtoHRC repository into `results/03GENOTYPES-PRE/GenotypeQCtoH
 
 | Category | Detail |
 | :--- | :--- |
-| **Primary tools** | PLINK 1.9, PLINK 2.0, BCFtools 1.16 |
-| **Container** | `genotype-qc2hrc_latest.sif`, `seurat5f.sif` (R; for report) |
-| **Env modules** | `plink/1.9`, `plink/2.0`, `bcftools/1.16.0` |
-| **Input** | Raw PED/MAP genotype files (hg19) |
-| **Output** | Per-chromosome hg38 VCFs ready for TOPMed imputation |
+| **Software** | GenotypeQCtoHRC, PLINK 1.9 and 2, BCFtools |
+| **Container** | `genotype-qc2hrc.sif` (genotype_qc2hrc); `r_eqtl.sif` (report) |
+| **Env modules** | PLINK, BCFtools |
+| **Input** | Raw PED/MAP genotypes (hg19); sample sex sheet; GenotypeQCtoHRC (pipeline 00) and its 1000 Genomes Phase 3 reference files |
+| **Output** | Per-chromosome hg38 VCFs for TOPMed imputation; sex check used by pipeline 02; HTML report |
 
 ---
 
 ### Resource Profile
 
-| Rule | Threads | RAM | Walltime | Notes |
-| :--- | :---: | :---: | :---: | :--- |
-| Most rules | 1 | 50 GB | 1h | Minimal requirements |
-| `genotype_qc2hrc` | 10 | 100 GB | 5h | Full ancestry QC + liftover |
+| Rule | Threads | RAM | Walltime |
+| :--- | :---: | :---: | :---: |
+| `genotype_qc2hrc` | 10 | 100 GB | 5h |
+| `convert_raw`, `make_kgp3_pgen` | 1 | 50 GB | 1h |
+| Other rules | 1 | 5 GB | 2h |
 
 ---
 
+### Run Composition
+
+| Phase | Jobs | Dimensions |
+| :--- | :---: | :--- |
+| All rules | 1 each | All samples; `split_chrs` writes 22 VCFs |
