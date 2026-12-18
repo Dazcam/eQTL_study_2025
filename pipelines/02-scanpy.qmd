@@ -1,14 +1,10 @@
 ---
-title: "02 · scRNAseq analysis"
----
-
+title: "02 · Scanpy"
 ---
 
 ### Overview
 
-This pipeline transitions raw per-plate DGE matrices (H5AD format) into biologically annotated cell clusters and pseudobulk expression
-matrices ready for eQTL mapping. Analysis is implemented in a series of Jupyter notebooks executed non-interactively by [Papermill]
-(https://papermill.readthedocs.io), with each rule producing a rendered HTML report alongside the notebook output.
+The three plate count matrices from pipeline 01 were quality controlled, merged, batch corrected, clustered and annotated in [Scanpy](https://scanpy.readthedocs.io). Pseudobulk counts were then made for each sample and cell type for eQTL mapping. Each step is executed in a Jupyter notebook run by [Papermill](https://papermill.readthedocs.io), and the notebook is saved as an HTML report.
 
 ---
 
@@ -19,45 +15,30 @@ graph TD
     classDef snazzy fill:#f1f1f1,stroke:#333,stroke-width:2px,color:#000;
     classDef out fill:#e1f5fe,stroke:#01579b,color:#000;
 
-    A[(Plate 1–3 H5AD)] --> B(scanpy_qc)
+    A[Plate count matrices · pipeline 01] --> B(scanpy_qc)
+    M[MitoCarta 3.0 · pipeline 00] --> B
     B --> C(scanpy_clustering)
-    C --> D(scanpy_subclustering)
-    C --> E(scanpy_annotation)
-    C --> F(scanpy_cell_label_and_pseudobulk)
+    S[Sample sheet; genotype sex check · pipeline 03] --> C
+    C --> D(scanpy_clustering2)
+    D --> E(scanpy_clustering3)
+    E --> F(scanpy_annotation)
+    E --> G(scanpy_pseudobulk)
+    E --> H(scanpy_subclustering)
+    E --> I(scanpy_lisi)
+    P[Genotyped samples · pipeline 04] --> G
+    P --> H
 
-    class A,B,C,D,E,F snazzy
+    class A,B,C,D,E,F,G,H,I,M,P,S snazzy
 ```
 
-1. `scanpy_qc`: Per-plate quality control — filters cells by mitochondrial read fraction, minimum gene count, and UMI count thresholds etc. Runs in parallel across the three plates.
-2. `scanpy_clustering`: Iterative dimensionality reduction and clustering across three sequential rounds. Each round performs PCA, UMAP, and Leiden graph clustering at increasing resolution, with manual inspection between rounds to remove low-quality cells / clusters.
-3. `scanpy_subclustering`: Generates fine-grained subclusters for the four most abundant level-1 populations (Glu-UL, Glu-DL, GABA, NPC), producing the 13 subtype labels used for eQTL mapping.
-4. `scanpy_annotation`: Cell-type labelling using canonical marker gene expression.
-5. `scanpy_cell_label_and_pseudobulk`: Transfers final cell labels, then sum-aggregates single-cell counts per donor per cell type to produce pseudobulk matrices for TensorQTL.
-
----
-
-::: {.callout-note}
-**Notebook execution pattern**
-
-Every rule uses [Papermill](https://papermill.readthedocs.io) to execute the notebook non-interactively, passing a `plate` parameter to parameterise the run. The executed notebook is then converted to HTML by `jupyter nbconvert` for QC review:
-
-```bash
-papermill {input.nb} {params.nb_out} -p plate {wildcards.plate}
-jupyter nbconvert --to html {params.nb_out} --output {params.html_out}
-```
-:::
-
----
-
-### Technical Requirements
-
-| Category | Detail |
-| :--- | :--- |
-| **Environment** | `eqtl_study` conda (Scanpy 1.10, Papermill, Jupyter) |
-| **Container** | — (conda only for this pipeline) |
-| **Key packages** | `scanpy`, `anndata`, `leidenalg`, `umap-learn`, `scrublet` |
-| **Input** | Per-plate H5AD from `01PARSE/combine_{plate}/all-sample/DGE_filtered/anndata.h5ad`) |
-| **Output** | Annotated AnnData object; per-cell-type pseudobulk BED files |
+1. `scanpy_qc`: For each plate, nuclei were filtered on genes and counts per nucleus, cells per gene and per sample, mitochondrial and ribosomal percentage, and Scrublet doublets (per sublibrary). MitoCarta genes and *MALAT1* were removed.
+2. `scanpy_clustering`: Plates were merged and genes kept if they had at least 10 reads in at least 100 samples. Sex was assigned to each sample from the metadata sheet, expression and genotypes, and samples that failed QC were removed. Data were normalised, then highly variable genes, PCA, Harmony, neighbours, Leiden and UMAP were run.
+3. `scanpy_clustering2`: Ambiguous clusters at Leiden resolution 1.0 were identified from marker genes and differential expression, and removed.
+4. `scanpy_clustering3`: The remaining nuclei were reclustered from raw counts with the same steps as `scanpy_clustering`.
+5. `scanpy_annotation`: The seven L1 cell types were assigned from the Harmony Leiden clusters at resolution 0.2 using marker genes, and nuclei per cell type were counted.
+6. `scanpy_pseudobulk`: Raw counts were summed per sample for each L1 cell type, for genotyped samples only.
+7. `scanpy_subclustering`: Glu-UL, Glu-DL, NPC and GABA were each reclustered (with Harmony) into three subclusters, and raw counts were summed per sample for each subcluster, for genotyped samples only.
+8. `scanpy_lisi`: Batch mixing (iLISI, before and after Harmony) and cell type separation (cLISI) were measured with LISI.
 
 ---
 
@@ -65,22 +46,59 @@ jupyter nbconvert --to html {params.nb_out} --output {params.html_out}
 
 | Level | Labels |
 | :--- | :--- |
-| **Level 1 (broad)** | Glu-UL, Glu-DL, NPC, GABA, Endo-Peri, OPC, MG |
-| **Level 2 (subtypes)** | Glu-UL-0/1/2, Glu-DL-0/1/2, GABA-0/1/2, NPC-0/1/2 |
+| **L1 (broad)** | Glu-UL, Glu-DL, NPC, GABA, Endo-Peri, OPC, MG |
+| **L2 (subclusters)** | Glu-UL-0/1/2, Glu-DL-0/1/2, NPC-0/1/2, GABA-0/1/2 |
 
-All 19 labels are propagated automatically through the downstream pipelines via the `cell_types` list in `config/config.yaml`.
+These 19 cell types, with the four pseudotime bins from pipeline 06, make up the 23 cell types in `cell_types` in `config/config.yaml`.
+
+---
+
+### Key Settings
+
+```yaml
+scanpy:
+  env: eqtl_study
+  lisi:
+    batch_col: sample
+    cell_type_col: cell_type
+    random_seed: 1234
+    perplexity: 30
+fetal_l1_types: [Glu-UL, Glu-DL, GABA, NPC, OPC, MG, Endo-Peri]
+```
+
+QC thresholds, clustering resolutions and cluster annotations are set in the notebooks.
+
+---
+
+### Technical Requirements
+
+| Category | Detail |
+| :--- | :--- |
+| **Software** | Scanpy, Harmony, Scrublet, Papermill, Jupyter |
+| **Conda env** | `eqtl_study` (all rules) |
+| **Input** | Plate count matrices (pipeline 01); MitoCarta 3.0 (pipeline 00); sample metadata sheet; genotype sex check (pipeline 03); genotyped sample list (pipeline 04) |
+| **Output** | Clustered and subclustered objects; pseudobulk counts per cell type; sample metadata; nuclei counts; LISI scores; HTML reports. Used by pipelines 05, 06, 08, 16 and 17 |
 
 ---
 
 ### Resource Profile
 
-| Rule | Threads | RAM | Walltime | Notes |
-| :--- | :---: | :---: | :---: | :--- |
-| `scanpy_qc` | 16 | 160 GB | 3h | Per-plate parallel execution |
-| `scanpy_clustering` | 16 | 380 GB | 3d | Full dataset; iterative |
-| `scanpy_subclustering` | 16 | 380 GB | 3d | Subsets of clustering output |
-| `scanpy_annotation` | 10 | 200 GB | 3d | Interactive-style notebook |
-| `scanpy_cell_label_and_pseudobulk` | 10 | 100 GB | 3d | Sum aggregation per donor/cell type |
+| Rule | Threads | RAM | Walltime |
+| :--- | :---: | :---: | :---: |
+| `scanpy_qc` | 16 | 160 GB | 3h |
+| `scanpy_clustering` | 16 | 380 GB | 10h |
+| `scanpy_clustering2` | 16 | 210 GB | 2h |
+| `scanpy_clustering3` | 16 | 380 GB | 1d |
+| `scanpy_annotation` | 10 | 200 GB | 1h |
+| `scanpy_pseudobulk` | 10 | 160 GB | 1h |
+| `scanpy_subclustering` | 8 | 220 GB | 5h |
+| `scanpy_lisi` | 10 | 200 GB | 2h |
 
 ---
 
+### Run Composition
+
+| Phase | Jobs | Dimensions |
+| :--- | :---: | :--- |
+| `scanpy_qc` | 3 | 3 plates |
+| All other rules | 1 each | Merged dataset |
