@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>04 · Genotype QC (Post-imputation) – sc-eQTL Atlas</title>
+<title>04 · Genotypes post-imputation – sc-eQTL Atlas</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -25,6 +25,41 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -394,7 +429,7 @@ ul.task-list li input[type="checkbox"] {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/03-genotypes-pre.html">Genotypes</a></li><li class="breadcrumb-item"><a href="../pipelines/04-genotypes-post.html">04 · Genotype QC (Post-imputation)</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/03-genotypes-pre.html">Genotypes</a></li><li class="breadcrumb-item"><a href="../pipelines/04-genotypes-post.html">04 · Genotypes post-imputation</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -469,7 +504,7 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../pipelines/04-genotypes-post.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">04 · Genotype QC (Post-imputation)</span></a>
+ <span class="menu-text">04 · Genotypes post-imputation</span></a>
   </div>
 </li>
       </ul>
@@ -602,9 +637,10 @@ ul.task-list li input[type="checkbox"] {
   <ul>
   <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
   <li><a href="#workflow-logic" id="toc-workflow-logic" class="nav-link" data-scroll-target="#workflow-logic">Workflow Logic</a></li>
-  <li><a href="#filtering-thresholds" id="toc-filtering-thresholds" class="nav-link" data-scroll-target="#filtering-thresholds">Filtering Thresholds</a></li>
+  <li><a href="#key-settings" id="toc-key-settings" class="nav-link" data-scroll-target="#key-settings">Key Settings</a></li>
   <li><a href="#technical-requirements" id="toc-technical-requirements" class="nav-link" data-scroll-target="#technical-requirements">Technical Requirements</a></li>
   <li><a href="#resource-profile" id="toc-resource-profile" class="nav-link" data-scroll-target="#resource-profile">Resource Profile</a></li>
+  <li><a href="#run-composition" id="toc-run-composition" class="nav-link" data-scroll-target="#run-composition">Run Composition</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/Dazcam/eQTL_study_2025/edit/main/pipelines/04-genotypes-post.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Dazcam/eQTL_study_2025/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -612,9 +648,9 @@ ul.task-list li input[type="checkbox"] {
 <main class="content" id="quarto-document-content" tabindex="-1">
 
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/03-genotypes-pre.html">Genotypes</a></li><li class="breadcrumb-item"><a href="../pipelines/04-genotypes-post.html">04 · Genotype QC (Post-imputation)</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/03-genotypes-pre.html">Genotypes</a></li><li class="breadcrumb-item"><a href="../pipelines/04-genotypes-post.html">04 · Genotypes post-imputation</a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title">04 · Genotype QC (Post-imputation)</h1>
+<h1 class="title">04 · Genotypes post-imputation</h1>
 </div>
 
 
@@ -633,7 +669,7 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="overview" class="level3">
 <h3 class="anchored" data-anchor-id="overview">Overview</h3>
-<p>This pipeline processes the imputed VCF files returned by the TOPMed Imputation Server into a final analysis-ready genotype dataset. It handles password-protected zip extraction, imputation quality assessment, rsID annotation from dbSNP, multi-chromosome concatenation, quality filtering, reference validation, and PCA-based genotype covariate generation for TensorQTL.</p>
+<p>Imputed genotypes returned by the TOPMed Imputation Server were checked, filtered on imputation quality, allele frequency and Hardy–Weinberg equilibrium, validated against the GRCh38 reference, and used to calculate genotype principal components for eQTL mapping.</p>
 <hr>
 </section>
 <section id="workflow-logic" class="level3">
@@ -648,30 +684,27 @@ ul.task-list li input[type="checkbox"] {
     classDef snazzy fill:#f1f1f1,stroke:#333,stroke-width:2px,color:#000;
     classDef out fill:#e1f5fe,stroke:#01579b,color:#000;
 
-    A[TOPMED Imputed ZIPs chr1–22+X] --&gt; B(impute_check)
+    A[TOPMed imputed zips, chr1–22 and X] --&gt; B(impute_check)
     B --&gt; C(impute_check_cat)
-    D[dbSNP build 157 VCF] --&gt; E(dwnld_dbsnp_ref)
-    B --&gt; F(add_rsID)
-    E --&gt; F
-    F --&gt; G(vcf_cat)
-    G --&gt; H(filter_tags)
-    H --&gt; I(check_VCF)
-    I --&gt; J(exclude_SNPs)
-    J --&gt; K(idx_vcf)
-    K --&gt; L(get_sample_list)
-    J --&gt; M(vcf_to_plink)
-    M --&gt; N(get_ld_pruned_snps)
-    N --&gt; O(prune_genotypes)
-    O --&gt; P(calc_genotype_pcs)
-    C --&gt; Q(create_combined_log)
-    G --&gt; Q
-    H --&gt; Q
-    I --&gt; Q
-    J --&gt; Q
-    P --&gt; R[(Final VCF + PLINK + PCA covariates)]
+    D[dbSNP build 157 · pipeline 00] --&gt; E(add_rsID)
+    B --&gt; E
+    E --&gt; F(vcf_cat)
+    F --&gt; G(filter_tags)
+    G --&gt; H(check_VCF)
+    R[GRCh38 FASTA · pipeline 00] --&gt; H
+    H --&gt; I(exclude_SNPs)
+    G --&gt; I
+    I --&gt; J(idx_vcf)
+    I --&gt; K(get_sample_list)
+    I --&gt; L(vcf_to_plink)
+    L --&gt; M(get_ld_pruned_snps)
+    M --&gt; N(prune_genotypes)
+    N --&gt; O(calc_genotype_pcs)
+    C --&gt; P(geno_post_report)
+    O --&gt; P
 
-    class A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q snazzy
-    class R out
+    class A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,R snazzy
+    class P out
 </pre>
 </div>
 <p></p></figure><p></p>
@@ -679,57 +712,30 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 <ol type="1">
-<li><code>impute_check</code>: Extracts per-chromosome imputed VCFs from password-protected TOPMed zip files, parses the <code>.info</code> files, and summarises SNP counts by MAF (&lt; / ≥ 0.05) and imputation R² (&lt; / ≥ 0.8).</li>
-<li><code>impute_check_cat</code>: Concatenates per-chromosome imputation QC summaries into a single TSV.</li>
-<li><code>dwnld_dbsnp_ref</code>: Downloads the dbSNP build 157 VCF (hg38) for rsID annotation.</li>
-<li><code>add_rsID</code>: Annotates each imputed chromosome VCF with dbSNP rsIDs using <code>bcftools annotate</code>.</li>
-<li><code>vcf_cat</code>: Concatenates all rsID-annotated per-chromosome VCFs into a genome-wide VCF.</li>
-<li><code>filter_tags</code>: Computes HWE p-values with <code>bcftools +fill-tags</code> and filters to retain SNPs with MAF ≥ 0.05, R² ≥ 0.8, and HWE p-value ≥ 0.0001.</li>
-<li><code>check_VCF</code>: Validates the filtered VCF against the hg38 reference using <code>checkVCF.py</code>, generating an exclusion list of problematic variants.</li>
-<li><code>exclude_SNPs</code>: Removes variants flagged by <code>check_VCF</code>.</li>
-<li><code>idx_vcf</code>: Creates a tabix index on the final VCF.</li>
-<li><code>get_sample_list</code>: Extracts the final list of sample IDs from the VCF.</li>
-<li><code>vcf_to_plink</code>: Converts the final VCF to PLINK binary format.</li>
-<li><code>get_ld_pruned_snps</code>: Performs LD pruning (window 250 SNPs, step 5, r² threshold 0.2) for PCA.</li>
-<li><code>prune_genotypes</code>: Extracts the LD-pruned SNP set into a new PLINK binary file.</li>
-<li><code>calc_genotype_pcs</code>: Computes the top 10 genotype principal components. The first 4 are used as covariates in TensorQTL.</li>
-<li><code>create_combined_log</code>: Aggregates per-step SNP counts and QC summaries into a single combined processing log.</li>
+<li><code>impute_check</code>: Each chromosome’s VCF was extracted from the password-protected TOPMed zip, and SNPs were counted by MAF (&lt; or ≥ 0.05) and imputation R² (&lt; or ≥ 0.8).</li>
+<li><code>impute_check_cat</code>: Per-chromosome counts were combined into one table.</li>
+<li><code>add_rsID</code>: Genotypes were aligned to dbSNP build 157.</li>
+<li><code>vcf_cat</code>: Chromosomes were concatenated into one VCF.</li>
+<li><code>filter_tags</code>: HWE p-values were added with <code>bcftools +fill-tags</code>, and SNPs with HWE p &lt; 0.0001, MAF &lt; 0.05 or R² &lt; 0.8 were removed.</li>
+<li><code>check_VCF</code>, <code>exclude_SNPs</code>: The VCF was checked against the GRCh38 reference with <code>checkVCF.py</code>, and flagged variants were removed.</li>
+<li><code>idx_vcf</code>, <code>get_sample_list</code>: The final VCF was indexed and its sample list written.</li>
+<li><code>vcf_to_plink</code>, <code>get_ld_pruned_snps</code>, <code>prune_genotypes</code>: The final VCF was converted to PLINK format and LD-pruned (<code>--indep-pairwise 250 5 0.2</code>).</li>
+<li><code>calc_genotype_pcs</code>: Ten genotype principal components were calculated on the pruned SNPs.</li>
+<li><code>geno_post_report</code>: An HTML report of results, settings and benchmarks was rendered.</li>
 </ol>
 <hr>
 </section>
-<section id="filtering-thresholds" class="level3">
-<h3 class="anchored" data-anchor-id="filtering-thresholds">Filtering Thresholds</h3>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th style="text-align: left;">Filter</th>
-<th style="text-align: left;">Threshold</th>
-<th style="text-align: left;">Tool</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">MAF</td>
-<td style="text-align: left;">≥ 0.05</td>
-<td style="text-align: left;">BCFtools</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Imputation R²</td>
-<td style="text-align: left;">≥ 0.8</td>
-<td style="text-align: left;">BCFtools</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">HWE p-value</td>
-<td style="text-align: left;">≥ 0.0001</td>
-<td style="text-align: left;">BCFtools +fill-tags</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Reference validation</td>
-<td style="text-align: left;">checkVCF exclusion list</td>
-<td style="text-align: left;">checkVCF.py</td>
-</tr>
-</tbody>
-</table>
+<section id="key-settings" class="level3">
+<h3 class="anchored" data-anchor-id="key-settings">Key Settings</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">geno_post_impute</span><span class="kw">:</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">filter_tags</span><span class="kw">:</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">hwe</span><span class="kw">:</span><span class="at"> </span><span class="fl">0.0001</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">maf</span><span class="kw">:</span><span class="at"> </span><span class="fl">0.05</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">rsq</span><span class="kw">:</span><span class="at"> </span><span class="fl">0.8</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">calc_genotype_pcs</span><span class="kw">:</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">pcs</span><span class="kw">:</span><span class="at"> </span><span class="dv">10</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">tensorQTL</span><span class="kw">:</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">geno_pcs</span><span class="kw">:</span><span class="at"> </span><span class="dv">4</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <hr>
 </section>
 <section id="technical-requirements" class="level3">
@@ -747,24 +753,24 @@ ul.task-list li input[type="checkbox"] {
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;"><strong>Primary tools</strong></td>
-<td style="text-align: left;">BCFtools, PLINK 1.9, PLINK 2.0, tabix, samtools</td>
+<td style="text-align: left;"><strong>Software</strong></td>
+<td style="text-align: left;">BCFtools, PLINK 1.9, SAMtools, <code>checkVCF.py</code></td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><strong>Env modules</strong></td>
-<td style="text-align: left;"><code>bcftools</code>, <code>plink/1.9</code>, <code>samtools</code></td>
+<td style="text-align: left;"><strong>Container</strong></td>
+<td style="text-align: left;"><code>r_eqtl.sif</code> (report)</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><strong>Reference</strong></td>
-<td style="text-align: left;">dbSNP build 157 (hg38); GRCh38 primary assembly FASTA</td>
+<td style="text-align: left;"><strong>Env modules</strong></td>
+<td style="text-align: left;">BCFtools, PLINK, SAMtools</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong>Input</strong></td>
-<td style="text-align: left;">TOPMed imputed zip archives (chr1–22, X)</td>
+<td style="text-align: left;">TOPMed imputed zips (chr1–22 and X) and the results password; dbSNP build 157 and GRCh38 FASTA (pipeline 00)</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><strong>Output</strong></td>
-<td style="text-align: left;"><code>chrALL_final.filt.vcf.gz</code> (indexed); PLINK binary set; <code>pca.eigenvec</code></td>
+<td style="text-align: left;">Final filtered VCF and sample list; PLINK files; genotype PCs; HTML report. Used by pipelines 02, 05, 06, 10, 12, 13, 15, 17 and 18</td>
 </tr>
 </tbody>
 </table>
@@ -772,7 +778,49 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="resource-profile" class="level3">
 <h3 class="anchored" data-anchor-id="resource-profile">Resource Profile</h3>
-<p>Most rules are I/O-bound and require minimal compute. The pipeline runs efficiently with default resources (1 thread, 5 GB RAM) for the majority of steps. The <code>filter_tags</code> and <code>vcf_cat</code> rules on a genome-wide VCF may require up to 20 GB RAM depending on chromosome X size.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Rule</th>
+<th style="text-align: center;">Threads</th>
+<th style="text-align: center;">RAM</th>
+<th style="text-align: center;">Walltime</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">All rules</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">5 GB</td>
+<td style="text-align: center;">2h</td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+<section id="run-composition" class="level3">
+<h3 class="anchored" data-anchor-id="run-composition">Run Composition</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Phase</th>
+<th style="text-align: center;">Jobs</th>
+<th style="text-align: left;">Dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>impute_check</code>, <code>add_rsID</code></td>
+<td style="text-align: center;">23 each</td>
+<td style="text-align: left;">Chromosomes 1–22 and X</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">All other rules</td>
+<td style="text-align: center;">1 each</td>
+<td style="text-align: left;">All samples</td>
+</tr>
+</tbody>
+</table>
 
 
 </section>
