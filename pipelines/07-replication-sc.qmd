@@ -1,10 +1,10 @@
 ---
-title: "07 · eQTL Replication"
+title: "07 · Replication (single-cell)"
 ---
 
 ### Overview
 
-This pipeline assesses the replication of our single-nucleus eQTL discoveries against four published brain eQTL and chromatin accessibility datasets. Replication is quantified using the π₁ statistic (proportion of true positives, i.e. non-nulls, among nominally significant associations in the reference dataset). The pipeline also tests for enrichment of our eQTL SNPs within open chromatin peaks from fetal brain snATAC-seq data.
+eQTL were compared between the atlas cell types, with adult brain single-nucleus eQTL from Jang et al. 2026 (SingleBrain), and with prenatal snATAC-seq peaks from Ziffra et al. 2021. Replication was measured with π₁ and with the direction and size of effects; peak overlap was tested against a block-bootstrap null.
 
 ---
 
@@ -15,76 +15,65 @@ graph TD
     classDef snazzy fill:#f1f1f1,stroke:#333,stroke-width:2px,color:#000;
     classDef out fill:#e1f5fe,stroke:#01579b,color:#000;
 
-    A(dwnld_obrien) --> E(pi1_enrich_obrien)
-    B(dwnld_bryois) --> F(pi1_enrich_bryois)
-    C(dwnld_ziffra) --> G(snp_lookup)
-    C --> H(atac_enrich)
-    D(dwnld_wen) --> I(pi1_enrich_wen)
-    J[TensorQTL perm output] --> E
-    J --> F
+    A[eQTL, .pvar, expression BED · pipelines 05 and 06]
+    Z[Ziffra peaks · pipeline 00]
+    J[Jang SingleBrain · pipeline 00]
+    A --> B(snp_lookup)
+    B --> D(atac_enrich)
+    Z --> D
+    D --> F(ziffra_summary)
+    A --> H(pi1_enrich_internal)
+    A --> I(pi1_enrich_jang)
     J --> I
-    J --> K(pi1_enrich_fugita)
-    J --> L(pi1_enrich_internal)
-    J --> M(cat_nom_qtl)
-    M --> E
-    M --> F
-    M --> I
-    M --> K
-    M --> L
-    G --> H
-    E --> N(pi1_enrichment_report)
-    F --> N
-    G --> N
-    H --> N
-    I --> N
-    K --> N
-    L --> N
+    A --> K(beta_correlation)
+    J --> K
+    F --> M(repl_sc_report)
+    H --> M
+    I --> M
+    K --> M
 
-    class A,B,C,D,E,F,G,H,I,J,K,L,M snazzy
-    class N out
+    class A,B,D,F,H,I,K,Z,J snazzy
+    class M out
 ```
 
----
+1. `snp_lookup`: hg38 positions of each cell type's significant lead SNPs (q < 0.05) were taken from the genotype `.pvar`.
+2. `atac_enrich`: Overlap of these SNPs with the matching Ziffra peak set was tested against a block-bootstrap null (1,000 iterations, 500 kb blocks). Subclusters used their parent cell type's peaks.
+3. `ziffra_summary`: Results were combined into one table across cell types.
+4. `pi1_enrich_internal`: π₁ and the proportion of replicating pairs with the same direction of effect were calculated in both directions for each pair of L1 cell types.
+5. `pi1_enrich_jang`: The same statistics were calculated between each fetal L1 cell type and each Jang L1 cell type.
+6. `beta_correlation`: For matched fetal and adult cell types, effect sizes of significant pairs were correlated and opposite-effect pairs were listed. Fetal effects were rescaled to the Jang scale (per allele per SD of expression).
+7. `repl_sc_report`: An HTML report of results, settings and benchmarks was rendered.
 
-### Data Downloads
-
-All four reference datasets are downloaded automatically by local Snakemake rules:
-
-| Rule | Dataset | Method | PMID |
-| :--- | :--- | :--- | :--- |
-| `dwnld_obrien` | O'Brien 2018 — adult bulk brain eQTLs | `curl` + unzip | 30419947 |
-| `dwnld_bryois` | Bryois 2022 — adult single-cell eQTLs | JSON manifest + `curl` loop | 35915177 |
-| `dwnld_ziffra` | Ziffra 2021 — fetal snATAC-seq peaks | `wget` | 34616060 |
-| `dwnld_wen` | Wen 2024 — developmental bulk brain eQTLs | JSON manifest + `curl` loop | 38781368 |
-
-The Bryois and Wen datasets use a JSON manifest strategy: a pre-built JSON file maps file names to download URLs, and a `jq`/`curl` loop downloads each file individually, skipping already-present files.
+In steps 5 and 6, Jang betas were aligned to the atlas ALT allele and strand-ambiguous (A/T, C/G) SNPs were dropped, as Jang provides no allele frequencies. Jang rows with placeholder results (beta and SD of 0) were removed.
 
 ---
 
-### Analysis Steps
+### Key Settings
 
-**`cat_nom_qtl`**  
-Combines per-chromosome nominal Parquet output from TensorQTL into a single gzip-compressed TSV per cell type using `replication_cat_nom_qtl.py`. Required as input for all π₁ calculations.
-
-**`snp_lookup`**  
-For each cell type, creates a SNP coordinate lookup table (from permutation-pass top eQTL SNPs) to enable matching against Ziffra ATAC-seq peak coordinates. Requires internet access — designed to be run locally or on a node with outbound network access (uses the LDlink API for LD proxy lookup).
-
-**`atac_enrich`**  
-Tests whether top eQTL SNPs (and their LD proxies) are significantly enriched within fetal brain open chromatin peaks from Ziffra et al. 2021.
-
-**`pi1_enrich_*`**  
-For each reference dataset, calculates the π₁ statistic as a measure of replication signal. Runs for O'Brien, Bryois (cross-matched by cell type), Wen, Fugita, and internally across our own cell types.
-
-**`pi1_enrichment_report`**  
-Renders an RMarkdown HTML report aggregating all π₁ and ATAC enrichment results across all cell types and datasets.
-
----
-
-::: {.callout-note}
-**Internal replication**
-
-The `pi1_enrich_internal` rule also cross-replicates eQTL results between our own cell types (e.g. Glu-UL vs Glu-DL), providing a within-study replication measure that is useful for interpreting cell-type specificity.
-:::
+```yaml
+eqtl_fdr: 0.05
+replication_sc:
+  ziffra_peak_sets:          # Ziffra 2021 ST3 peak set(s) per L1 cell type
+    NPC:       [RG_MACSpeaks]
+    Glu-UL:    [ulEN_MACSpeaks]
+    Glu-DL:    [dlEN_MACSpeaks]
+    GABA:      [IN_CGE_MACSpeaks, IN_MGE_MACSpeaks]
+    Endo-Peri: [EndoMural_MACSpeaks]
+    MG:        [Microglia_MACSpeaks]
+    OPC:       [AstroOligo_MACSpeaks]
+  jang_comparisons:          # fetal vs Jang L1 pairs for beta_correlation
+    - {fetal: Glu-UL, jang: Ext}
+    - {fetal: Glu-DL, jang: Ext}
+    - {fetal: GABA, jang: IN}
+    - {fetal: NPC, jang: Ext}
+    - {fetal: NPC, jang: IN}
+    - {fetal: MG, jang: MG}
+    - {fetal: OPC, jang: OPC}
+    - {fetal: Endo-Peri, jang: End}
+  atac_enrich:
+    seed: 1234
+jang_l1_types: [Ast, End, Ext, IN, MG, OD, OPC]
+```
 
 ---
 
@@ -92,10 +81,10 @@ The `pi1_enrich_internal` rule also cross-replicates eQTL results between our ow
 
 | Category | Detail |
 | :--- | :--- |
-| **Container** | `r_eqtl.sif` (all analysis rules) |
-| **Env modules** | `compiler/gnu/7/3.0`, `jq` (for Bryois/Wen downloads) |
-| **Input** | TensorQTL nominal Parquet + permutation results (from 05-tensorqtl) |
-| **Output** | Per-cell-type π₁ enrichment RDS files; HTML report |
+| **Software** | R (qvalue, GenomicRanges) |
+| **Container** | `r_eqtl.sif` (all rules) |
+| **Input** | Permutation eQTL, genotype `.pvar` and expression BED (pipeline 05); nominal eQTL (pipeline 06); Ziffra peaks and Jang SingleBrain v2 (pipeline 00) |
+| **Output** | Ziffra enrichment table; π₁ tables; beta correlation results; HTML report. Used by pipelines 15 and 17 |
 
 ---
 
@@ -103,21 +92,20 @@ The `pi1_enrich_internal` rule also cross-replicates eQTL results between our ow
 
 | Rule | Threads | RAM | Walltime |
 | :--- | :---: | :---: | :---: |
-| Download rules | 1 | 5 GB | variable |
-| `cat_nom_qtl` | 1 | 10 GB | 1h |
-| `pi1_enrich_*` | 4 | 20 GB | 1h |
-| `pi1_enrichment_report` | 1 | 10 GB | 1h |
+| `snp_lookup` | 1 | 16 GB | 1h |
+| `atac_enrich`, `ziffra_summary` | 1 | 5 GB | 2h |
+| `pi1_enrich_internal` | 4 | 20 GB | 1h |
+| `pi1_enrich_jang` | 4 | 60 GB | 0.25h |
+| `beta_correlation` | 4 | 64 GB | 4h |
+| `repl_sc_report` | 1 | 5 GB | 1h |
 
 ---
 
 ### Run Composition
 
-The π₁ enrichment rules iterate over cell types, reference datasets, and covariate parameter combinations. The total job count is dominated by the cross-cell-type comparisons:
-
-| Rule | Approx. jobs | Dimensions |
+| Phase | Jobs | Dimensions |
 | :--- | :---: | :--- |
-| `cat_nom_qtl` | 20 | 20 cell types |
-| `pi1_enrich_obrien` / `_wen` | 20 each | 20 cell types |
-| `pi1_enrich_bryois` | 160 | 20 × 8 Bryois cell types |
-| `pi1_enrich_internal` | 400 | 20 × 20 cell types |
-| `pi1_enrich_fugita` | 140 | 20 × 7 Fugita cell types |
+| `snp_lookup`, `atac_enrich` | 19 each | 19 cell types (pseudotime bins excluded) |
+| `pi1_enrich_internal` | 49 | 7 × 7 fetal L1 cell types |
+| `pi1_enrich_jang` | 49 | 7 fetal × 7 Jang L1 cell types |
+| `beta_correlation` | 1 | 8 fetal–adult comparisons |
