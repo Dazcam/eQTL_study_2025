@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>07 · eQTL Replication – sc-eQTL Atlas</title>
+<title>07 · Replication (single-cell) – sc-eQTL Atlas</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -25,6 +25,41 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -394,7 +429,7 @@ ul.task-list li input[type="checkbox"] {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/07-replication-sc.html">Replication and sharing</a></li><li class="breadcrumb-item"><a href="../pipelines/07-replication-sc.html">07 · eQTL Replication</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/07-replication-sc.html">Replication and sharing</a></li><li class="breadcrumb-item"><a href="../pipelines/07-replication-sc.html">07 · Replication (single-cell)</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -503,7 +538,7 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../pipelines/07-replication-sc.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">07 · eQTL Replication</span></a>
+ <span class="menu-text">07 · Replication (single-cell)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -602,8 +637,7 @@ ul.task-list li input[type="checkbox"] {
   <ul>
   <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
   <li><a href="#workflow-logic" id="toc-workflow-logic" class="nav-link" data-scroll-target="#workflow-logic">Workflow Logic</a></li>
-  <li><a href="#data-downloads" id="toc-data-downloads" class="nav-link" data-scroll-target="#data-downloads">Data Downloads</a></li>
-  <li><a href="#analysis-steps" id="toc-analysis-steps" class="nav-link" data-scroll-target="#analysis-steps">Analysis Steps</a></li>
+  <li><a href="#key-settings" id="toc-key-settings" class="nav-link" data-scroll-target="#key-settings">Key Settings</a></li>
   <li><a href="#technical-requirements" id="toc-technical-requirements" class="nav-link" data-scroll-target="#technical-requirements">Technical Requirements</a></li>
   <li><a href="#resource-profile" id="toc-resource-profile" class="nav-link" data-scroll-target="#resource-profile">Resource Profile</a></li>
   <li><a href="#run-composition" id="toc-run-composition" class="nav-link" data-scroll-target="#run-composition">Run Composition</a></li>
@@ -614,9 +648,9 @@ ul.task-list li input[type="checkbox"] {
 <main class="content" id="quarto-document-content" tabindex="-1">
 
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/07-replication-sc.html">Replication and sharing</a></li><li class="breadcrumb-item"><a href="../pipelines/07-replication-sc.html">07 · eQTL Replication</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/07-replication-sc.html">Replication and sharing</a></li><li class="breadcrumb-item"><a href="../pipelines/07-replication-sc.html">07 · Replication (single-cell)</a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title">07 · eQTL Replication</h1>
+<h1 class="title">07 · Replication (single-cell)</h1>
 </div>
 
 
@@ -635,7 +669,7 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="overview" class="level3">
 <h3 class="anchored" data-anchor-id="overview">Overview</h3>
-<p>This pipeline assesses the replication of our single-nucleus eQTL discoveries against four published brain eQTL and chromatin accessibility datasets. Replication is quantified using the π₁ statistic (proportion of true positives, i.e.&nbsp;non-nulls, among nominally significant associations in the reference dataset). The pipeline also tests for enrichment of our eQTL SNPs within open chromatin peaks from fetal brain snATAC-seq data.</p>
+<p>eQTL were compared between the atlas cell types, with adult brain single-nucleus eQTL from Jang et al.&nbsp;2026 (SingleBrain), and with prenatal snATAC-seq peaks from Ziffra et al.&nbsp;2021. Replication was measured with π₁ and with the direction and size of effects; peak overlap was tested against a block-bootstrap null.</p>
 <hr>
 </section>
 <section id="workflow-logic" class="level3">
@@ -650,116 +684,67 @@ ul.task-list li input[type="checkbox"] {
     classDef snazzy fill:#f1f1f1,stroke:#333,stroke-width:2px,color:#000;
     classDef out fill:#e1f5fe,stroke:#01579b,color:#000;
 
-    A(dwnld_obrien) --&gt; E(pi1_enrich_obrien)
-    B(dwnld_bryois) --&gt; F(pi1_enrich_bryois)
-    C(dwnld_ziffra) --&gt; G(snp_lookup)
-    C --&gt; H(atac_enrich)
-    D(dwnld_wen) --&gt; I(pi1_enrich_wen)
-    J[TensorQTL perm output] --&gt; E
-    J --&gt; F
+    A[eQTL, .pvar, expression BED · pipelines 05 and 06]
+    Z[Ziffra peaks · pipeline 00]
+    J[Jang SingleBrain · pipeline 00]
+    A --&gt; B(snp_lookup)
+    B --&gt; D(atac_enrich)
+    Z --&gt; D
+    D --&gt; F(ziffra_summary)
+    A --&gt; H(pi1_enrich_internal)
+    A --&gt; I(pi1_enrich_jang)
     J --&gt; I
-    J --&gt; K(pi1_enrich_fugita)
-    J --&gt; L(pi1_enrich_internal)
-    J --&gt; M(cat_nom_qtl)
-    M --&gt; E
-    M --&gt; F
-    M --&gt; I
-    M --&gt; K
-    M --&gt; L
-    G --&gt; H
-    E --&gt; N(pi1_enrichment_report)
-    F --&gt; N
-    G --&gt; N
-    H --&gt; N
-    I --&gt; N
-    K --&gt; N
-    L --&gt; N
+    A --&gt; K(beta_correlation)
+    J --&gt; K
+    F --&gt; M(repl_sc_report)
+    H --&gt; M
+    I --&gt; M
+    K --&gt; M
 
-    class A,B,C,D,E,F,G,H,I,J,K,L,M snazzy
-    class N out
+    class A,B,D,F,H,I,K,Z,J snazzy
+    class M out
 </pre>
 </div>
 <p></p></figure><p></p>
 </div>
 </div>
 </div>
+<ol type="1">
+<li><code>snp_lookup</code>: hg38 positions of each cell type’s significant lead SNPs (q &lt; 0.05) were taken from the genotype <code>.pvar</code>.</li>
+<li><code>atac_enrich</code>: Overlap of these SNPs with the matching Ziffra peak set was tested against a block-bootstrap null (1,000 iterations, 500 kb blocks). Subclusters used their parent cell type’s peaks.</li>
+<li><code>ziffra_summary</code>: Results were combined into one table across cell types.</li>
+<li><code>pi1_enrich_internal</code>: π₁ and the proportion of replicating pairs with the same direction of effect were calculated in both directions for each pair of L1 cell types.</li>
+<li><code>pi1_enrich_jang</code>: The same statistics were calculated between each fetal L1 cell type and each Jang L1 cell type.</li>
+<li><code>beta_correlation</code>: For matched fetal and adult cell types, effect sizes of significant pairs were correlated and opposite-effect pairs were listed. Fetal effects were rescaled to the Jang scale (per allele per SD of expression).</li>
+<li><code>repl_sc_report</code>: An HTML report of results, settings and benchmarks was rendered.</li>
+</ol>
+<p>In steps 5 and 6, Jang betas were aligned to the atlas ALT allele and strand-ambiguous (A/T, C/G) SNPs were dropped, as Jang provides no allele frequencies. Jang rows with placeholder results (beta and SD of 0) were removed.</p>
 <hr>
 </section>
-<section id="data-downloads" class="level3">
-<h3 class="anchored" data-anchor-id="data-downloads">Data Downloads</h3>
-<p>All four reference datasets are downloaded automatically by local Snakemake rules:</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: left;">Rule</th>
-<th style="text-align: left;">Dataset</th>
-<th style="text-align: left;">Method</th>
-<th style="text-align: left;">PMID</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;"><code>dwnld_obrien</code></td>
-<td style="text-align: left;">O’Brien 2018 — adult bulk brain eQTLs</td>
-<td style="text-align: left;"><code>curl</code> + unzip</td>
-<td style="text-align: left;">30419947</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><code>dwnld_bryois</code></td>
-<td style="text-align: left;">Bryois 2022 — adult single-cell eQTLs</td>
-<td style="text-align: left;">JSON manifest + <code>curl</code> loop</td>
-<td style="text-align: left;">35915177</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><code>dwnld_ziffra</code></td>
-<td style="text-align: left;">Ziffra 2021 — fetal snATAC-seq peaks</td>
-<td style="text-align: left;"><code>wget</code></td>
-<td style="text-align: left;">34616060</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><code>dwnld_wen</code></td>
-<td style="text-align: left;">Wen 2024 — developmental bulk brain eQTLs</td>
-<td style="text-align: left;">JSON manifest + <code>curl</code> loop</td>
-<td style="text-align: left;">38781368</td>
-</tr>
-</tbody>
-</table>
-<p>The Bryois and Wen datasets use a JSON manifest strategy: a pre-built JSON file maps file names to download URLs, and a <code>jq</code>/<code>curl</code> loop downloads each file individually, skipping already-present files.</p>
-<hr>
-</section>
-<section id="analysis-steps" class="level3">
-<h3 class="anchored" data-anchor-id="analysis-steps">Analysis Steps</h3>
-<p><strong><code>cat_nom_qtl</code></strong><br>
-Combines per-chromosome nominal Parquet output from TensorQTL into a single gzip-compressed TSV per cell type using <code>replication_cat_nom_qtl.py</code>. Required as input for all π₁ calculations.</p>
-<p><strong><code>snp_lookup</code></strong><br>
-For each cell type, creates a SNP coordinate lookup table (from permutation-pass top eQTL SNPs) to enable matching against Ziffra ATAC-seq peak coordinates. Requires internet access — designed to be run locally or on a node with outbound network access (uses the LDlink API for LD proxy lookup).</p>
-<p><strong><code>atac_enrich</code></strong><br>
-Tests whether top eQTL SNPs (and their LD proxies) are significantly enriched within fetal brain open chromatin peaks from Ziffra et al.&nbsp;2021.</p>
-<p><strong><code>pi1_enrich_*</code></strong><br>
-For each reference dataset, calculates the π₁ statistic as a measure of replication signal. Runs for O’Brien, Bryois (cross-matched by cell type), Wen, Fugita, and internally across our own cell types.</p>
-<p><strong><code>pi1_enrichment_report</code></strong><br>
-Renders an RMarkdown HTML report aggregating all π₁ and ATAC enrichment results across all cell types and datasets.</p>
-<hr>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Note
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p><strong>Internal replication</strong></p>
-<p>The <code>pi1_enrich_internal</code> rule also cross-replicates eQTL results between our own cell types (e.g.&nbsp;Glu-UL vs Glu-DL), providing a within-study replication measure that is useful for interpreting cell-type specificity.</p>
-</div>
-</div>
+<section id="key-settings" class="level3">
+<h3 class="anchored" data-anchor-id="key-settings">Key Settings</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">eqtl_fdr</span><span class="kw">:</span><span class="at"> </span><span class="fl">0.05</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">replication_sc</span><span class="kw">:</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">ziffra_peak_sets</span><span class="kw">:</span><span class="co">          # Ziffra 2021 ST3 peak set(s) per L1 cell type</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">NPC</span><span class="kw">:</span><span class="at">       </span><span class="kw">[</span><span class="at">RG_MACSpeaks</span><span class="kw">]</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">Glu-UL</span><span class="kw">:</span><span class="at">    </span><span class="kw">[</span><span class="at">ulEN_MACSpeaks</span><span class="kw">]</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">Glu-DL</span><span class="kw">:</span><span class="at">    </span><span class="kw">[</span><span class="at">dlEN_MACSpeaks</span><span class="kw">]</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">GABA</span><span class="kw">:</span><span class="at">      </span><span class="kw">[</span><span class="at">IN_CGE_MACSpeaks</span><span class="kw">,</span><span class="at"> IN_MGE_MACSpeaks</span><span class="kw">]</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">Endo-Peri</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">EndoMural_MACSpeaks</span><span class="kw">]</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">MG</span><span class="kw">:</span><span class="at">        </span><span class="kw">[</span><span class="at">Microglia_MACSpeaks</span><span class="kw">]</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">OPC</span><span class="kw">:</span><span class="at">       </span><span class="kw">[</span><span class="at">AstroOligo_MACSpeaks</span><span class="kw">]</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">jang_comparisons</span><span class="kw">:</span><span class="co">          # fetal vs Jang L1 pairs for beta_correlation</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> </span><span class="kw">{</span><span class="fu">fetal</span><span class="kw">:</span><span class="at"> Glu-UL</span><span class="kw">,</span><span class="at"> </span><span class="fu">jang</span><span class="kw">:</span><span class="at"> Ext</span><span class="kw">}</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> </span><span class="kw">{</span><span class="fu">fetal</span><span class="kw">:</span><span class="at"> Glu-DL</span><span class="kw">,</span><span class="at"> </span><span class="fu">jang</span><span class="kw">:</span><span class="at"> Ext</span><span class="kw">}</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> </span><span class="kw">{</span><span class="fu">fetal</span><span class="kw">:</span><span class="at"> GABA</span><span class="kw">,</span><span class="at"> </span><span class="fu">jang</span><span class="kw">:</span><span class="at"> IN</span><span class="kw">}</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> </span><span class="kw">{</span><span class="fu">fetal</span><span class="kw">:</span><span class="at"> NPC</span><span class="kw">,</span><span class="at"> </span><span class="fu">jang</span><span class="kw">:</span><span class="at"> Ext</span><span class="kw">}</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> </span><span class="kw">{</span><span class="fu">fetal</span><span class="kw">:</span><span class="at"> NPC</span><span class="kw">,</span><span class="at"> </span><span class="fu">jang</span><span class="kw">:</span><span class="at"> IN</span><span class="kw">}</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> </span><span class="kw">{</span><span class="fu">fetal</span><span class="kw">:</span><span class="at"> MG</span><span class="kw">,</span><span class="at"> </span><span class="fu">jang</span><span class="kw">:</span><span class="at"> MG</span><span class="kw">}</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> </span><span class="kw">{</span><span class="fu">fetal</span><span class="kw">:</span><span class="at"> OPC</span><span class="kw">,</span><span class="at"> </span><span class="fu">jang</span><span class="kw">:</span><span class="at"> OPC</span><span class="kw">}</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> </span><span class="kw">{</span><span class="fu">fetal</span><span class="kw">:</span><span class="at"> Endo-Peri</span><span class="kw">,</span><span class="at"> </span><span class="fu">jang</span><span class="kw">:</span><span class="at"> End</span><span class="kw">}</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">atac_enrich</span><span class="kw">:</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">seed</span><span class="kw">:</span><span class="at"> </span><span class="dv">1234</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="fu">jang_l1_types</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">Ast</span><span class="kw">,</span><span class="at"> End</span><span class="kw">,</span><span class="at"> Ext</span><span class="kw">,</span><span class="at"> IN</span><span class="kw">,</span><span class="at"> MG</span><span class="kw">,</span><span class="at"> OD</span><span class="kw">,</span><span class="at"> OPC</span><span class="kw">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <hr>
 </section>
 <section id="technical-requirements" class="level3">
@@ -777,20 +762,20 @@ Note
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;"><strong>Container</strong></td>
-<td style="text-align: left;"><code>r_eqtl.sif</code> (all analysis rules)</td>
+<td style="text-align: left;"><strong>Software</strong></td>
+<td style="text-align: left;">R (qvalue, GenomicRanges)</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><strong>Env modules</strong></td>
-<td style="text-align: left;"><code>compiler/gnu/7/3.0</code>, <code>jq</code> (for Bryois/Wen downloads)</td>
+<td style="text-align: left;"><strong>Container</strong></td>
+<td style="text-align: left;"><code>r_eqtl.sif</code> (all rules)</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><strong>Input</strong></td>
-<td style="text-align: left;">TensorQTL nominal Parquet + permutation results (from 05-tensorqtl)</td>
+<td style="text-align: left;">Permutation eQTL, genotype <code>.pvar</code> and expression BED (pipeline 05); nominal eQTL (pipeline 06); Ziffra peaks and Jang SingleBrain v2 (pipeline 00)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong>Output</strong></td>
-<td style="text-align: left;">Per-cell-type π₁ enrichment RDS files; HTML report</td>
+<td style="text-align: left;">Ziffra enrichment table; π₁ tables; beta correlation results; HTML report. Used by pipelines 15 and 17</td>
 </tr>
 </tbody>
 </table>
@@ -809,27 +794,39 @@ Note
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">Download rules</td>
+<td style="text-align: left;"><code>snp_lookup</code></td>
 <td style="text-align: center;">1</td>
-<td style="text-align: center;">5 GB</td>
-<td style="text-align: center;">variable</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><code>cat_nom_qtl</code></td>
-<td style="text-align: center;">1</td>
-<td style="text-align: center;">10 GB</td>
+<td style="text-align: center;">16 GB</td>
 <td style="text-align: center;">1h</td>
 </tr>
+<tr class="even">
+<td style="text-align: left;"><code>atac_enrich</code>, <code>ziffra_summary</code></td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">5 GB</td>
+<td style="text-align: center;">2h</td>
+</tr>
 <tr class="odd">
-<td style="text-align: left;"><code>pi1_enrich_*</code></td>
+<td style="text-align: left;"><code>pi1_enrich_internal</code></td>
 <td style="text-align: center;">4</td>
 <td style="text-align: center;">20 GB</td>
 <td style="text-align: center;">1h</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><code>pi1_enrichment_report</code></td>
+<td style="text-align: left;"><code>pi1_enrich_jang</code></td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">60 GB</td>
+<td style="text-align: center;">0.25h</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>beta_correlation</code></td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">64 GB</td>
+<td style="text-align: center;">4h</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>repl_sc_report</code></td>
 <td style="text-align: center;">1</td>
-<td style="text-align: center;">10 GB</td>
+<td style="text-align: center;">5 GB</td>
 <td style="text-align: center;">1h</td>
 </tr>
 </tbody>
@@ -838,40 +835,39 @@ Note
 </section>
 <section id="run-composition" class="level3">
 <h3 class="anchored" data-anchor-id="run-composition">Run Composition</h3>
-<p>The π₁ enrichment rules iterate over cell types, reference datasets, and covariate parameter combinations. The total job count is dominated by the cross-cell-type comparisons:</p>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 30%">
+<col style="width: 38%">
+<col style="width: 30%">
+</colgroup>
 <thead>
 <tr class="header">
-<th style="text-align: left;">Rule</th>
-<th style="text-align: center;">Approx. jobs</th>
+<th style="text-align: left;">Phase</th>
+<th style="text-align: center;">Jobs</th>
 <th style="text-align: left;">Dimensions</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;"><code>cat_nom_qtl</code></td>
-<td style="text-align: center;">20</td>
-<td style="text-align: left;">20 cell types</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><code>pi1_enrich_obrien</code> / <code>_wen</code></td>
-<td style="text-align: center;">20 each</td>
-<td style="text-align: left;">20 cell types</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><code>pi1_enrich_bryois</code></td>
-<td style="text-align: center;">160</td>
-<td style="text-align: left;">20 × 8 Bryois cell types</td>
+<td style="text-align: left;"><code>snp_lookup</code>, <code>atac_enrich</code></td>
+<td style="text-align: center;">19 each</td>
+<td style="text-align: left;">19 cell types (pseudotime bins excluded)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>pi1_enrich_internal</code></td>
-<td style="text-align: center;">400</td>
-<td style="text-align: left;">20 × 20 cell types</td>
+<td style="text-align: center;">49</td>
+<td style="text-align: left;">7 × 7 fetal L1 cell types</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><code>pi1_enrich_fugita</code></td>
-<td style="text-align: center;">140</td>
-<td style="text-align: left;">20 × 7 Fugita cell types</td>
+<td style="text-align: left;"><code>pi1_enrich_jang</code></td>
+<td style="text-align: center;">49</td>
+<td style="text-align: left;">7 fetal × 7 Jang L1 cell types</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>beta_correlation</code></td>
+<td style="text-align: center;">1</td>
+<td style="text-align: left;">8 fetal–adult comparisons</td>
 </tr>
 </tbody>
 </table>
