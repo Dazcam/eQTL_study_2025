@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>05 · TensorQTL eQTL Discovery – sc-eQTL Atlas</title>
+<title>05 · tensorQTL – sc-eQTL Atlas</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -84,9 +84,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-30e6299cfc54c99e6d12455ecc93afb7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-3bc7d4f280dd3bf3901301e11bd2a435.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-4940cd19e6a5d3cdf229e32b13bbe925.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-3bc7d4f280dd3bf3901301e11bd2a435.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-8c24f96b16660757a0195e9270813bd3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-02053a44406de4deca8109e19b44f633.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-8c24f96b16660757a0195e9270813bd3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -429,7 +429,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/05-tensorqtl.html">eQTL mapping</a></li><li class="breadcrumb-item"><a href="../pipelines/05-tensorqtl.html">05 · TensorQTL eQTL Discovery</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/05-tensorqtl.html">eQTL mapping</a></li><li class="breadcrumb-item"><a href="../pipelines/05-tensorqtl.html">05 · tensorQTL</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -518,7 +518,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../pipelines/05-tensorqtl.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">05 · TensorQTL eQTL Discovery</span></a>
+ <span class="menu-text">05 · tensorQTL</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -637,11 +637,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul>
   <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
   <li><a href="#workflow-logic" id="toc-workflow-logic" class="nav-link" data-scroll-target="#workflow-logic">Workflow Logic</a></li>
-  <li><a href="#wildcard-structure" id="toc-wildcard-structure" class="nav-link" data-scroll-target="#wildcard-structure">Wildcard Structure</a></li>
-  <li><a href="#key-config-parameters" id="toc-key-config-parameters" class="nav-link" data-scroll-target="#key-config-parameters">Key Config Parameters</a></li>
-  <li><a href="#output-files" id="toc-output-files" class="nav-link" data-scroll-target="#output-files">Output Files</a></li>
+  <li><a href="#key-settings" id="toc-key-settings" class="nav-link" data-scroll-target="#key-settings">Key Settings</a></li>
   <li><a href="#technical-requirements" id="toc-technical-requirements" class="nav-link" data-scroll-target="#technical-requirements">Technical Requirements</a></li>
   <li><a href="#resource-profile" id="toc-resource-profile" class="nav-link" data-scroll-target="#resource-profile">Resource Profile</a></li>
+  <li><a href="#run-composition" id="toc-run-composition" class="nav-link" data-scroll-target="#run-composition">Run Composition</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/Dazcam/eQTL_study_2025/edit/main/pipelines/05-tensorqtl.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Dazcam/eQTL_study_2025/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -649,9 +648,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <main class="content" id="quarto-document-content" tabindex="-1">
 
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/05-tensorqtl.html">eQTL mapping</a></li><li class="breadcrumb-item"><a href="../pipelines/05-tensorqtl.html">05 · TensorQTL eQTL Discovery</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/05-tensorqtl.html">eQTL mapping</a></li><li class="breadcrumb-item"><a href="../pipelines/05-tensorqtl.html">05 · tensorQTL</a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title">05 · TensorQTL eQTL Discovery</h1>
+<h1 class="title">05 · tensorQTL</h1>
 </div>
 
 
@@ -670,7 +669,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="overview" class="level3">
 <h3 class="anchored" data-anchor-id="overview">Overview</h3>
-<p>This pipeline performs cell-type-specific cis-eQTL mapping using <a href="https://github.com/broadinstitute/tensorqtl">TensorQTL</a>, a GPU-accelerated implementation of the FastQTL permutation framework. It runs four mapping modes (nominal, permutation, independent, and trans) across all 19 cell types, preceded by expression and covariate preparation steps.</p>
+<p>cis-eQTL were mapped in each of the 19 cell types (7 L1 and 12 L2) with <a href="https://github.com/broadinstitute/tensorqtl">tensorQTL</a>, using pseudobulk expression, genotypes and covariates. Four expression normalisation methods and a range of expression PCs were compared; the final results used quantile normalisation and a per-cell-type number of expression PCs.</p>
 <hr>
 </section>
 <section id="workflow-logic" class="level3">
@@ -685,29 +684,26 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     classDef snazzy fill:#f1f1f1,stroke:#333,stroke-width:2px,color:#000;
     classDef out fill:#e1f5fe,stroke:#01579b,color:#000;
 
-    A[Pseudobulk BED + PCA covariates] --&gt; B(prep_tensorQTL_input)
+    A[Pseudobulk counts, sample sex and PCW · pipeline 02] --&gt; B(prep_tensorQTL_input)
+    G[Genotype PCs, final VCF · pipeline 04] --&gt; B
     B --&gt; C(zip_pblk_cnts)
     B --&gt; D(split_covariates)
-    E[Final VCF] --&gt; F(convert_genotypes)
-    C --&gt; G(tensorqtl_nom)
-    D --&gt; G
-    F --&gt; G
+    G --&gt; E(convert_genotypes)
+    C --&gt; F(tensorqtl_nom)
+    D --&gt; F
+    E --&gt; F
     C --&gt; H(tensorqtl_perm)
     D --&gt; H
-    F --&gt; H
+    E --&gt; H
     H --&gt; I(tensorqtl_independent)
     C --&gt; I
     D --&gt; I
-    F --&gt; I
-    C --&gt; J(tensorqtl_trans)
-    D --&gt; J
-    F --&gt; J
-    H --&gt; K(tensorqtl_report)
-    I --&gt; K
-    J --&gt; K
+    E --&gt; I
+    H --&gt; J(tensorqtl_report)
+    I --&gt; J
 
-    class A,B,C,D,E,F,G,H,I,J,K snazzy
-    class G,H,I,J out
+    class A,B,C,D,E,F,G,H,I snazzy
+    class J out
 </pre>
 </div>
 <p></p></figure><p></p>
@@ -715,123 +711,68 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <ol type="1">
-<li><code>prep_tensorQTL_input</code>: Prepares per-cell-type normalised pseudobulk expression matrices (BED format) and covariate files. Merges genotype PCs and expression PCs, and normalises counts (quantile normalisation). Runs via <code>tensorqtl_prep_input_files.R</code> in the <code>r_eqtl</code> container.</li>
-<li><code>zip_pblk_cnts</code>: bgzip-compresses and tabix-indexes the expression BED file required by TensorQTL.</li>
-<li><code>convert_genotypes</code>: Converts the final filtered VCF to PLINK2 PGEN format.</li>
-<li><code>split_covariates</code>: Generates covariate files for each combination of genotype PC count and expression PC count, enabling parameter sweep optimisation.</li>
-<li><code>tensorqtl_nom</code>: Nominal pass — computes all SNP–gene association p-values within a 500 kb cis window. Output stored as per-chromosome Parquet files.</li>
-<li><code>tensorqtl_perm</code>: Permutation pass — fits an adaptive permutation model (1,000–10,000 permutations) per gene to derive empirical p-values and FDR-corrected eGene calls.</li>
-<li><code>tensorqtl_independent</code>: Stepwise conditional analysis on permutation pass results to identify independent secondary eQTL signals per gene.</li>
-<li><code>tensorqtl_trans</code>: Trans eQTL mapping — genome-wide SNP–gene associations.</li>
-<li><code>tensorqtl_report</code>: Renders an RMarkdown HTML summary of eQTL discovery results across all cell types.</li>
+<li><code>prep_tensorQTL_input</code>: Pseudobulk counts were TMM-normalised to CPM and then normalised and filtered by one of four methods (below). The top 50 expression PCs were calculated and combined with genotype PCs, sex and PCW into a covariate file, and each gene was placed at its TSS.</li>
+<li><code>zip_pblk_cnts</code>: Expression BED files were bgzipped and indexed.</li>
+<li><code>split_covariates</code>: Covariate files were made with PCW, sex, 4 genotype PCs and 10–50 expression PCs.</li>
+<li><code>convert_genotypes</code>: The final VCF was converted to PLINK 2 format.</li>
+<li><code>tensorqtl_nom</code>: Nominal associations were calculated for all SNP–gene pairs within 500 kb of the TSS.</li>
+<li><code>tensorqtl_perm</code>: Permutation passes gave an empirical p-value and q-value for each gene’s lead SNP; eGenes were defined at q &lt; 0.05.</li>
+<li><code>tensorqtl_independent</code>: Conditionally independent eQTL were identified for each eGene.</li>
+<li><code>tensorqtl_report</code>: An HTML report of results, settings and benchmarks was rendered.</li>
 </ol>
-<hr>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Note
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p><strong>Singulairty Container</strong></p>
-<p>TensorQTL runs inside the <code>tensorqtl.sif</code> Singularity container and uses PyTorch for GPU-accelerated matrix operations during permutation testing. The permutation pass is the most computationally intensive step; GPU acceleration reduces runtime from days to hours per cell type.</p>
-<p>The container is available as a dockerfile <a href="https://hub.docker.com/r/francois4/tensorqtl">here</a>. You can convert it to a <code>.sif</code> file by running</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># From repo root dir</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">singularity</span> pull tensorqtl_latest.sif docker://francois4/tensorqtl</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mv</span> tensorqtl<span class="pp">*</span>.sif resources/containers/tensorqtl.sif</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</div>
-<hr>
-</section>
-<section id="wildcard-structure" class="level3">
-<h3 class="anchored" data-anchor-id="wildcard-structure">Wildcard Structure</h3>
-<p>Each TensorQTL job is parameterised by four wildcards, enabling full factorial exploration of analysis parameters:</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th style="text-align: left;">Wildcard</th>
-<th style="text-align: left;">Values</th>
-<th style="text-align: left;">Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;"><code>cell_type</code></td>
-<td style="text-align: left;">19 (7 broad + 12 subtypes)</td>
-<td style="text-align: left;">Cell population</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><code>norm_method</code></td>
-<td style="text-align: left;"><code>quantile</code></td>
-<td style="text-align: left;">Expression normalisation</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><code>geno_pc</code></td>
-<td style="text-align: left;"><code>4</code></td>
-<td style="text-align: left;">Genotype PCs as covariates</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><code>exp_pc</code></td>
-<td style="text-align: left;"><code>40</code></td>
-<td style="text-align: left;">Expression PCs as covariates</td>
-</tr>
-</tbody>
-</table>
-<p>Additional values can be uncommented in <code>config/config.yaml</code> (e.g.&nbsp;<code>exp_pcs: [10,20,30,40,50]</code>) to run a full covariate optimisation sweep.</p>
-<hr>
-</section>
-<section id="key-config-parameters" class="level3">
-<h3 class="anchored" data-anchor-id="key-config-parameters">Key Config Parameters</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tensorQTL</span><span class="kw">:</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">window</span><span class="kw">:</span><span class="at"> </span><span class="dv">500000</span><span class="co">       # Cis window (bp either side of TSS)</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">perm_min</span><span class="kw">:</span><span class="at"> </span><span class="dv">1000</span><span class="co">       # Minimum permutations per gene</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">perm_max</span><span class="kw">:</span><span class="at"> </span><span class="dv">10000</span><span class="co">      # Maximum permutations per gene</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">geno_pcs</span><span class="kw">:</span><span class="at"> </span><span class="dv">4</span><span class="co">          # Genotype PCs included as covariates</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">exp_pcs</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="dv">40</span><span class="kw">]</span><span class="co">        # Expression PCs included as covariates</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">norm_methods</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="st">"quantile"</span><span class="kw">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<hr>
-</section>
-<section id="output-files" class="level3">
-<h3 class="anchored" data-anchor-id="output-files">Output Files</h3>
+<section id="normalisation-methods" class="level4">
+<h4 class="anchored" data-anchor-id="normalisation-methods">Normalisation methods</h4>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
+<col style="width: 50%">
+<col style="width: 50%">
 </colgroup>
 <thead>
 <tr class="header">
-<th style="text-align: left;">Rule</th>
-<th style="text-align: left;">Output format</th>
-<th style="text-align: left;">Description</th>
+<th style="text-align: left;">Method</th>
+<th style="text-align: left;">Steps</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;"><code>tensorqtl_nom</code></td>
-<td style="text-align: left;"><code>.cis_qtl_pairs.{chr}.parquet</code></td>
-<td style="text-align: left;">All nominal cis associations</td>
+<td style="text-align: left;"><code>quantile</code> (final)</td>
+<td style="text-align: left;">log2(CPM + 1); genes removed if log2 CPM &lt; 2 in all samples; quantile normalisation</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><code>tensorqtl_perm</code></td>
-<td style="text-align: left;"><code>.cis_qtl.txt.gz</code></td>
-<td style="text-align: left;">Top eQTL per gene + empirical p-values</td>
+<td style="text-align: left;"><code>fujita</code></td>
+<td style="text-align: left;">log2(CPM + 1); genes removed if log2 CPM &lt; 2 in all samples</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><code>tensorqtl_independent</code></td>
-<td style="text-align: left;"><code>.cis_independent_qtl.txt.gz</code></td>
-<td style="text-align: left;">Conditionally independent signals</td>
+<td style="text-align: left;"><code>bryois</code></td>
+<td style="text-align: left;">Genes removed if mean CPM &lt; 1</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><code>tensorqtl_trans</code></td>
-<td style="text-align: left;"><code>.trans_qtl_pairs.txt.gz</code></td>
-<td style="text-align: left;">Trans associations</td>
+<td style="text-align: left;"><code>xue</code></td>
+<td style="text-align: left;">Genes removed if ≥ 90% zeros; log(CPM + 1); z-score per gene</td>
 </tr>
 </tbody>
 </table>
+<p>The four methods were compared on the L1 cell types; L2 cell types were run with quantile normalisation only. Expression PCs for each cell type (<code>exp_pc_map</code>) were selected based on eQTL discovery performance, and the final nominal and independent runs used these values.</p>
+<hr>
+</section>
+</section>
+<section id="key-settings" class="level3">
+<h3 class="anchored" data-anchor-id="key-settings">Key Settings</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tensorQTL</span><span class="kw">:</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">geno_pcs</span><span class="kw">:</span><span class="at"> </span><span class="dv">4</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">exp_pcs</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="dv">10</span><span class="kw">,</span><span class="at"> </span><span class="dv">20</span><span class="kw">,</span><span class="at"> </span><span class="dv">30</span><span class="kw">,</span><span class="at"> </span><span class="dv">40</span><span class="kw">,</span><span class="at"> </span><span class="dv">50</span><span class="kw">]</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">norm_methods</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">quantile</span><span class="kw">,</span><span class="at"> bryois</span><span class="kw">,</span><span class="at"> fujita</span><span class="kw">,</span><span class="at"> xue</span><span class="kw">]</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">window</span><span class="kw">:</span><span class="at"> </span><span class="dv">500000</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">eqtl_fdr</span><span class="kw">:</span><span class="at"> </span><span class="fl">0.05</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">exp_pc_map</span><span class="kw">:</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">Glu-UL</span><span class="kw">:</span><span class="at"> </span><span class="dv">50</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">Glu-DL</span><span class="kw">:</span><span class="at"> </span><span class="dv">40</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">NPC</span><span class="kw">:</span><span class="at"> </span><span class="dv">30</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">GABA</span><span class="kw">:</span><span class="at"> </span><span class="dv">30</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">Endo-Peri</span><span class="kw">:</span><span class="at"> </span><span class="dv">30</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">OPC</span><span class="kw">:</span><span class="at"> </span><span class="dv">30</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">MG</span><span class="kw">:</span><span class="at"> </span><span class="dv">30</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co">  # L2 subclusters: 20–50</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <hr>
 </section>
 <section id="technical-requirements" class="level3">
@@ -849,20 +790,24 @@ Note
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;"><strong>eQTL tool</strong></td>
-<td style="text-align: left;">TensorQTL (PyTorch GPU backend)</td>
+<td style="text-align: left;"><strong>Software</strong></td>
+<td style="text-align: left;">tensorQTL, R (edgeR, limma), PLINK 2, HTSlib</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong>Container</strong></td>
-<td style="text-align: left;"><code>tensorqtl.sif</code> (eQTL runs); <code>r_eqtl.sif</code> (input prep); <code>gtex_eqtl.sif</code> (bgzip/tabix); <code>r_eqtl.sif</code> (report)</td>
+<td style="text-align: left;"><code>tensorqtl.sif</code> (tensorQTL); <code>r_eqtl.sif</code> (input prep, covariates, report)</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><strong>Env modules</strong></td>
-<td style="text-align: left;"><code>plink/2.0</code> (genotype conversion)</td>
+<td style="text-align: left;">PLINK (convert_genotypes); HTSlib (zip_pblk_cnts)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong>Input</strong></td>
-<td style="text-align: left;">Pseudobulk BED (from 02-scanpy); filtered VCF + PCA covariates (from 04-geno-post)</td>
+<td style="text-align: left;">Pseudobulk counts and sample metadata (pipeline 02); final VCF and genotype PCs (pipeline 04)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Output</strong></td>
+<td style="text-align: left;">Expression BEDs, covariates and genotypes; nominal, permutation and independent eQTL; HTML report. Used by pipelines 06–18</td>
 </tr>
 </tbody>
 </table>
@@ -881,46 +826,63 @@ Note
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;"><code>prep_tensorQTL_input</code></td>
-<td style="text-align: center;">1</td>
-<td style="text-align: center;">6 GB</td>
-<td style="text-align: center;">5h</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><code>zip_pblk_cnts</code></td>
-<td style="text-align: center;">1</td>
-<td style="text-align: center;">5 GB</td>
-<td style="text-align: center;">1h</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><code>split_covariates</code></td>
-<td style="text-align: center;">1</td>
-<td style="text-align: center;">6 GB</td>
-<td style="text-align: center;">5h</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><code>tensorqtl_nom</code></td>
+<td style="text-align: left;"><code>tensorqtl_nom</code>, <code>tensorqtl_independent</code></td>
 <td style="text-align: center;">10</td>
 <td style="text-align: center;">100 GB</td>
 <td style="text-align: center;">5h</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><code>tensorqtl_perm</code></td>
 <td style="text-align: center;">10</td>
-<td style="text-align: center;">100 GB</td>
-<td style="text-align: center;">5h</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><code>tensorqtl_independent</code></td>
-<td style="text-align: center;">10</td>
-<td style="text-align: center;">100 GB</td>
+<td style="text-align: center;">20 GB</td>
 <td style="text-align: center;">5h</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><code>tensorqtl_trans</code></td>
-<td style="text-align: center;">10</td>
-<td style="text-align: center;">100 GB</td>
+<td style="text-align: left;"><code>prep_tensorQTL_input</code>, <code>split_covariates</code></td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">6 GB</td>
 <td style="text-align: center;">5h</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Other rules</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">5 GB</td>
+<td style="text-align: center;">2h</td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+<section id="run-composition" class="level3">
+<h3 class="anchored" data-anchor-id="run-composition">Run Composition</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 30%">
+<col style="width: 38%">
+<col style="width: 30%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Phase</th>
+<th style="text-align: center;">Jobs</th>
+<th style="text-align: left;">Dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>tensorqtl_perm</code></td>
+<td style="text-align: center;">200</td>
+<td style="text-align: left;">7 L1 × 4 methods × 5 expression PCs, and 12 L2 × quantile × 5 expression PCs</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>tensorqtl_nom</code>, <code>tensorqtl_independent</code></td>
+<td style="text-align: center;">19 each</td>
+<td style="text-align: left;">19 cell types, quantile, at <code>exp_pc_map</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>convert_genotypes</code></td>
+<td style="text-align: center;">1</td>
+<td style="text-align: left;">All donors</td>
 </tr>
 </tbody>
 </table>
