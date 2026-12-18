@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>11 · TWAS Weights (FUSION) – sc-eQTL Atlas</title>
+<title>16 · Manuscript tables – sc-eQTL Atlas</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -26,41 +26,6 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-/* CSS for syntax highlighting */
-html { -webkit-text-size-adjust: 100%; }
-pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-pre > code.sourceCode > span:empty { height: 1.2em; }
-.sourceCode { overflow: visible; }
-code.sourceCode > span { color: inherit; text-decoration: inherit; }
-div.sourceCode { margin: 1em 0; }
-pre.sourceCode { margin: 0; }
-@media screen {
-div.sourceCode { overflow: auto; }
-}
-@media print {
-pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-}
-pre.numberSource code
-  { counter-reset: source-line 0; }
-pre.numberSource code > span
-  { position: relative; left: -4em; counter-increment: source-line; }
-pre.numberSource code > span > a:first-child::before
-  { content: counter(source-line);
-    position: relative; left: -1em; text-align: right; vertical-align: baseline;
-    border: none; display: inline-block;
-    -webkit-touch-callout: none; -webkit-user-select: none;
-    -khtml-user-select: none; -moz-user-select: none;
-    -ms-user-select: none; user-select: none;
-    padding: 0 4px; width: 4em;
-  }
-pre.numberSource { margin-left: 3em;  padding-left: 4px; }
-div.sourceCode
-  {   }
-@media screen {
-pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
-}
 </style>
 
 
@@ -70,8 +35,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../pipelines/12-cTWAS.html" rel="next">
-<link href="../pipelines/10-SMR.html" rel="prev">
+<link href="../pipelines/17-figures.html" rel="next">
+<link href="../pipelines/14-ctwas.html" rel="prev">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
@@ -84,9 +49,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-30e6299cfc54c99e6d12455ecc93afb7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-d8434028c78e8d6c783c811051e68ab2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-92732a455d585d1b2661a57b4414aced.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-d8434028c78e8d6c783c811051e68ab2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-8c24f96b16660757a0195e9270813bd3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-02053a44406de4deca8109e19b44f633.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-8c24f96b16660757a0195e9270813bd3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -115,9 +80,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
-<script src="../site_libs/quarto-diagram/mermaid.min.js"></script>
-<script src="../site_libs/quarto-diagram/mermaid-init.js"></script>
-<link href="../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 <meta property="og:title" content="sc-eQTL Atlas — Developing Human Brain">
@@ -333,60 +295,75 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <ul class="dropdown-menu" aria-labelledby="nav-menu-pipelines">    
         <li>
     <a class="dropdown-item" href="../pipelines/01-parse.html">
- <span class="dropdown-text">01 · Parse Alignment</span></a>
+ <span class="dropdown-text">01 · Parse alignment</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../pipelines/02-scanpy.html">
- <span class="dropdown-text">02 · Scanpy scRNA-seq</span></a>
-  </li>  
-        <li><hr class="dropdown-divider"></li>
-        <li>
-    <a class="dropdown-item" href="../pipelines/03-geno-pre.html">
- <span class="dropdown-text">03 · Genotype QC — Pre-imputation</span></a>
+ <span class="dropdown-text">02 · Scanpy</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../pipelines/04-geno-post.html">
- <span class="dropdown-text">04 · Genotype QC — Post-imputation</span></a>
+    <a class="dropdown-item" href="../pipelines/03-genotypes-pre.html">
+ <span class="dropdown-text">03 · Genotypes pre-imputation</span></a>
   </li>  
-        <li><hr class="dropdown-divider"></li>
+        <li>
+    <a class="dropdown-item" href="../pipelines/04-genotypes-post.html">
+ <span class="dropdown-text">04 · Genotypes post-imputation</span></a>
+  </li>  
         <li>
     <a class="dropdown-item" href="../pipelines/05-tensorqtl.html">
- <span class="dropdown-text">05 · TensorQTL eQTL Discovery</span></a>
+ <span class="dropdown-text">05 · tensorQTL</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../pipelines/06-qtl-replication.html">
- <span class="dropdown-text">06 · eQTL Replication</span></a>
-  </li>  
-        <li><hr class="dropdown-divider"></li>
-        <li>
-    <a class="dropdown-item" href="../pipelines/07-prep-GWAS.html">
- <span class="dropdown-text">07 · Prepare GWAS</span></a>
+    <a class="dropdown-item" href="../pipelines/06-pseudotime.html">
+ <span class="dropdown-text">06 · Pseudotime</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../pipelines/08-susie.html">
- <span class="dropdown-text">08 · SuSiE Fine-mapping</span></a>
+    <a class="dropdown-item" href="../pipelines/07-replication-sc.html">
+ <span class="dropdown-text">07 · Replication (single-cell)</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../pipelines/09-SLDSR.html">
- <span class="dropdown-text">09 · S-LDSR</span></a>
+    <a class="dropdown-item" href="../pipelines/08-replication-bulk.html">
+ <span class="dropdown-text">08 · Replication (bulk)</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../pipelines/10-SMR.html">
- <span class="dropdown-text">10 · SMR</span></a>
-  </li>  
-        <li><hr class="dropdown-divider"></li>
-        <li>
-    <a class="dropdown-item" href="../pipelines/11-TWAS-weights.html">
- <span class="dropdown-text">11 · TWAS Weights</span></a>
+    <a class="dropdown-item" href="../pipelines/09-prep-gwas.html">
+ <span class="dropdown-text">09 · Prep GWAS</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../pipelines/12-cTWAS.html">
- <span class="dropdown-text">12 · cTWAS</span></a>
+    <a class="dropdown-item" href="../pipelines/10-susie.html">
+ <span class="dropdown-text">10 · SuSiE</span></a>
   </li>  
-        <li><hr class="dropdown-divider"></li>
         <li>
-    <a class="dropdown-item" href="../pipelines/13-visualisation.html">
- <span class="dropdown-text">13 · Visualisation</span></a>
+    <a class="dropdown-item" href="../pipelines/11-sldsr.html">
+ <span class="dropdown-text">11 · S-LDSR</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../pipelines/12-smr.html">
+ <span class="dropdown-text">12 · SMR</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../pipelines/13-twas-weights.html">
+ <span class="dropdown-text">13 · TWAS weights</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../pipelines/14-ctwas.html">
+ <span class="dropdown-text">14 · cTWAS</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../pipelines/15-eqtl-sharing.html">
+ <span class="dropdown-text">15 · eQTL sharing</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../pipelines/16-tables.html">
+ <span class="dropdown-text">16 · Manuscript tables</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../pipelines/17-figures.html">
+ <span class="dropdown-text">17 · Manuscript figures</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../pipelines/18-data-sharing.html">
+ <span class="dropdown-text">18 · Data sharing</span></a>
   </li>  
     </ul>
   </li>
@@ -414,7 +391,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/11-TWAS-weights.html">TWAS</a></li><li class="breadcrumb-item"><a href="../pipelines/11-TWAS-weights.html">11 · TWAS Weights (FUSION)</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/16-tables.html">Manuscript outputs</a></li><li class="breadcrumb-item"><a href="../pipelines/16-tables.html">16 · Manuscript tables</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -457,7 +434,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-2-label">Single-cell RNA-seq</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Single-cell</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
       <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 ">  
           <li class="sidebar-item">
@@ -477,18 +454,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-3-label">Genotyping</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Genotypes</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
       <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../pipelines/03-geno-pre.html" class="sidebar-item-text sidebar-link">
+  <a href="../pipelines/03-genotypes-pre.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">03 · Genotype QC pre-imputation</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../pipelines/04-geno-post.html" class="sidebar-item-text sidebar-link">
+  <a href="../pipelines/04-genotypes-post.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">04 · Genotype QC (Post-imputation)</span></a>
   </div>
 </li>
@@ -497,7 +474,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-4-label">eQTL Mapping</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+ <span class="menu-text" id="quarto-sidebar-section-4-label">eQTL mapping</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
       <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 ">  
           <li class="sidebar-item">
@@ -508,8 +485,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../pipelines/06-qtl-replication.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">06 · eQTL Replication</span></a>
+  <a href="../pipelines/06-pseudotime.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">06 · Pseudotime</span></a>
   </div>
 </li>
       </ul>
@@ -517,65 +494,95 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-5-label">Fine-mapping &amp; Heritability</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Replication and sharing</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
       <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../pipelines/07-prep-GWAS.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">07 · Prepare GWAS Summary Statistics</span></a>
+  <a href="../pipelines/07-replication-sc.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">07 · eQTL Replication</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../pipelines/08-susie.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">08 · SuSiE Fine-mapping</span></a>
+  <a href="../pipelines/08-replication-bulk.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">08 · Replication (bulk)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../pipelines/09-SLDSR.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">09 · Stratified LD Score Regression (S-LDSR)</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../pipelines/10-SMR.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">10 · Summary Mendelian Randomisation (SMR)</span></a>
+  <a href="../pipelines/15-eqtl-sharing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">15 · eQTL sharing</span></a>
   </div>
 </li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
- <span class="menu-text" id="quarto-sidebar-section-6-label">TWAS</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">GWAS integration</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../pipelines/11-TWAS-weights.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">11 · TWAS Weights (FUSION)</span></a>
+  <a href="../pipelines/09-prep-gwas.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">09 · Prepare GWAS Summary Statistics</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../pipelines/12-cTWAS.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">12 · Causal TWAS (cTWAS)</span></a>
+  <a href="../pipelines/10-susie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10 · SuSiE Fine-mapping</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../pipelines/11-sldsr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">11 · Stratified LD Score Regression (S-LDSR)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../pipelines/12-smr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">12 · SMR</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../pipelines/13-twas-weights.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">13 · TWAS Weights (FUSION)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../pipelines/14-ctwas.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">14 · Causal TWAS (cTWAS)</span></a>
   </div>
 </li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-7-label">Visualisation</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Manuscript outputs</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 ">  
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../pipelines/13-visualisation.html" class="sidebar-item-text sidebar-link">
+  <a href="../pipelines/16-tables.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">16 · Manuscript tables</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../pipelines/17-figures.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">13 · Manuscript Plots, Tables &amp; Data Sharing</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../pipelines/18-data-sharing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">18 · Data sharing</span></a>
   </div>
 </li>
       </ul>
@@ -585,25 +592,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
-    <h2 id="toc-title">On this page</h2>
-   
-  <ul>
-  <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
-  <li><a href="#workflow-logic" id="toc-workflow-logic" class="nav-link" data-scroll-target="#workflow-logic">Workflow Logic</a></li>
-  <li><a href="#technical-requirements" id="toc-technical-requirements" class="nav-link" data-scroll-target="#technical-requirements">Technical Requirements</a></li>
-  <li><a href="#resource-profile" id="toc-resource-profile" class="nav-link" data-scroll-target="#resource-profile">Resource Profile</a></li>
-  </ul>
-<div class="toc-actions"><ul><li><a href="https://github.com/Dazcam/eQTL_study_2025/edit/main/pipelines/11-TWAS-weights.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Dazcam/eQTL_study_2025/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+        
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
 
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/11-TWAS-weights.html">TWAS</a></li><li class="breadcrumb-item"><a href="../pipelines/11-TWAS-weights.html">11 · TWAS Weights (FUSION)</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../pipelines/16-tables.html">Manuscript outputs</a></li><li class="breadcrumb-item"><a href="../pipelines/16-tables.html">16 · Manuscript tables</a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title">11 · TWAS Weights (FUSION)</h1>
+<h1 class="title">16 · Manuscript tables</h1>
 </div>
 
 
@@ -620,54 +618,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<section id="overview" class="level3">
-<h3 class="anchored" data-anchor-id="overview">Overview</h3>
-<p>This pipeline computes gene expression prediction models (TWAS weights) for all expressed genes across each cell type using the <a href="http://gusevlab.org/projects/fusion/">FUSION</a> framework. These weights encode the heritable component of gene expression and are used as input to cTWAS (pipeline 12). Weight models are trained using LASSO, elastic net, and top-1 SNP methods with GEMMA cross-validation.</p>
-<hr>
-</section>
-<section id="workflow-logic" class="level3">
-<h3 class="anchored" data-anchor-id="workflow-logic">Workflow Logic</h3>
-<div class="cell" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-
-<pre class="mermaid mermaid-js">graph TD
-    classDef snazzy fill:#f1f1f1,stroke:#333,stroke-width:2px,color:#000;
-    classDef out fill:#e1f5fe,stroke:#01579b,color:#000;
-
-    A[Pseudobulk BED quantile] --&gt; B(prep_exp_data)
-    C[Final VCF] --&gt; D(convert_vcf)
-    E[1000G hg38 BIM files] --&gt; F(get_ldref_snplist)
-    G[TensorQTL covariates] --&gt; H(prepare_covar)
-    B --&gt; I(compute_weights)
-    D --&gt; I
-    F --&gt; I
-    H --&gt; I
-    J(get_gemma) --&gt; I
-    I --&gt; K(make_pos_file)
-    K --&gt; L(twas_weights_report)
-
-    class A,B,C,D,E,F,G,H,I,J,K snazzy
-    class L out
-</pre>
-</div>
-<p></p></figure><p></p>
-</div>
-</div>
-</div>
-<ol type="1">
-<li><code>get_gemma</code>: Downloads the GEMMA v0.98.5 binary (required by FUSION for heritability estimation via mixed model).</li>
-<li><code>prep_exp_data</code>: Converts the quantile-normalised pseudobulk expression matrix into PLINK-compatible format and generates a gene coordinate file (chr, start, end, gene_id).</li>
-<li><code>convert_vcf</code>: Converts the final filtered VCF to PLINK2 BED format.</li>
-<li><code>get_ldref_snplist</code>: Extracts all SNP IDs present across the 1000G hg38 BIM files to define the LD reference SNP universe for cis-window extraction.</li>
-<li><code>prepare_covar</code>: Reformats TensorQTL covariate files (genotype PC 4, expression PC 40, quantile normalisation) for FUSION input.</li>
-<li><code>compute_weights</code>: The core rule — iterates over all expressed genes in a cell type, extracts cis-window genotypes (±500 kb from TSS), and runs <code>FUSION.compute_weights.R</code> for each gene. Models tested: <code>top1</code>, <code>lasso</code>, <code>enet</code>. Empty weight files (genes skipped due to insufficient cis-SNPs or heritability) are created as zero-byte stubs to satisfy Snakemake tracking.</li>
-<li><code>make_pos_file</code>: Scans the weights directory for successfully computed <code>.wgt.RDat</code> files and generates a FUSION <code>.pos</code> index file listing each gene and its weight file path.</li>
-<li><code>twas_weights_report</code>: Renders an HTML report summarising weight computation success rates and model performance across cell types.</li>
-</ol>
-<hr>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -678,131 +628,11 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><strong>Gene-level batching inside a single rule</strong></p>
-<p>Rather than one Snakemake job per gene (which would require thousands of jobs), <code>compute_weights</code> loops over all genes in a single SLURM job per cell type, processing them sequentially in a shell <code>while</code> loop reading from the coordinate file. Intermediate per-gene cis-genotype files are removed after each gene to manage scratch disk usage.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="bu">read</span> <span class="va">CHR</span> <span class="va">START</span> <span class="va">END</span> <span class="va">GENE</span><span class="kw">;</span> <span class="cf">do</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Extract cis SNPs with plink2</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Run FUSION.compute_weights.R</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Touch stub if weight file absent</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rm</span> <span class="at">-rf</span> <span class="va">$WORKDIR</span>   <span class="co"># Clean up immediately</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span> <span class="op">&lt;</span> <span class="op">&lt;(</span><span class="fu">tail</span> <span class="at">-n</span> +2 <span class="va">$COORD</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Documentation for this pipeline is being written.</p>
 </div>
 </div>
-<hr>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Note
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p><strong>Stub file handling</strong></p>
-<p>FUSION skips genes with low cis-SNP heritability (h² p-value &gt; 0.01). For these genes, an empty <code>.wgt.RDat</code> stub is created so Snakemake considers the gene processed. The downstream <code>copy_fusion_weights</code> rule in pipeline 12 filters out zero-byte stubs before passing weights to cTWAS.</p>
-</div>
-</div>
-<hr>
-</section>
-<section id="technical-requirements" class="level3">
-<h3 class="anchored" data-anchor-id="technical-requirements">Technical Requirements</h3>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: left;">Category</th>
-<th style="text-align: left;">Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;"><strong>Software</strong></td>
-<td style="text-align: left;">FUSION <code>FUSION.compute_weights.R</code>; GEMMA v0.98.5; GCTA</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong>Container</strong></td>
-<td style="text-align: left;"><code>twas.sif</code> (compute_weights); <code>r_eqtl.sif</code> (prepare_covar); <code>seurat5f.sif</code> (prep_exp_data)</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong>Env modules</strong></td>
-<td style="text-align: left;"><code>plink/2.0</code> (convert_vcf, get_ldref_snplist)</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong>Input</strong></td>
-<td style="text-align: left;">Pseudobulk BED (02-scanpy); final VCF (04-geno-post); TensorQTL covariates (05-tensorqtl)</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong>Output</strong></td>
-<td style="text-align: left;">Per-gene <code>.wgt.RDat</code> files; per-cell-type <code>.pos</code> index; HTML report</td>
-</tr>
-</tbody>
-</table>
-<hr>
-</section>
-<section id="resource-profile" class="level3">
-<h3 class="anchored" data-anchor-id="resource-profile">Resource Profile</h3>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 17%">
-<col style="width: 21%">
-<col style="width: 21%">
-<col style="width: 21%">
-<col style="width: 17%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: left;">Rule</th>
-<th style="text-align: center;">Threads</th>
-<th style="text-align: center;">RAM</th>
-<th style="text-align: center;">Walltime</th>
-<th style="text-align: left;">Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;"><code>prep_exp_data</code></td>
-<td style="text-align: center;">1</td>
-<td style="text-align: center;">5 GB</td>
-<td style="text-align: center;">1h</td>
-<td style="text-align: left;">Per cell type</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><code>convert_vcf</code></td>
-<td style="text-align: center;">1</td>
-<td style="text-align: center;">5 GB</td>
-<td style="text-align: center;">1h</td>
-<td style="text-align: left;">Once</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><code>prepare_covar</code></td>
-<td style="text-align: center;">1</td>
-<td style="text-align: center;">5 GB</td>
-<td style="text-align: center;">1h</td>
-<td style="text-align: left;">Per cell type</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><code>compute_weights</code></td>
-<td style="text-align: center;">1</td>
-<td style="text-align: center;">50 GB</td>
-<td style="text-align: center;">variable</td>
-<td style="text-align: left;">Per cell type; hours–days depending on gene count</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><code>make_pos_file</code></td>
-<td style="text-align: center;">1</td>
-<td style="text-align: center;">5 GB</td>
-<td style="text-align: center;">30 min</td>
-<td style="text-align: left;">Per cell type</td>
-</tr>
-</tbody>
-</table>
 
 
-</section>
 
 <a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1331,13 +1161,13 @@ Note
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="../pipelines/10-SMR.html" class="pagination-link" aria-label="10 · Summary Mendelian Randomisation (SMR)">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">10 · Summary Mendelian Randomisation (SMR)</span>
+      <a href="../pipelines/14-ctwas.html" class="pagination-link" aria-label="14 · Causal TWAS (cTWAS)">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">14 · Causal TWAS (cTWAS)</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="../pipelines/12-cTWAS.html" class="pagination-link" aria-label="12 · Causal TWAS (cTWAS)">
-        <span class="nav-page-text">12 · Causal TWAS (cTWAS)</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="../pipelines/17-figures.html" class="pagination-link" aria-label="13 · Manuscript Plots, Tables &amp; Data Sharing">
+        <span class="nav-page-text">13 · Manuscript Plots, Tables &amp; Data Sharing</span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>
@@ -1360,7 +1190,7 @@ Note
 </a>
   </li>  
 </ul>
-    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/Dazcam/eQTL_study_2025/edit/main/pipelines/11-TWAS-weights.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Dazcam/eQTL_study_2025/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="toc-actions"><ul><li><a href="https://github.com/Dazcam/eQTL_study_2025/edit/main/pipelines/16-tables.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Dazcam/eQTL_study_2025/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
 <p>Built with <a href="https://quarto.org">Quarto</a> &nbsp;·&nbsp; <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 </div>
